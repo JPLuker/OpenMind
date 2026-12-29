@@ -8,13 +8,14 @@ Rules for this file:
 - Joseph's checks per milestone are capped at 15 and listed in the in-app test list for that build.
 - Version numbers are the plan, not permission to take the number. 1.0 is Joseph's call.
 - Settled 2026-12-29: Godot 4.7, GPL-3.0, a daily streak, lessons drafted by Claude for Joseph's approval.
+- **Paused 2026-12-29 at 0.4.0:** no app builds until the full-text research is done (Joseph). Research pass 2 is in RESEARCH.md; the fun gate and M4 wait for his go-ahead.
 - Every milestone follows the design rules in [RESEARCH.md](RESEARCH.md). Rule numbers (W1, S1 and so on) are cited where they shape the work.
 
 ## At a glance
 
 | # | Milestone | Versions | Platforms | Ends with |
 |---|---|---|---|---|
-| 1 | Research | 0.0.4 | None | Design rules from the learning science (done) |
+| 1 | Research | 0.0.4, 0.4.1 | None | Design rules from the learning science; pass 2 from full texts (0.4.1) |
 | M0 | Foundations | 0.1.x | Android, Linux | An empty app installs on the Pixel and over itself |
 | M1 | Workout spine | 0.2.x | Android, Linux | Four placeholder rounds play as one workout |
 | M2 | One real game per area | 0.3.x | Android, Linux | First playable workout with real content |

@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-29:** Builds paused for full-text research: "No need to do builds until we have the full text research on this topic, can you do some non book research on fighting doom scrolling, scientifically backed brain training, etc" (docs/RESEARCH.md pass 2; the fun gate waits too)
 - **2026-12-29:** Start building, with streak repair: "Build, with repair" (asked about repair and rest days together; he named repair only, so rest days stay open)
 - **2026-12-29:** Learning research is step 1 of the roadmap: "Get as many books as you need to make this the best and we can make this step 1 on the roadmap" (docs/RESEARCH.md)
 - **2026-12-29:** A development roadmap before code: "we need an actual development roadmap, so we know what goals to hit and all" (docs/DEV_ROADMAP.md)

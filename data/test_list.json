@@ -1,7 +1,7 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "checks": [
-    "The APK installs over 0.3.0 without uninstalling, and the corner reads 0.4.0.",
+    "The APK installs over 0.4.0 without uninstalling, and the corner reads 0.4.1.",
     "Today's workout: Sequence, then Find it, then Word of the day, then a lesson.",
     "Find it: drag, pinch, and tap a country; a wrong tap marks the right one in yellow.",
     "Find it: zoom in and tap a tiny country such as Luxembourg or Singapore.",

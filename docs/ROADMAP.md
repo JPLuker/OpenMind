@@ -214,7 +214,13 @@ Settled 2026-12-29 (his words are in [DECISIONS.md](DECISIONS.md)):
 
 Still his:
 5. **The streak options** in section 6: repair, rest days, an off switch. The research recommends repair and rest days.
-6. **The memory palace game** (RESEARCH.md F3): add it in M5 or not.
+6. **The memory palace game** (RESEARCH.md F3): add it in M5 or not. Pass 2 read the trial in full: it's the one memory skill here with a lasting, controlled gain.
 7. **The pitch and the feeling line** (Game Design Philosophy Part 1). `[Placeholder]` until then.
 8. **Names** for the app's four areas and each game. Working labels until then.
 9. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before.
+10. **New from research pass 2** (RESEARCH.md section 3), each a yes or no:
+    - **H1:** one optional "When will you do your workout?" question at first launch, used only as the reminder's default time.
+    - **H5:** a line on the finish screen that you're done for today, optionally with one plain off-screen suggestion. This bends the "no explanatory copy" rule, so it's his call.
+    - **S7:** a neutral "New week. Day 1." line after a break, on the first workout of a new week or month.
+    - **S8:** the return after a missed day gets no lost-streak message, only today's workout and the repair offer.
+    - **H6:** a pause before other apps, as a separate project. Not recommended (it needs Android permissions that see every app).

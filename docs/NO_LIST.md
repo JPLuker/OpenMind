@@ -17,6 +17,10 @@ What's left out on purpose, with the reason, so it isn't re-proposed. Changing a
 
 ## From this plan
 - No health or medical claims ("improves memory", "prevents decline"). The app says practice. (FTC fined Lumosity $2 million in 2016 over claims like these.)
+- No claims that OpenMind cures doomscrolling, improves mood or replaces social media. No study has tested that for any app. (RESEARCH.md H4)
+- No points, coins, unlocks or prizes for finishing a workout. Expected rewards lower the wish to do the thing. (RESEARCH.md S6)
+- No endless content after the workout, and no "one more round" offer at its end. (RESEARCH.md H2)
+- No notifications except the one optional daily reminder, which never mentions the streak. (RESEARCH.md H3)
 - No single overall "mind score" or age-style number. Each area is scored against your own past.
 - No picking places from a list. Places are tapped on the map.
 - Nothing copied from Seterra, Elevate, Vocabulary, Kinnu, Nerdish or any brain-training game: no names, looks, text or content.

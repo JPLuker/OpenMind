@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (2026-12-29)
+- Docs only, no app changes. Research pass 2: 24 open-access sources read in full or in large part, and 3 in abstract only, on doomscrolling, brain training, habits, streaks and rewards (docs/RESEARCH.md). New design rules F4, S6 to S8 and H1 to H6; new entries in NO_LIST.md; five proposals for Joseph in ROADMAP.md.
+- App builds are paused until Joseph says the research is done.
+
 ## 0.4.0 (2026-12-29)
 - Progress shows a calendar of the month: a check for each day you trained and a ring for a repaired day. Earlier and Later move between months.
 - Progress shows how each area went over the last 30 days (share right, with a bar) and your personal best per game. Practice rounds don't count toward the trend.
