@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-29:** Learning research is step 1 of the roadmap: "Get as many books as you need to make this the best and we can make this step 1 on the roadmap" (docs/RESEARCH.md)
 - **2026-12-29:** A development roadmap before code: "we need an actual development roadmap, so we know what goals to hit and all" (docs/DEV_ROADMAP.md)
 - **2026-12-29:** Godot 4.7, GPL-3.0 for the code, and lessons drafted by Claude for his approval: "Yes, go with those"
 - **2026-12-29:** Daily streak, as an exception to the no-streaks rule: "We can have a daily streak system, purely since this is supposed to be good for people so I feel like it becomes an exception in the philosophy"

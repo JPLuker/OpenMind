@@ -2,7 +2,7 @@
 
 A free, open-source daily mind workout. A few minutes a day that does a bit of everything: maps and flags, memory and focus, a word of the day, and a short lesson with trivia. Android first, then every system the engine can reach.
 
-Status: **plan.** The build order is in [DEV_ROADMAP.md](DEV_ROADMAP.md). Decisions are at the bottom.
+Status: **plan.** The build order is in [DEV_ROADMAP.md](DEV_ROADMAP.md), and the learning science behind it is in [RESEARCH.md](RESEARCH.md). Decisions are at the bottom.
 
 Order follows Joseph's rules: who can do the work (Claude first), and the order the player meets things. Every section has a **goal**, what's **in scope** for 1.0, what's **out**, and when it's **done**. Version numbers here are the plan, not permission to take the number (VERSIONING.md).
 
@@ -37,6 +37,7 @@ Working labels: **Maps**, **Memory**, **Words**, **Lessons**. These are plain la
 - **Results:** one line per area, your score next to your own recent average. No single overall "mind score".
 - **Practice:** every game is open from day one, any time, as often as you like. Nothing is locked behind the workout.
 - **Difficulty per game:** moves up after strong rounds and down after weak ones. You can pin it in Settings.
+- **Review engine:** Maps, Words and Lessons share one queue. What you miss comes back the next day; what you get right comes back after a growing gap. Each round is about half review, half new. The right answer always shows right after you answer. Details and sources in [RESEARCH.md](RESEARCH.md), rules W1 to W6.
 - **Reminder:** off by default. If you turn it on, you pick the time. It invites, it doesn't nag.
 
 **Out of 1.0:** custom workouts (pick your own four), longer "deep" workouts, timed challenge modes.
@@ -77,6 +78,8 @@ Working labels: **Maps**, **Memory**, **Words**, **Lessons**. These are plain la
 
 Each game teaches itself in its first round with one line, then never again.
 
+Research says these games mostly make you better at these games (RESEARCH.md, F1). They're the warm-up, and no text anywhere claims they improve memory or protect against decline.
+
 **Out of 1.0:** more games (pairs, counting, spot the change, reaction games). Each new game needs its own fun check.
 
 **Done when:** all four games run in the workout and in Practice, each has an easy-to-hard range tested by a script, and Joseph says they're fun on the Pixel (the fun gate, section 9).
@@ -106,7 +109,7 @@ Each game teaches itself in its first round with one line, then never again.
 **Goal:** learn one real thing a day in about two minutes, and check it stuck.
 
 **In scope for 1.0**
-- **Lesson:** four to six short cards on one topic, then two questions on what you just read.
+- **Lesson:** one question to guess first, four to six short cards on one topic, then two questions on what you just read, one of them a "why" or "how" (RESEARCH.md L1, L2). Lesson questions come back later through the review engine.
 - **Daily trivia:** one question a day, drawn from data, with the answer's source shown after.
 - **Every line is checked against a source** that shows on screen, the same method Montessori used for its fact library.
 - 30 lessons at launch, spread over geography, space, science, history, the human body and animals.
@@ -134,7 +137,9 @@ Each game teaches itself in its first round with one line, then never again.
 - **Your trend per area** over the last 30 days, as a simple bar line.
 - The streak never unlocks or locks anything. Every game and setting stays open whatever the count.
 
-**Proposed, to confirm with Joseph** (each softens the streak without removing it)
+**Recommended by the research, to confirm with Joseph** (RESEARCH.md S1 to S5: repair options shrink the drop-off after a break, and one missed day doesn't stop a habit forming)
+- **Repair:** a short catch-up workout the next day mends a broken streak.
+- **Neutral words** when a streak breaks, never blame.
 - **Rest days:** one or two days a week that don't break the streak if you skip them.
 - **Streak off switch** in Settings, for people who find it stressful.
 - **Missing a day** resets the current count only. The best streak, the log and every collection stay.
@@ -208,7 +213,8 @@ Settled 2026-12-29 (his words are in [DECISIONS.md](DECISIONS.md)):
 4. **Lessons:** Claude drafts each lesson from checked sources, and Joseph approves or rewrites it.
 
 Still his:
-5. **The streak options** in section 6: rest days, an off switch.
-6. **The pitch and the feeling line** (Game Design Philosophy Part 1). `[Placeholder]` until then.
-7. **Names** for the app's four areas and each game. Working labels until then.
-8. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before.
+5. **The streak options** in section 6: repair, rest days, an off switch. The research recommends repair and rest days.
+6. **The memory palace game** (RESEARCH.md F3): add it in M5 or not.
+7. **The pitch and the feeling line** (Game Design Philosophy Part 1). `[Placeholder]` until then.
+8. **Names** for the app's four areas and each game. Working labels until then.
+9. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before.

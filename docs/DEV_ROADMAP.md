@@ -8,11 +8,13 @@ Rules for this file:
 - Joseph's checks per milestone are capped at 15 and listed in the in-app test list for that build.
 - Version numbers are the plan, not permission to take the number. 1.0 is Joseph's call.
 - Settled 2026-12-29: Godot 4.7, GPL-3.0, a daily streak, lessons drafted by Claude for Joseph's approval.
+- Every milestone follows the design rules in [RESEARCH.md](RESEARCH.md). Rule numbers (W1, S1 and so on) are cited where they shape the work.
 
 ## At a glance
 
 | # | Milestone | Versions | Platforms | Ends with |
 |---|---|---|---|---|
+| 1 | Research | 0.0.4 | None | Design rules from the learning science (done) |
 | M0 | Foundations | 0.1.x | Android, Linux | An empty app installs on the Pixel and over itself |
 | M1 | Workout spine | 0.2.x | Android, Linux | Four placeholder rounds play as one workout |
 | M2 | One real game per area | 0.3.x | Android, Linux | First playable workout with real content |
@@ -25,6 +27,17 @@ Rules for this file:
 | M9 | Desktop packages | 0.10.x | + Windows, all Linux formats | Every 1.0 package builds and installs |
 | M10 | 1.0 | 1.0.0 | Android, Linux, Windows | Joseph's release call |
 | M11+ | After 1.0 | 1.x | + Web, iOS and macOS (untested) | See the end of this file |
+
+---
+
+## Step 1 Research (0.0.4, done)
+
+**Goal:** build every area on what the evidence says actually works, before any code.
+
+- [RESEARCH.md](RESEARCH.md): findings on brain training, quizzing, spacing, mixing, feedback, memory limits, streaks and motivation, each with its source; design rules for the workout, each area and the streak; a reading list.
+- **Done when:** every design rule points at a source that was read, and the roadmap is updated to match. Done 2026-12-29.
+
+**Joseph's part:** read Make It Stick when he can (borrowing it is fine). Nothing blocks on it.
 
 ---
 
@@ -93,21 +106,27 @@ Rules for this file:
 - Credits screen built from the data.
 - **Done when:** the pipeline rebuilds the data byte for byte from the pinned sources, and the credits test passes.
 
-**0.3.1 Maps: Find it (world)**
-- Natural Earth countries, pan and pinch zoom, tap to answer, wrong taps show the right place.
+**0.3.1 Review engine** (RESEARCH.md W1 to W5)
+- One shared queue for Maps, Words and Lessons. Missed items return the next day; correct ones after a growing gap (about 1, 3, 7, 14, 30 days). Three spaced correct recalls move an item to upkeep.
+- Rounds draw about half review, half new. The right answer shows right after every question. A "sure or guessing" tap on some questions brings sure-but-wrong items back sooner.
+- Every review result is logged on the device, so the gaps can be tuned later.
+- **Done when:** a test runs 90 simulated days of answers and checks every item's next date against the schedule, and a missed item always returns the next day.
+
+**0.3.2 Maps: Find it (world)**
+- Natural Earth countries, pan and pinch zoom, tap to answer, wrong taps show the right place. Missed countries join the review queue.
 - **Done when:** a test taps every UN member state's label point at phone size and gets the right country.
 
-**0.3.2 Memory: Sequence**
-- Tiles light in order; the sequence grows by one per success.
+**0.3.3 Memory: Sequence**
+- Tiles light in order, starting near four (RESEARCH.md F2); the sequence grows by one per success.
 - **Done when:** a scripted player clears levels 1 to 10, and a wrong tap ends the round.
 
-**0.3.3 Words: today's word and one review round**
+**0.3.4 Words: today's word and one review round**
 - 30 words from Open English WordNet: word, part of speech, definition, example, device voice to hear it.
-- Review: pick the meaning from four.
+- The definition shows once; after that the word comes back as a question through the review engine (V1, V2).
 - **Done when:** every word has a definition and example (test), and the wrong answers never include the right one.
 
-**0.3.4 Lessons: one lesson and daily trivia**
-- 3 lessons drafted from checked sources, waiting for Joseph's approval.
+**0.3.5 Lessons: one lesson and daily trivia**
+- 3 lessons drafted from checked sources, waiting for Joseph's approval. Each opens with one question, asks one "why" or "how" question, and feeds the review queue (L1, L2, L4).
 - 30 trivia questions from the Montessori fact library with their sources.
 - **Done when:** every lesson line and question has a source (test), and Joseph has the 3 drafts to approve.
 
@@ -125,8 +144,8 @@ Rules for this file:
 - Calendar of trained days, personal best per game, 30-day trend per area.
 - **Done when:** a test feeds 60 days of results and checks every number on the Progress screen.
 
-**0.4.2 Streak options** (only if Joseph says yes to them in ROADMAP.md section 6)
-- Rest days, an off switch.
+**0.4.2 Streak options** (only if Joseph says yes to them in ROADMAP.md section 6; the research recommends them, RESEARCH.md S1 to S5)
+- A way to repair a broken streak, rest days, an off switch, and neutral wording when a streak breaks.
 
 **Fun gate:** Joseph plays the 0.4 build for a few days on the Pixel. **Nothing in M4 onward is built until he says it's fun.** His notes go in GitHub Issues and get fixed first.
 
@@ -150,6 +169,7 @@ Rules for this file:
 - 0.6.1 Color and word, with its no-color version.
 - 0.6.2 Recall (numbers, then words from the Words area).
 - 0.6.3 Difficulty that moves with your results, and can be pinned in Settings.
+- 0.6.4 Memory palace game (RESEARCH.md F3), only if Joseph says yes. Needs his art for any places shown.
 - **Done when:** each game has a scripted easy-to-hard run, and the no-color version passes with color turned off.
 
 ## M6 Word of the day, full (0.7.x)
@@ -166,6 +186,7 @@ Rules for this file:
 **Goal:** everything in ROADMAP.md section 5.
 
 - Lessons are drafted in batches of 5 and wait for Joseph's approval or rewrite. Approved lessons ship; drafts don't.
+- Uncommon Sense Teaching is read in full before the first batch (RESEARCH.md section 5).
 - 0.8.0 to 0.8.5: lessons 4 to 30, one batch per version, plus trivia up to 365 questions.
 - **Done when:** 30 approved lessons and 365 questions ship, every line with a source (test).
 
@@ -179,7 +200,8 @@ Rules for this file:
 - 0.9.1 Relaxed mode (no timers).
 - 0.9.2 Screen reader labels, keyboard and controller play, left-handed layout.
 - 0.9.3 Optional daily reminder (off by default).
-- 0.9.4 Every user-facing string rewritten, not just proofread (WORKING-WITH-JOSEPH.md 7).
+- 0.9.4 Every user-facing string rewritten, not just proofread (WORKING-WITH-JOSEPH.md 7), and checked for health claims (RESEARCH.md F1).
+- 0.9.5 Review gaps tuned from the logged results (RESEARCH.md section 5).
 - **Done when:** each option has a test, and the whole workout finishes with timers off and the screen reader on.
 
 ## M9 Desktop packages (0.10.x)
