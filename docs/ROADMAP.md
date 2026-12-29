@@ -11,6 +11,7 @@ Order follows Joseph's rules: who can do the work (Claude first), and the order 
 ## Contents
 
 1. [The workout (the spine)](#1-the-workout-the-spine)
+   - [First launch: "What do you want from OpenMind?"](#1b-first-launch-what-do-you-want-from-openmind)
 2. [Maps and flags](#2-maps-and-flags)
 3. [Memory and focus](#3-memory-and-focus)
 4. [Word of the day](#4-word-of-the-day)
@@ -38,11 +39,42 @@ Working labels: **Maps**, **Memory**, **Words**, **Lessons**. These are plain la
 - **Practice:** every game is open from day one, any time, as often as you like. Nothing is locked behind the workout.
 - **Difficulty per game:** moves up after strong rounds and down after weak ones. You can pin it in Settings.
 - **Review engine:** Maps, Words and Lessons share one queue. What you miss comes back the next day; what you get right comes back after a growing gap. Each round is about half review, half new. The right answer always shows right after you answer. Details and sources in [RESEARCH.md](RESEARCH.md), rules W1 to W6.
-- **Reminder:** off by default. If you turn it on, you pick the time. It invites, it doesn't nag.
+- **Reminder:** off by default. If you turn it on (in the first-launch questions or Settings), you pick the time. It invites, it doesn't nag.
+- **First launch:** an optional, skippable "What do you want from OpenMind?" that tailors the workout (section 1b).
 
-**Out of 1.0:** custom workouts (pick your own four), longer "deep" workouts, timed challenge modes.
+**Out of 1.0:** custom workouts (pick your own four), timed challenge modes. (Workout length is now a first-launch choice, section 1b.)
 
-**Done when:** on Joseph's Pixel, a fresh install goes from launch to the results screen in under six minutes with no explanation screens, and leaving and reopening mid-round resumes the same round.
+**Done when:** on Joseph's Pixel, a fresh install goes from launch to the results screen in under seven minutes, first-launch questions included, with no explanation screens, and leaving and reopening mid-round resumes the same round.
+
+---
+
+## 1b. First launch: "What do you want from OpenMind?"
+
+Joseph, 2026-12-29: "Yeah a full 'what do you want from OpenMind' would be great honestly". The research behind it: habits form faster when people choose them and plan when (RESEARCH.md H1, Singh 2024), and choice and the right level of challenge keep people playing (Ryan 2006; Deci 2001).
+
+**Rules for the whole flow**
+- **Every screen can be skipped,** and "Skip all" is on the first one. Skipping gives the defaults in brackets below, which match the 0.4.0 app.
+- **Every answer changes something you can see.** No question is asked just to know the answer.
+- **Four questions at most, one per screen,** each answered with a tap. The question is the only text on the screen; no explanations, no taglines (NO_LIST).
+- **Stays on the phone.** Answers are saved with the rest of the save file, travel with export, and go nowhere else.
+- **Change it any time** from Settings, under the same question, which reruns the flow.
+- **Honest options only.** No option promises a better memory, a healthier brain or less scrolling (RESEARCH.md F1, H4). Options say what you'll do in the app, not what it does to you.
+
+**The questions**
+1. **"What do you want from OpenMind?"** Pick any: know the world's places, learn new words, learn something new each day, play memory and focus games. *[none picked: all equal]*
+   - Every area still appears in every workout, because the point is a bit of everything (Joseph, 2026-12-29). Picked areas get a full round; the others get a short one (about half the questions).
+   - The Practice list shows picked areas first.
+2. **"How long a workout?"** About 3, 5 or 10 minutes. *[5]*
+   - Changes how many questions each round asks. The review engine fills the extra questions with review first, so a longer workout means more spaced review, not more new items piling up (W1, W2).
+3. **"How much do you know already?"** Just starting, some, a lot. *[some]*
+   - Sets where each game starts: Find it's first pool of countries, Sequence's starting length, which words come first. Difficulty still moves with your results after that.
+4. **"When will you play?"** With morning coffee, on the commute, at lunch, in the evening, before bed, no set time. *[no set time]*
+   - Then one more tap: "Remind me then?" Yes or no. *[no]* The reminder stays off unless you say yes here or in Settings, and it never mentions the streak (H3).
+   - Picking a time doesn't change the workout; it only sets the reminder's time.
+
+**Left out on purpose:** a streak on/off question (decision 5 is still Joseph's), any account or name field, and any question about mood, health or how much you scroll.
+
+**Done when:** a test skips everything and gets the 0.4.0 defaults; a test gives each answer and checks the change it promises (round lengths, workout length, starting pools, reminder time); and a fresh install still reaches today's results in under seven minutes on Joseph's Pixel.
 
 ---
 
@@ -218,7 +250,7 @@ Still his:
 7. **The pitch and the feeling line** (Game Design Philosophy Part 1). `[Placeholder]` until then.
 8. **Names** for the app's four areas and each game. Working labels until then.
 9. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before.
-10. **New from research pass 2** (RESEARCH.md section 3). Answered 2026-12-29: H5 no, S7 no, S8 yes; H1 and H6 still open.
+10. **New from research pass 2** (RESEARCH.md section 3). Answered 2026-12-29: H5 no, S7 no, S8 yes, H1 widened into the first-launch questions (section 1b); H6 still open.
     - **H1:** one optional "When will you do your workout?" question at first launch, used only as the reminder's default time.
     - **H5 (no):** no done-for-today ending; play as much as you like.
     - **S7 (no):** no "New week. Day 1." line.

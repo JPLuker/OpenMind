@@ -148,6 +148,11 @@ Rules for this file:
 **0.4.2 Streak options** (only if Joseph says yes to them in ROADMAP.md section 6; the research recommends them, RESEARCH.md S1 to S5)
 - A way to repair a broken streak, rest days, an off switch, and neutral wording when a streak breaks.
 
+**0.4.4 First launch and Joseph's research answers** (when he says to build again; 0.4.1 to 0.4.3 were docs-only)
+- The "What do you want from OpenMind?" questions (ROADMAP.md section 1b), rerunnable from Settings.
+- The daily results screen stops saying "Done for today" and offers Practice (H2 as changed by Joseph). The return after a missed day stays free of lost-streak wording (S8).
+- **Done when:** the tests in section 1b's "Done when" pass, and a test checks the results and return screens' wording.
+
 **Fun gate:** Joseph plays the 0.4 build for a few days on the Pixel. **Nothing in M4 onward is built until he says it's fun.** His notes go in GitHub Issues and get fixed first.
 
 ---

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.3 (2026-12-29)
+- Docs only, no app changes. Designed the first-launch "What do you want from OpenMind?" questions Joseph asked for (ROADMAP.md section 1b): which areas you care about, workout length, how much you know, and when you'll play, all optional. Planned as the next build, 0.4.4.
+
 ## 0.4.2 (2026-12-29)
 - Docs only, no app changes. Joseph's answers to the research proposals: play as much as you like after the workout (no done-for-today ending), no fresh-start line, and a kind return after a missed day. The "When will you play?" question is still open.
 
