@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "checks": [
+    "The app opens on your Pixel and shows OpenMind with four buttons.",
+    "The version in the top corner reads 0.1.0.",
+    "Each of the four buttons opens its screen, and Back returns to the menu.",
+    "The phone's back gesture returns to the menu, and from the menu closes the app.",
+    "Nothing sits under the camera cutout or the gesture bar.",
+    "Settings: turning Sound off, closing the app and opening it again keeps it off.",
+    "Settings: Export save lets you pick where to save the file.",
+    "Settings: This build's tests shows this list, and Report a problem opens a new GitHub issue."
+  ]
+}

@@ -1,0 +1,274 @@
+class_name Main
+extends Control
+## The app: owns the save, lays out the safe area, and swaps screens.
+## Screens are built in code from Kit, so every control has a name tests can find.
+
+const REPO_ISSUES := "https://github.com/JPLuker/OpenMind/issues/new"
+
+var store: Store
+var version := ""
+var screen: Control
+var screen_name := ""
+## Tests set these before adding the node to the tree.
+var save_path := "user://save.json"
+var today_override := -1
+var force_mobile := false
+
+var _frame: MarginContainer
+var _version_label: Label
+
+
+func _ready() -> void:
+	get_tree().quit_on_go_back = false
+	version = read_version()
+	store = Store.new(save_path)
+	store.load_or_blank()
+	theme = Kit.theme(float(store.data.settings.get("text_scale", 1.0)))
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_frame = MarginContainer.new()
+	_frame.name = "Frame"
+	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_frame)
+	var corner := CanvasLayer.new()
+	corner.layer = 10
+	add_child(corner)
+	_version_label = Kit.small("v" + version, "Version")
+	_version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_version_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_version_label.position = Vector2(-160, 8)
+	_version_label.size = Vector2(150, 32)
+	_version_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.add_child(_version_label)
+	get_viewport().size_changed.connect(_fit_safe_area)
+	_fit_safe_area()
+	show_menu()
+
+
+static func read_version() -> String:
+	var text := FileAccess.get_file_as_string("res://VERSION").strip_edges()
+	return text if text != "" else "0.0.0"
+
+
+func today() -> int:
+	return today_override if today_override >= 0 else Day.today_local()
+
+
+func is_mobile() -> bool:
+	return force_mobile or OS.has_feature("mobile")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		go_back()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		go_back()
+		get_viewport().set_input_as_handled()
+
+
+## Android back and Esc: back to the menu, or out of the app from the menu.
+func go_back() -> void:
+	if screen_name == "menu":
+		get_tree().quit()
+	else:
+		show_menu()
+
+
+## Portrait lays out on a 720 x 1280 canvas, landscape on 1280 x 720, so text
+## keeps the same size on a phone and a desktop window. Then keeps everything
+## clear of notches, rounded corners and the gesture bar.
+func _fit_safe_area() -> void:
+	var window_node := get_window()
+	var actual := Vector2(window_node.size)
+	var wanted := Vector2i(720, 1280) if actual.y >= actual.x else Vector2i(1280, 720)
+	if window_node.content_scale_size != wanted:
+		window_node.content_scale_size = wanted
+	var view := get_viewport_rect().size
+	var margin := Vector4(24, 56, 24, 24)  # left, top, right, bottom
+	var window := Vector2(DisplayServer.window_get_size())
+	if is_mobile() and window.x > 0:
+		var safe := DisplayServer.get_display_safe_area()
+		var k := view.x / window.x
+		margin.x = maxf(margin.x, safe.position.x * k + 16)
+		margin.y = maxf(margin.y, safe.position.y * k + 16)
+		margin.z = maxf(margin.z, (window.x - safe.end.x) * k + 16)
+		margin.w = maxf(margin.w, (window.y - safe.end.y) * k + 16)
+		margin.w = maxf(margin.w, view.y * 0.035)
+	_frame.add_theme_constant_override("margin_left", int(margin.x))
+	_frame.add_theme_constant_override("margin_top", int(margin.y))
+	_frame.add_theme_constant_override("margin_right", int(margin.z))
+	_frame.add_theme_constant_override("margin_bottom", int(margin.w))
+	_fit_column()
+
+
+func _show(node_name: String, root: Control) -> void:
+	if screen != null:
+		screen.queue_free()
+	screen = root
+	screen_name = node_name
+	root.name = node_name.capitalize().replace(" ", "")
+	_frame.add_child(root)
+	_fit_column()
+	var first := _first_button(root)
+	if first != null and not is_mobile():
+		first.grab_focus.call_deferred()
+
+
+## On a wide screen the column stays readable width, centered (desktop layout).
+func _fit_column() -> void:
+	if screen == null or not screen is ScrollContainer or screen.get_child_count() == 0:
+		return
+	var column := screen.find_child("Column", true, false) as Control
+	if column == null:
+		return
+	var view := get_viewport_rect().size
+	if view.x > view.y:
+		column.custom_minimum_size.x = minf(760.0, view.x - 48.0)
+		column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	else:
+		column.custom_minimum_size.x = 0.0
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+func _first_button(node: Node) -> Button:
+	for child in node.get_children():
+		if child is Button and (child as Button).visible:
+			return child
+		var found := _first_button(child)
+		if found != null:
+			return found
+	return null
+
+
+# ---- Screens ---------------------------------------------------------------
+
+func show_menu() -> void:
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	column.add_child(Kit.spacer())
+	column.add_child(Kit.title("OpenMind"))
+	column.add_child(Kit.spacer())
+	column.add_child(Kit.button("Today's workout", "Workout", show_workout))
+	column.add_child(Kit.button("Practice", "Practice", show_practice))
+	column.add_child(Kit.button("Progress", "Progress", show_progress))
+	column.add_child(Kit.button("Settings", "Settings", show_settings))
+	_show("menu", parts[0])
+
+
+func show_workout() -> void:
+	_placeholder("workout", "Today's workout")
+
+
+func show_practice() -> void:
+	_placeholder("practice", "Practice")
+
+
+func show_progress() -> void:
+	_placeholder("progress", "Progress")
+
+
+func _placeholder(node_name: String, heading: String) -> void:
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	column.add_child(Kit.title(heading))
+	column.add_child(Kit.label("[Placeholder]"))
+	column.add_child(Kit.spacer())
+	column.add_child(Kit.button("Back", "Back", show_menu))
+	_show(node_name, parts[0])
+
+
+func show_settings() -> void:
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	var s: Dictionary = store.data.settings
+	column.add_child(Kit.title("Settings"))
+	column.add_child(Kit.toggle("Sound", "Sound", s.sound, func(on: bool): _set_setting("sound", on)))
+	column.add_child(Kit.toggle("Vibration", "Vibration", s.haptics, func(on: bool): _set_setting("haptics", on)))
+	column.add_child(Kit.button("Export save", "ExportSave", export_save))
+	column.add_child(Kit.button("Import save", "ImportSave", import_save))
+	column.add_child(Kit.button("This build's tests", "BuildTests", show_build_tests))
+	column.add_child(Kit.button("Credits", "Credits", show_credits))
+	column.add_child(Kit.small("", "Status"))
+	column.add_child(Kit.spacer())
+	column.add_child(Kit.button("Back", "Back", show_menu))
+	_show("settings", parts[0])
+
+
+func _set_setting(key: String, value) -> void:
+	store.data.settings[key] = value
+	store.save()
+
+
+func _status(text: String) -> void:
+	var status := screen.find_child("Status", true, false) as Label
+	if status != null:
+		status.text = text
+
+
+func export_save() -> void:
+	var file_name := "OpenMind-save-%s.json" % Day.to_iso(today())
+	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
+		DisplayServer.file_dialog_show("Export save", "", file_name, false, DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, PackedStringArray(["*.json"]), _export_to)
+	else:
+		_export_to(true, PackedStringArray([OS.get_user_data_dir().path_join(file_name)]), 0)
+
+
+func _export_to(chosen: bool, paths: PackedStringArray, _filter: int) -> void:
+	if not chosen or paths.is_empty():
+		return
+	var file := FileAccess.open(paths[0], FileAccess.WRITE)
+	if file == null:
+		_status("Couldn't save the file there.")
+		return
+	file.store_string(store.export_text())
+	file.close()
+	_status("Saved to " + paths[0].get_file())
+
+
+func import_save() -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
+		DisplayServer.file_dialog_show("Import save", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.json"]), _import_from)
+	else:
+		_status("Put the save file in " + OS.get_user_data_dir() + " and pick it there.")
+
+
+func _import_from(chosen: bool, paths: PackedStringArray, _filter: int) -> void:
+	if not chosen or paths.is_empty():
+		return
+	if store.import_text(FileAccess.get_file_as_string(paths[0])):
+		show_menu()
+	else:
+		_status("That file isn't an OpenMind save.")
+
+
+func show_build_tests() -> void:
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	column.add_child(Kit.title("v%s tests" % version))
+	var list := BuildTests.load_list()
+	var number := 1
+	for item in list.get("checks", []):
+		column.add_child(Kit.label("%d. %s" % [number, item]))
+		number += 1
+	column.add_child(Kit.button("Report a problem", "Report", report_problem))
+	column.add_child(Kit.spacer())
+	column.add_child(Kit.button("Back", "Back", show_settings))
+	_show("build tests", parts[0])
+
+
+func report_problem() -> void:
+	OS.shell_open(BuildTests.issue_url(REPO_ISSUES, version, OS.get_name()))
+
+
+func show_credits() -> void:
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	column.add_child(Kit.title("Credits"))
+	for line in Credits.lines():
+		column.add_child(Kit.small(line))
+	column.add_child(Kit.small(Engine.get_license_text(), "EngineLicense"))
+	column.add_child(Kit.spacer())
+	column.add_child(Kit.button("Back", "Back", show_settings))
+	_show("credits", parts[0])

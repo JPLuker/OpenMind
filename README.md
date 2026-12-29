@@ -4,14 +4,16 @@ A free, open-source daily mind workout for Android, then every other system. A f
 
 No ads, no accounts, no tracking. Everything ships inside the app and works offline.
 
-**Status:** planning. Start with [docs/ROADMAP.md](docs/ROADMAP.md).
+Built with Godot 4.7. Run the tests with `GODOT=/path/to/godot tools/run_tests.sh`.
+
+**Status:** early development. Plan: [docs/DEV_ROADMAP.md](docs/DEV_ROADMAP.md).
 
 ## Network connections
 
 | Host | When | What's sent |
 |---|---|---|
-| None | | OpenMind makes no network connections |
+| github.com | Only when you tap Report a problem in Settings. It opens your browser on a new issue | The app version and platform in the issue title |
 
 ## License
 
-`[Placeholder]` until chosen. Content keeps its own licenses, listed in [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md).
+The code is GPL-3.0 ([LICENSE](LICENSE)). Content keeps its own licenses, listed in [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md).

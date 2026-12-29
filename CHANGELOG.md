@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0 (2026-12-29)
+- First code: Godot 4.7.2 project under GPL-3.0, with the menu (Today's workout, Practice, Progress, Settings), saves that survive a crash mid-write, export and import of the save, this build's test list with a Report a problem link, and credits.
+- Version in the top corner. Phone and desktop each get their own layout; the phone layout keeps clear of the camera cutout and gesture bar.
+- Logic for later milestones, with tests: the daily workout picker, the daily streak with repair, and the spaced review engine.
+- CI: tests on every push, then an untested Linux build and a signed Android APK. Android needs the one-time signing setup (android/setup-signing.sh).
+
 ## 0.0.4 (2026-12-29)
 - Step 1, research: docs/RESEARCH.md with findings on learning, memory, brain training and streaks, each sourced, design rules per area, and a reading list.
 - Roadmaps updated to match: a shared review engine (0.3.1), lesson structure, streak repair and rest days recommended, honest framing for the memory games, and a proposed memory palace game.

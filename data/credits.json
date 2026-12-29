@@ -1,0 +1,9 @@
+{
+  "people": [
+    {"role": "Made by", "name": "Joseph Luker"}
+  ],
+  "sources": [
+    {"name": "Godot Engine", "license": "MIT", "url": "https://godotengine.org/license"}
+  ],
+  "art": []
+}

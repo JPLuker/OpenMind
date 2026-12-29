@@ -1,0 +1,134 @@
+extends "res://tests/harness.gd"
+## Drives the real app through its controls at phone and desktop sizes,
+## and checks the readability floors (DESIGN.md A8) on every screen it visits.
+
+const SAVE := "user://ui_test_save.json"
+
+var app: Control
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func frames(count: int = 3) -> void:
+	for i in range(count):
+		await process_frame
+
+
+func node(node_name: String) -> Node:
+	return app.screen.find_child(node_name, true, false)
+
+
+func press(node_name: String) -> void:
+	var b := node(node_name) as BaseButton
+	check(b != null, "'%s' exists on %s" % [node_name, app.screen_name])
+	if b == null:
+		return
+	check(b.is_visible_in_tree() and not b.disabled, "'%s' is visible and enabled" % node_name)
+	if b is CheckButton:
+		b.button_pressed = not b.button_pressed
+	else:
+		b.pressed.emit()
+	await frames()
+
+
+func controls(from: Node, out: Array) -> Array:
+	for child in from.get_children():
+		if child is Control and (child as Control).visible:
+			out.append(child)
+		controls(child, out)
+	return out
+
+
+func lint(where: String) -> void:
+	var view := root.get_visible_rect().size
+	for c in controls(app.screen, []):
+		var rect: Rect2 = (c as Control).get_global_rect()
+		if c is BaseButton:
+			check(rect.size.y >= 87.5, "%s: '%s' is at least 88 tall (%.0f)" % [where, c.name, rect.size.y])
+			check(rect.position.x >= -0.5 and rect.end.x <= view.x + 0.5, "%s: '%s' is inside the screen" % [where, c.name])
+		if c is Label and (c as Label).text.length() > 2:
+			check(rect.size.x >= 120.0, "%s: label '%s' isn't squeezed (%.0f wide)" % [where, (c as Label).text.left(20), rect.size.x])
+			check((c as Label).get_theme_font_size("font_size") >= 24, "%s: label '%s' is readable" % [where, (c as Label).text.left(20)])
+
+
+func start(size: Vector2i, mobile: bool) -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	root.size = size
+	app = load("res://scenes/main.tscn").instantiate()
+	app.save_path = SAVE
+	app.force_mobile = mobile
+	app.today_override = Day.from_date(2026, 12, 29)
+	root.add_child(app)
+	await frames()
+
+
+func _run() -> void:
+	for setup in [[Vector2i(720, 1280), true, "phone"], [Vector2i(1280, 720), false, "desktop"]]:
+		await start(setup[0], setup[1])
+		var where: String = setup[2]
+		check(app.screen_name == "menu", "%s: opens on the menu" % where)
+		var version_label := app.find_child("Version", true, false) as Label
+		check(version_label != null and version_label.text == "v" + Main.read_version(), "%s: version shows in the corner" % where)
+		lint(where + " menu")
+		for button in ["Workout", "Practice", "Progress", "Settings"]:
+			await press(button)
+			check(app.screen_name != "menu", "%s: %s opens a screen" % [where, button])
+			lint("%s %s" % [where, button])
+			if button == "Settings":
+				await press("BuildTests")
+				check(app.screen_name == "build tests", "%s: build tests open" % where)
+				lint(where + " build tests")
+				await press("Back")
+				await press("Credits")
+				lint(where + " credits")
+				await press("Back")
+			app.go_back()
+			await frames()
+			check(app.screen_name == "menu", "%s: back returns to the menu from %s" % [where, button])
+		# Settings persist across a restart.
+		await press("Settings")
+		await press("Sound")
+		check(app.store.data.settings.sound == false, "%s: sound turns off" % where)
+		app.queue_free()
+		await frames()
+		app = load("res://scenes/main.tscn").instantiate()
+		app.save_path = SAVE
+		root.add_child(app)
+		await frames()
+		check(app.store.data.settings.sound == false, "%s: sound stays off after a restart" % where)
+		app.queue_free()
+		await frames()
+	_store()
+	_build_tests()
+	finish("ui_test")
+
+
+func _store() -> void:
+	var path := "user://store_test.json"
+	var s := Store.new(path)
+	s.data.done = [10, 11]
+	s.data.settings.sound = false
+	check(s.save(), "save writes")
+	var t := Store.new(path)
+	t.load_or_blank()
+	check(t.data.done == [10, 11] and typeof(t.data.done[0]) == TYPE_INT, "save reads back with whole days")
+	check(t.data.settings.sound == false, "settings read back")
+	var exported := t.export_text()
+	var u := Store.new("user://store_test_2.json")
+	check(u.import_text(exported) and u.data.done == [10, 11], "export and import round trip")
+	check(not u.import_text("not a save"), "garbage is refused")
+	check(u.data.done == [10, 11], "a refused import changes nothing")
+	check(Store.parse('{"format": 99}') == null, "unknown format is refused")
+	var partial = Store.parse('{"format": 1, "done": [3]}')
+	check(partial is Dictionary and partial.settings.has("sound"), "missing fields are filled in")
+
+
+func _build_tests() -> void:
+	var list := BuildTests.load_list()
+	check(list.get("version", "") == Main.read_version(), "test list is for this version (%s)" % list.get("version", ""))
+	var count: int = list.get("checks", []).size()
+	check(count > 0 and count <= BuildTests.LIMIT, "test list has 1 to 15 checks (%d)" % count)
+	var url := BuildTests.issue_url("https://github.com/JPLuker/OpenMind/issues/new", "0.1.0", "Android")
+	check(url.begins_with("https://github.com/JPLuker/OpenMind/issues/new?title=") and url.contains("Android"), "report link")

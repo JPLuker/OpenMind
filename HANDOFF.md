@@ -1,7 +1,14 @@
 # Handoff
 
-**State (2026-12-29):** planning done. Scope is in `docs/ROADMAP.md`, build order in `docs/DEV_ROADMAP.md`, and the learning science with design rules in `docs/RESEARCH.md` (step 1, done). Engine (Godot 4.7), code license (GPL-3.0), daily streak and lesson approach are settled. No code yet.
+**State (2026-12-29, v0.1.0):** M0 Foundations in progress. The app shell runs: menu, settings, saves, export and import, test list, credits. Pure logic for the daily picker, streak (with repair) and review engine is written and tested. CI builds Linux and Android on every push to main.
 
-**Next unblocked work:** M0 Foundations, 0.1.0 Project skeleton, once Joseph has seen the roadmap and research.
+**Install:** `gh run download -R JPLuker/OpenMind -n OpenMind-Android` (APK) or `-n OpenMind-Linux` (tar.gz).
 
-**Waiting on Joseph:** streak options (repair, rest days, off switch), memory palace game, pitch and feeling line, names. None of these block M0 to M2.
+**Blocked on Joseph:** the Android job fails until he runs the one-time signing setup:
+`gh repo clone JPLuker/OpenMind && cd OpenMind && bash android/setup-signing.sh`
+
+**Next unblocked work:** M1 workout spine (0.2.x), then M2 (content pipeline, review engine in the rounds, one real game per area).
+
+**Waiting on Joseph, not blocking:** rest days and a streak off switch (he chose repair only, 2026-12-29), memory palace game, pitch and feeling line, names.
+
+**Run locally:** `GODOT=/path/to/godot tools/run_tests.sh`. Screenshots: `xvfb-run -a godot --path . --resolution 720x1280 --script res://tools/screenshots.gd -- phone /tmp/shots`.

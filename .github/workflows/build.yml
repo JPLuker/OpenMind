@@ -1,0 +1,144 @@
+name: Build
+
+# Every push to main: run the tests, then build a Linux test build and a signed
+# Android APK that installs over the last one. Both are UNTESTED until Joseph
+# has run them (RELEASES.md Part 2).
+#   gh run download -R JPLuker/OpenMind -n OpenMind-Android
+#   gh run download -R JPLuker/OpenMind -n OpenMind-Linux
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Versions agree
+        run: python3 tools/sync_version.py --check
+      - name: Install Godot (checksum verified)
+        run: bash tools/install_godot.sh
+      - name: Tests, art check, docs check
+        run: GODOT=./godot tools/run_tests.sh
+
+  linux:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Keep Godot's files inside this job
+        run: echo "XDG_DATA_HOME=$RUNNER_TEMP/xdg-data" >> "$GITHUB_ENV"
+      - name: Install Godot and the Linux template (checksum verified)
+        run: bash tools/install_godot.sh linux
+      - name: Export
+        run: |
+          set -euo pipefail
+          ./godot --headless --path . --import > /dev/null 2>&1 || true
+          mkdir -p dist/linux
+          ./godot --headless --path . --export-release "Linux x64" dist/linux/OpenMind.x86_64
+          test -s dist/linux/OpenMind.x86_64
+      - name: Launch the exported build
+        run: timeout 30s dist/linux/OpenMind.x86_64 --headless --quit-after 5
+      - name: Package
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          NAME="OpenMind-${VERSION}-Linux-x64-UNTESTED"
+          mkdir -p "dist/$NAME" dist/out
+          cp dist/linux/OpenMind.x86_64 "dist/$NAME/OpenMind.x86_64"
+          printf 'OpenMind %s, untested Linux build\nSource commit: %s\nRun: chmod +x OpenMind.x86_64 && ./OpenMind.x86_64\nWorks offline. Saves live in ~/.local/share/godot/app_userdata/OpenMind\n' "$VERSION" "$GITHUB_SHA" > "dist/$NAME/TEST_BUILD_README.txt"
+          (cd "dist/$NAME" && sha256sum OpenMind.x86_64 > SHA256SUMS.txt)
+          tar -C dist -czf "dist/out/$NAME.tar.gz" "$NAME"
+          (cd dist/out && sha256sum *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: OpenMind-Linux
+          path: dist/out/
+          if-no-files-found: error
+          retention-days: 30
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KEYSTORE_B64: ${{ secrets.OPENMIND_ANDROID_KEYSTORE_B64 }}
+      STORE_PASSWORD: ${{ secrets.OPENMIND_ANDROID_STORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.OPENMIND_ANDROID_KEY_ALIAS }}
+      CERT_SHA256: ${{ secrets.OPENMIND_ANDROID_CERT_SHA256 }}
+    steps:
+      - name: Signing key is set up
+        # Same key every build, so each APK installs over the last (SOP.md 9.4).
+        run: |
+          missing=""
+          [ -n "$KEYSTORE_B64" ] || missing="$missing KEYSTORE_B64"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing STORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing KEY_ALIAS"
+          [ -n "$CERT_SHA256" ] || missing="$missing CERT_SHA256"
+          if [ -n "$missing" ]; then
+            echo "::error::Android signing secrets missing:$missing. Run android/setup-signing.sh on a trusted computer: gh repo clone JPLuker/OpenMind && cd OpenMind && bash android/setup-signing.sh"
+            exit 1
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Keep Godot's files inside this job
+        run: |
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/xdg-data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/xdg-config" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Install Godot and the Android templates (checksum verified)
+        run: bash tools/install_godot.sh android
+      - name: Point Godot at the Android SDK and JDK
+        run: |
+          ./godot --headless --path . --import > /dev/null 2>&1 || true
+          ./godot --headless --editor --path . --script res://tools/configure_android_export.gd
+      - name: Restore the signing key
+        run: |
+          set -euo pipefail
+          KEY="$RUNNER_TEMP/openmind-release.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEY"
+          chmod 600 "$KEY"
+          echo "::add-mask::$STORE_PASSWORD"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KEY" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+      - name: Export the APK
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          mkdir -p dist/out
+          APK="dist/out/OpenMind-${VERSION}-Android-arm64-UNTESTED.apk"
+          ./godot --headless --path . --export-release "Android arm64" "$APK"
+          test -s "$APK"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+      - name: Check signer, package and version
+        run: |
+          set -euo pipefail
+          TOOLS="$ANDROID_SDK_ROOT/build-tools/$(ls "$ANDROID_SDK_ROOT/build-tools" | sort -V | tail -1)"
+          SIGNER="$("$TOOLS/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
+          if [ "$SIGNER" != "$(printf '%s' "$CERT_SHA256" | tr '[:upper:]' '[:lower:]')" ]; then
+            echo "::error::The APK is not signed with the pinned OpenMind key (got ${SIGNER:-nothing}). Re-run android/setup-signing.sh to re-upload the secrets."
+            exit 1
+          fi
+          BADGING="$("$TOOLS/aapt2" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='io.github.jpluker.openmind'"
+          echo "$BADGING" | grep -F "versionName='$(tr -d '\r\n' < VERSION)'"
+          if echo "$BADGING" | grep -q "application-debuggable"; then echo "::error::Debuggable APK"; exit 1; fi
+          (cd dist/out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: OpenMind-Android
+          path: dist/out/
+          if-no-files-found: error
+          retention-days: 30

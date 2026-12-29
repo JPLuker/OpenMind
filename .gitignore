@@ -1,0 +1,14 @@
+# Godot caches
+.godot/
+.import/
+# Build output
+build/
+dist/
+exports/
+*.log
+*.tmp
+# Never commit keys
+*.jks
+*.keystore
+.env
+.env.*
