@@ -2,7 +2,7 @@
 
 A free, open-source daily mind workout. A few minutes a day that does a bit of everything: maps and flags, memory and focus, a word of the day, and a short lesson with trivia. Android first, then every system the engine can reach.
 
-Status: **plan, waiting on Joseph's review.** No code yet. Open decisions are in [Decisions for Joseph](#decisions-for-joseph) at the bottom.
+Status: **plan.** The build order is in [DEV_ROADMAP.md](DEV_ROADMAP.md). Decisions are at the bottom.
 
 Order follows Joseph's rules: who can do the work (Claude first), and the order the player meets things. Every section has a **goal**, what's **in scope** for 1.0, what's **out**, and when it's **done**. Version numbers here are the plan, not permission to take the number (VERSIONING.md).
 
@@ -195,25 +195,20 @@ Considered and not picked: Flutter (strong UI, but no reuse from DistroNet and w
 
 ## 9. Milestones
 
-| Milestone | Versions | What it delivers | Joseph's part |
-|---|---|---|---|
-| **M0 Foundations** | 0.1.x | Godot project, CI building Android and Linux, signed APK that installs over itself, version in the corner, in-app test list with a report button, content pipeline with sources on every item, art test, `THINGS-LEARNED.md` | Run the one-line signing key script; install the first APK |
-| **M1 Grey-box workout** | 0.2 to 0.4 | The workout spine and one game per area with small content: Find it (world), Sequence, today's word with review, one lesson plus trivia | **Fun gate:** play a few days on the Pixel. Nothing else is built until he says it's fun |
-| **M2 Each area to scope** | 0.5 to 0.8 | Everything in sections 2 to 6, full content counts | Device tests at the end of each version, 15 checks at most |
-| **M3 Finish** | 0.9 | Accessibility (section 8), Windows build, every string rewritten before release, credits screen | His art replaces placeholders, and he rewrites the landing page draft |
-| **1.0** | 1.0.0 | Released when VERSIONING.md's 1.0 checklist passes | His call on the number |
-| **After 1.0** | | Web build, iOS and macOS (untested label), map layers (rivers, mountains), more games and lessons, custom workouts | |
+The build order, with goals and a testable "done when" for every version, is in [DEV_ROADMAP.md](DEV_ROADMAP.md).
 
 ---
 
 ## Decisions for Joseph
 
-Everything else in this plan can move without him. These can't. Each has a recommendation.
+Settled 2026-12-29 (his words are in [DECISIONS.md](DECISIONS.md)):
+1. **Engine:** Godot 4.7.
+2. **Code license:** GPL-3.0. Content files keep their own licenses (CONTENT_SOURCES.md).
+3. **Progress:** a daily streak, as an exception to his no-streaks rule (section 6).
+4. **Lessons:** Claude drafts each lesson from checked sources, and Joseph approves or rewrites it.
 
-1. **Engine:** Godot 4.7 (recommended, section 7), Flutter, or a web app.
-2. **Code license:** GPL-3.0 (recommended, so any copy or fork stays free and open) or MIT. Content files keep their own licenses either way (CONTENT_SOURCES.md).
-3. **Progress:** decided 2026-12-29: a daily streak, as an exception to his no-streaks rule (section 6). Still open: the three softening options in section 6.
-4. **Who writes lessons:** Claude drafts each lesson from checked sources in his voice and he approves or rewrites it (recommended), or he writes them.
-5. **The pitch and the feeling line:** his to write (Game Design Philosophy Part 1). `[Placeholder]` until then.
-6. **Names** for the app's four areas and each game: his. Working labels until then.
-7. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M1, not before.
+Still his:
+5. **The streak options** in section 6: rest days, an off switch.
+6. **The pitch and the feeling line** (Game Design Philosophy Part 1). `[Placeholder]` until then.
+7. **Names** for the app's four areas and each game. Working labels until then.
+8. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before.

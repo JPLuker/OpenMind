@@ -2,7 +2,7 @@
 
 Read before any work:
 1. Open GitHub Issues (the handoff from the last session).
-2. [HANDOFF.md](HANDOFF.md), then [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
+2. [HANDOFF.md](HANDOFF.md), then [docs/DEV_ROADMAP.md](docs/DEV_ROADMAP.md) (build order), [docs/ROADMAP.md](docs/ROADMAP.md) (scope) and [docs/DECISIONS.md](docs/DECISIONS.md).
 3. [docs/NO_LIST.md](docs/NO_LIST.md) before proposing anything.
 4. Joseph's standards: [JPLuker/InternalDesignGuidelines](https://github.com/JPLuker/InternalDesignGuidelines) (SOP.md, WORKING-WITH-JOSEPH.md, CODING.md, VOICE.md, DESIGN.md Part A, RELEASES.md, PRIVACY.md).
 5. Game Design Philosophy: DistroNet `docs/GAME_DESIGN_PHILOSOPHY.md`.
