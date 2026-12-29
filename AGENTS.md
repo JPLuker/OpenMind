@@ -15,4 +15,4 @@ Firm lines for this project:
 - No health claims in any text.
 
 ## Deviations
-None yet.
+- **Daily streak** (Game Design Philosophy Part 15 bans login streaks). Joseph, 2026-12-29: "We can have a daily streak system, purely since this is supposed to be good for people so I feel like it becomes an exception in the philosophy". See docs/ROADMAP.md section 6.

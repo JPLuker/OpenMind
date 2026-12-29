@@ -7,7 +7,7 @@ What's left out on purpose, with the reason, so it isn't re-proposed. Changing a
 - **No AI-generated art and no code-drawn stand-ins for art.** Temporary art is human-made and credited. (Standing rule, every project)
 
 ## From his Game Design Philosophy
-- No login streaks, energy timers or rewards for being away. The training log never counts days in a row.
+- No energy timers or rewards for being away. (Login streaks are the one exception: OpenMind has a daily streak by Joseph's decision, 2026-12-29, because the app is meant to be good for people. The streak never locks or unlocks anything.)
 - No leaderboards or online comparison. It's single player.
 - No backend, accounts, ads, analytics or network calls.
 - No real-money anything.

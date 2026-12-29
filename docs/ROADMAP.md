@@ -15,7 +15,7 @@ Order follows Joseph's rules: who can do the work (Claude first), and the order 
 3. [Memory and focus](#3-memory-and-focus)
 4. [Word of the day](#4-word-of-the-day)
 5. [Lessons and trivia](#5-lessons-and-trivia)
-6. [Progress without pressure](#6-progress-without-pressure)
+6. [Progress and the daily streak](#6-progress-and-the-daily-streak)
 7. [Platforms and tech](#7-platforms-and-tech)
 8. [Accessibility](#8-accessibility)
 9. [Milestones](#9-milestones)
@@ -33,7 +33,7 @@ Working labels: **Maps**, **Memory**, **Words**, **Lessons**. These are plain la
 - **Today's workout:** four rounds, one per area, about 60 to 90 seconds each. Order: Memory (warm-up), Maps, Words, Lessons (the calm one last).
 - **Same workout everywhere, offline:** the day's picks come from the date, so two phones get the same workout with no server.
 - **Variety:** a game doesn't repeat two days in a row inside its area.
-- **Stopping costs nothing:** leave mid-workout and it picks up where you were, until midnight. Nothing is lost by skipping a day.
+- **Stopping costs nothing:** leave mid-workout and it picks up where you were, until midnight. A finished workout is what counts toward the streak (section 6).
 - **Results:** one line per area, your score next to your own recent average. No single overall "mind score".
 - **Practice:** every game is open from day one, any time, as often as you like. Nothing is locked behind the workout.
 - **Difficulty per game:** moves up after strong rounds and down after weak ones. You can pin it in Settings.
@@ -119,21 +119,29 @@ Each game teaches itself in its first round with one line, then never again.
 
 ---
 
-## 6. Progress without pressure
+## 6. Progress and the daily streak
 
-**Goal:** you can see yourself getting better, and nothing punishes you for missing a day.
+**Goal:** you can see yourself getting better, and a daily streak gives you a reason to come back tomorrow.
 
-Joseph's Game Design Philosophy rules out login streaks, energy timers, rewards for being away and leaderboards in single-player games. So:
+**A deliberate exception.** Joseph's Game Design Philosophy rules out login streaks. OpenMind has one anyway, by his decision: "We can have a daily streak system, purely since this is supposed to be good for people so I feel like it becomes an exception in the philosophy" (2026-12-29). The rest of that rule still stands: no energy timers, no rewards for being away, no leaderboards.
 
 **In scope for 1.0**
-- **Training log:** a calendar with the days you trained marked. Missed days are just blank. No count of days in a row, no reward for keeping one.
+- **Daily streak:** the number of days in a row you've finished the workout. Practice alone doesn't count; the workout does.
+- **Best streak** is kept forever, next to the current one.
+- **Training log:** a calendar with the days you trained marked.
 - **Personal bests** per game.
 - **Collections that grow from playing:** the map fills in, Your words grows, finished lessons stack up.
 - **Your trend per area** over the last 30 days, as a simple bar line.
+- The streak never unlocks or locks anything. Every game and setting stays open whatever the count.
+
+**Proposed, to confirm with Joseph** (each softens the streak without removing it)
+- **Rest days:** one or two days a week that don't break the streak if you skip them.
+- **Streak off switch** in Settings, for people who find it stressful.
+- **Missing a day** resets the current count only. The best streak, the log and every collection stay.
 
 **Out of 1.0:** achievements, any online comparison.
 
-**Done when:** a test proves skipping a day changes nothing except the blank on the calendar.
+**Done when:** tests prove the streak counts finished workouts across midnight and time zone changes, and that missing a day touches nothing except the current count.
 
 ---
 
@@ -204,7 +212,7 @@ Everything else in this plan can move without him. These can't. Each has a recom
 
 1. **Engine:** Godot 4.7 (recommended, section 7), Flutter, or a web app.
 2. **Code license:** GPL-3.0 (recommended, so any copy or fork stays free and open) or MIT. Content files keep their own licenses either way (CONTENT_SOURCES.md).
-3. **Progress:** a training log that never counts days in a row (recommended, matches his no-login-streaks rule) or something else.
+3. **Progress:** decided 2026-12-29: a daily streak, as an exception to his no-streaks rule (section 6). Still open: the three softening options in section 6.
 4. **Who writes lessons:** Claude drafts each lesson from checked sources in his voice and he approves or rewrites it (recommended), or he writes them.
 5. **The pitch and the feeling line:** his to write (Game Design Philosophy Part 1). `[Placeholder]` until then.
 6. **Names** for the app's four areas and each game: his. Working labels until then.
