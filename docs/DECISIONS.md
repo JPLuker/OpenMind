@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-29:** Research pass 2 proposals: "I like the idea of being able to play as much as you want as long as it is good for your brain and I want a streak so #3 eh. Yeah don't be mean when they come back tho" Read as: play as much as you like, so no done-for-today ending (H5 out, H2 changed); the fresh-start line is out (S7, "eh"); the kind return screen is in (S8). The "When will you play?" question (H1) wasn't answered and stays open.
 - **2026-12-29:** Builds paused for full-text research: "No need to do builds until we have the full text research on this topic, can you do some non book research on fighting doom scrolling, scientifically backed brain training, etc" (docs/RESEARCH.md pass 2; the fun gate waits too)
 - **2026-12-29:** Start building, with streak repair: "Build, with repair" (asked about repair and rest days together; he named repair only, so rest days stay open)
 - **2026-12-29:** Learning research is step 1 of the roadmap: "Get as many books as you need to make this the best and we can make this step 1 on the roadmap" (docs/RESEARCH.md)

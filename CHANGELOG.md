@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2 (2026-12-29)
+- Docs only, no app changes. Joseph's answers to the research proposals: play as much as you like after the workout (no done-for-today ending), no fresh-start line, and a kind return after a missed day. The "When will you play?" question is still open.
+
 ## 0.4.1 (2026-12-29)
 - Docs only, no app changes. Research pass 2: 24 open-access sources read in full or in large part, and 3 in abstract only, on doomscrolling, brain training, habits, streaks and rewards (docs/RESEARCH.md). New design rules F4, S6 to S8 and H1 to H6; new entries in NO_LIST.md; five proposals for Joseph in ROADMAP.md.
 - App builds are paused until Joseph says the research is done.

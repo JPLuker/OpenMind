@@ -125,17 +125,17 @@ Joseph's decision stands: OpenMind has a daily streak. The research says how to 
 - **S5: the training log shows every day you trained,** so a broken streak doesn't erase the record of the work. *(Silverman and Barasch: the log's picture matters, not just what you did)*
 
 - **S6 (new): no rewards for showing up.** No points, coins, unlocks or prizes for finishing a workout, and nothing that ranks you against other people. Feedback says what happened ("4 of 5; Moldova was the one you missed"), never what you must do. *(Deci, Koestner and Ryan 2001; Sailer and Homner 2020)*
-- **S7 (new, proposed): a fresh start line.** On the first workout of a new week or month after a break, one neutral line says so ("New week. Day 1."). *(Dai, Milkman and Riis 2014)*
-- **S8 (new, proposed): coming back is the moment that matters.** The return after a missed day gets the warmest screen in the app: no lost-streak message, just today's workout and the repair offer if it applies. *(Milkman 2021, abstract only; Silverman and Barasch 2023, abstract only)*
+- **S7 (declined by Joseph, 2026-12-29: "eh"): a fresh start line** after a break. Not built. *(Dai, Milkman and Riis 2014)*
+- **S8 (new, Joseph's yes 2026-12-29: "don't be mean when they come back"): coming back is the moment that matters.** The return after a missed day gets the warmest screen in the app: no lost-streak message, just today's workout and the repair offer if it applies. *(Milkman 2021, abstract only; Silverman and Barasch 2023, abstract only)*
 
 S1 and S2 were already proposed in ROADMAP.md section 6. Pass 2 adds support for S2: in the full Lally data, a missed day had no lasting cost to the habit.
 
 ### Habit and phone use
 - **H1 (new, proposed): pick when, once.** The first launch asks one optional question: "When will you do your workout?" with a few everyday moments (with morning coffee, on the bus, at lunch, before bed). The answer only sets the default time if you later turn the reminder on. *(Singh 2024: chosen habits, a stable context and planning help; Lally 2010)*
-- **H2: the workout ends.** About five minutes, a clear finish screen, nothing to scroll and no "one more" after it. Practice is there if you want more, but the app never offers it at the end of a workout. *(Allcott 2022: habit drives much of compulsive use, so OpenMind shouldn't build one of its own)*
+- **H2 (changed by Joseph, 2026-12-29: "play as much as you want as long as it is good for your brain"): the daily workout is a fixed set, and you can keep playing after it.** The workout stays about five minutes with a clear results screen, and Practice is open for as long as you like. What stays out: a feed that scrolls forever and rounds that start on their own; each round starts with a tap. Worth knowing: for Maps, Words and Lessons, extra play adds less than the day's spaced review does, because the gaps are what make it stick (Rawson and Dunlosky 2022). *(Allcott 2022)*
 - **H3: quiet by default.** No notifications at all unless you turn on the one daily reminder. It never repeats, never uses streak fear ("Your streak ends tonight!"), and never badges the icon. *(Kushlev 2016)*
 - **H4 (new): no claims about doomscrolling either.** The app and its pages can say what it is (a short daily workout) but not that it cures phone overuse, improves mood or replaces social media. No study read here tests a replacement app. *(Section 2, doomscrolling)*
-- **H5 (new, proposed): an honest "put it down" ending.** The finish screen can say plainly that you're done for today. Optionally, one plain line suggests something away from the screen, with no claim attached. Needs Joseph's yes. *(Precht 2023; the Stanford consensus)*
+- **H5 (declined by Joseph, 2026-12-29): a "done for today" ending.** Not built: he wants play open for as long as you like (H2). *(Precht 2023; the Stanford consensus)*
 - **H6 (idea, not recommended now): a pause before other apps.** The one-sec style pause has the best evidence of anything read here, but on Android it needs an accessibility service that can see every app you open. That clashes with OpenMind's privacy rules and Play Store policy, so it stays an idea unless Joseph wants it as a separate project. *(Grüning 2023; Haliburton 2024)* The research turns them from nice-to-haves into the recommended design. Both still need Joseph's yes.
 
 ---
@@ -165,7 +165,7 @@ Books first, then papers. Every paper above has a free copy linked. The books ar
 - **Spacing for a daily app.** The gaps in W1 are a starting point taken from the studies above, not a tested schedule. Log real review results from 0.3 onward and tune them.
 - **The best review-to-new ratio** for a five-minute workout isn't settled by any study read here. Half and half is a guess to test at the fun gate.
 - **Uncommon Sense Teaching** was only read as a listing. Read it before lesson writing starts in M7.
-- **Not reached in full (pass 2):** Silverman and Barasch 2023 and Milkman 2021 (abstracts only; the full papers are paywalled), Simons et al. 2016 (abstract only), Stojanoski et al. 2018 on online brain training (the lab's copy wouldn't load). The streak rules S1, S3, S7 and S8 lean on the first two, so they're the weakest-grounded rules here.
+- **Not reached in full (pass 2):** Silverman and Barasch 2023 and Milkman 2021 (abstracts only; the full papers are paywalled), Simons et al. 2016 (abstract only), Stojanoski et al. 2018 on online brain training (the lab's copy wouldn't load). The streak rules S1, S3 and S8 lean on the first two, so they're the weakest-grounded rules here.
 - **Nobody has tested whether a learning app replaces doomscrolling.** OpenMind could log, on the phone only, whether opening it goes with less time elsewhere, but that needs Android's usage-stats permission, which the app doesn't ask for. Leave it untested and don't claim it.
 
 ---
