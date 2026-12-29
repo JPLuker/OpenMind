@@ -126,7 +126,15 @@ jobs:
         run: |
           set -euo pipefail
           TOOLS="$ANDROID_SDK_ROOT/build-tools/$(ls "$ANDROID_SDK_ROOT/build-tools" | sort -V | tail -1)"
-          SIGNER="$("$TOOLS/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
+          if ! "$TOOLS/apksigner" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/certs.txt" 2>&1; then
+            cat "$RUNNER_TEMP/certs.txt"
+            echo "::error::apksigner could not verify the APK."
+            exit 1
+          fi
+          grep -iE "verified|certificate (DN|SHA-256)" "$RUNNER_TEMP/certs.txt" || true
+          # apksigner's label for the digest varies between build-tools versions,
+          # so take the first 64-hex-digit SHA-256 digest on any certificate line.
+          SIGNER="$(grep -i "certificate SHA-256 digest" "$RUNNER_TEMP/certs.txt" | head -n 1 | grep -oiE '[0-9a-f:]{64,95}$' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           if [ "$SIGNER" != "$(printf '%s' "$CERT_SHA256" | tr '[:upper:]' '[:lower:]')" ]; then
             echo "::error::The APK is not signed with the pinned OpenMind key (got ${SIGNER:-nothing}). Re-run android/setup-signing.sh to re-upload the secrets."
             exit 1

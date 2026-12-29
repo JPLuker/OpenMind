@@ -1,7 +1,7 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "checks": [
-    "The APK installs on your Pixel, and the version in the corner reads 0.2.0.",
+    "The APK installs on your Pixel, and the version in the corner reads 0.2.1.",
     "Today's workout plays four rounds in a row: Memory, Maps, Words, Lessons.",
     "Sequence: tiles light up one at a time, and you can tap the order back.",
     "Sequence: a wrong tap shows the right tile and ends the round.",

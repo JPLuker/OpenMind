@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1 (2026-12-29)
+- CI: reads the APK's signer in a way that works with every apksigner version, and prints the signer so a mismatch is easy to see. No app changes.
+
 ## 0.2.0 (2026-12-29)
 - Today's workout plays four rounds, one per area, picked from the date so every phone gets the same workout. No game repeats two days in a row.
 - First real game: Sequence (Memory). Tiles light up in order and you tap it back; it starts at three and grows by one.
