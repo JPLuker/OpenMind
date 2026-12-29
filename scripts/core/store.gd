@@ -25,6 +25,7 @@ static func blank() -> Dictionary:
 		"review": {},        # area -> ReviewEngine state
 		"progress": {},      # {day, index, rounds: [results so far]} for resuming
 		"settings": {"sound": true, "haptics": true, "streak": true, "text_scale": 1.0},
+		"profile": Profile.blank(),  # first-launch answers (ROADMAP.md 1b)
 	}
 
 
@@ -80,6 +81,11 @@ static func parse(text: String):
 	for key in blank().settings:
 		if not out.settings.has(key):
 			out.settings[key] = blank().settings[key]
+	for key in Profile.blank():
+		if not out.profile.has(key):
+			out.profile[key] = Profile.blank()[key]
+	out.profile.minutes = int(out.profile.minutes)
+	out.profile.level = int(out.profile.level)
 	# JSON numbers come back as floats; days are whole numbers.
 	out.done = out.done.map(func(d): return int(d))
 	out.repaired = out.repaired.map(func(d): return int(d))

@@ -26,11 +26,16 @@ func _pick_ids() -> Array:
 		picked.append("cards:" + lesson.id)
 		for i in range(lesson.questions.size()):
 			picked.append("lq:%s:%d" % [lesson.id, i])
+	var scale := float(context.get("scale", 1.0))
 	var trivia_ids := Content.trivia().map(func(t): return "trivia:" + t.id)
 	var today_trivia := Content.pick_for_day("trivia", trivia_ids, _day())
 	if today_trivia != "":
 		picked.append(today_trivia)
-	var due_limit := 2 if not lesson.is_empty() else 3
+	if scale >= 1.5:
+		var extra := Content.pick_for_day("trivia", trivia_ids, _day() + 1000)
+		if extra != "" and not picked.has(extra):
+			picked.append(extra)
+	var due_limit := roundi((2 if not lesson.is_empty() else 3) * scale)
 	for id in ReviewEngine.due_ids(review, _day()):
 		if due_limit <= 0:
 			break

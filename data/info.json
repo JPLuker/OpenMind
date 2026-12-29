@@ -1,0 +1,39 @@
+{
+  "_note": "What each game helps with, for the info button. Every claim must match docs/RESEARCH.md; no health or brain claims (NO_LIST.md).",
+  "sources_url": "https://github.com/JPLuker/OpenMind/blob/main/docs/RESEARCH.md",
+  "games": {
+    "sequence": {
+      "helps": "Playing this makes you better at this game and games like it. Large reviews of memory training find little or no carry-over to everyday memory or intelligence, so it's here as a warm-up, not a treatment.",
+      "sources": [
+        "Melby-Lervåg, Redick and Hulme (2016). Working memory training does not improve performance on measures of intelligence or other measures of far transfer. Perspectives on Psychological Science.",
+        "Simons et al. (2016). Do \"brain-training\" programs work? Psychological Science in the Public Interest.",
+        "Kable et al. (2017). No effect of commercial cognitive training on brain activity, choice behavior, or cognitive performance. Journal of Neuroscience."
+      ]
+    },
+    "find": {
+      "helps": "Finding a place on the map yourself, then seeing the answer right away, is practice testing: one of the best-supported ways to learn. Places you miss come back the next day, and places you know come back after longer gaps, which helps them stick.",
+      "sources": [
+        "Dunlosky et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest.",
+        "Roediger and Karpicke (2006). Test-enhanced learning. Psychological Science.",
+        "Cepeda et al. (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science.",
+        "Rawson and Dunlosky (2022). Successive relearning. Current Directions in Psychological Science."
+      ]
+    },
+    "word": {
+      "helps": "You read the word once, then answer questions about it on later days. Recalling a word again over spaced days helps you remember it far better than reading it again.",
+      "sources": [
+        "Rawson and Dunlosky (2022). Successive relearning. Current Directions in Psychological Science.",
+        "Roediger and Karpicke (2006). Test-enhanced learning. Psychological Science.",
+        "Pashler et al. (2007). Organizing instruction and study to improve student learning. US Institute of Education Sciences."
+      ]
+    },
+    "lesson": {
+      "helps": "A guess first, short cards, then a \"why\" question, with the questions coming back on later days. Asking why and how, and quizzing spread over time, are among the best-supported ways to learn. Mistakes you were sure about are the easiest to fix once you see the answer.",
+      "sources": [
+        "Pashler et al. (2007). Organizing instruction and study to improve student learning. US Institute of Education Sciences.",
+        "Dunlosky et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest.",
+        "Metcalfe and Finn (2011). People's hypercorrection of high confidence errors: did they know it all along? Journal of Experimental Psychology: Learning, Memory, and Cognition."
+      ]
+    }
+  }
+}

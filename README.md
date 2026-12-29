@@ -13,6 +13,7 @@ Built with Godot 4.7. Run the tests with `GODOT=/path/to/godot tools/run_tests.s
 | Host | When | What's sent |
 |---|---|---|
 | github.com | Only when you tap Report a problem in Settings. It opens your browser on a new issue | The app version and platform in the issue title |
+| github.com | Only when you tap All sources in a game's About panel. It opens your browser on the research notes | Nothing |
 
 ## License
 

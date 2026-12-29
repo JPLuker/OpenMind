@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.4 (2026-12-29)
+- First launch asks "What do you want from OpenMind?": which areas you care about, how long a workout (about 3, 5 or 10 minutes) and how much you know already. Every screen can be skipped, and Settings can rerun it. Areas you pick get a full round and the rest a short one; every workout still has all four.
+- Each game has an About button, in Practice and during a round, that says what it helps with and lists its sources. Memory games say plainly that the gains stay mostly on the game.
+- The workout's results screen offers Practice and no longer says "Done for today": play as much as you like.
+- Sequence now starts at 4 tiles by default (3 for "just starting", 5 for "a lot"). In a long workout it gives a second try.
+- The "When will you play?" question waits for the reminder, which needs an Android notification plugin.
+
 ## 0.4.3 (2026-12-29)
 - Docs only, no app changes. Designed the first-launch "What do you want from OpenMind?" questions Joseph asked for (ROADMAP.md section 1b): which areas you care about, workout length, how much you know, and when you'll play, all optional. Planned as the next build, 0.4.4.
 

@@ -68,6 +68,8 @@ func start(size: Vector2i, mobile: bool) -> void:
 	app.today_override = Day.from_date(2026, 12, 29)
 	root.add_child(app)
 	await frames()
+	check(app.screen_name == "first launch", "a fresh install opens on the first-launch questions")
+	await press("SkipAll")
 
 
 func _run() -> void:
@@ -119,6 +121,8 @@ func _run() -> void:
 		app.queue_free()
 		await frames()
 	await _progress()
+	await _first_launch()
+	await _info()
 	_store()
 	_build_tests()
 	finish("ui_test")
@@ -213,3 +217,104 @@ func _build_tests() -> void:
 	check(count > 0 and count <= BuildTests.LIMIT, "test list has 1 to 15 checks (%d)" % count)
 	var url := BuildTests.issue_url("https://github.com/JPLuker/OpenMind/issues/new", "0.1.0", "Android")
 	check(url.begins_with("https://github.com/JPLuker/OpenMind/issues/new?title=") and url.contains("Android"), "report link")
+
+
+## The first-launch questions: skipping gives the defaults, and each answer
+## changes what it says it will (ROADMAP.md 1b).
+func _first_launch() -> void:
+	await start(Vector2i(720, 1280), true)
+	var p: Dictionary = app.store.data.profile
+	check(p.set and p.areas.is_empty() and int(p.minutes) == 5 and int(p.level) == 1, "skip all keeps the defaults")
+	check(Profile.scale(p, "maps", "daily") == 1.0 and Profile.scale(p, "memory", "daily") == 1.0, "defaults: every round full length")
+	app.queue_free()
+	await frames()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	app = load("res://scenes/main.tscn").instantiate()
+	app.save_path = SAVE
+	app.force_mobile = true
+	app.today_override = Day.from_date(2026, 12, 29)
+	root.add_child(app)
+	await frames()
+	lint("phone first launch")
+	await press("Want_maps")
+	check((node("Want_maps") as Button).button_pressed, "a picked area shows as picked")
+	await press("Want_words")
+	await press("Want_words")
+	check(not (node("Want_words") as Button).button_pressed, "tapping again unpicks it")
+	await press("Next")
+	lint("phone first launch minutes")
+	await press("Minutes10")
+	lint("phone first launch level")
+	await press("Level2")
+	check(app.screen_name == "menu", "the last answer lands on the menu")
+	p = app.store.data.profile
+	check(p.areas == ["maps"] and int(p.minutes) == 10 and int(p.level) == 2, "answers are saved (%s)" % str(p))
+	check(Profile.scale(p, "maps", "daily") == 2.0, "a picked area gets the full long round")
+	check(Profile.scale(p, "memory", "daily") == 1.0, "an unpicked area gets half")
+	check(Profile.scale(p, "memory", "practice") == 1.0, "practice is always a standard round")
+	# Rounds follow the answers.
+	app.instant_rounds = true
+	app.show_workout()
+	await frames()
+	var r: Node = app.screen.find_child("Round", true, false)
+	check(r.game == "sequence" and r.length == 5 and r.tries_left == 0, "level 'A lot' starts Sequence at 5; unpicked, so one try")
+	var long_seq: Node = Catalog.make_round("sequence")
+	root.add_child(long_seq)
+	long_seq.begin({"scale": 2.0, "level": 0, "instant": true, "seed": 3})
+	await frames()
+	check(long_seq.length == 3 and long_seq.tries_left == 1, "a full long round of Sequence gives a second try; 'Just starting' starts at 3")
+	long_seq.queue_free()
+	app.session.index = 1
+	app.play()
+	await frames()
+	r = app.screen.find_child("Round", true, false)
+	check(r.game == "find" and r.ids.size() == 10, "a long workout asks 10 places in a picked area (%d)" % r.ids.size())
+	var find_script: GDScript = load("res://scripts/rounds/find_round.gd")
+	check(find_script.pool_for({}, 2).size() > find_script.pool_for({}, 1).size(), "level 'A lot' starts with more countries")
+	app.show_menu()
+	await frames()
+	await press("Practice")
+	var first_area: Node = app.screen.find_child("Column", true, false).get_children().filter(func(c): return c.name.begins_with("Area_"))[0]
+	check(first_area.name == "Area_maps", "Practice lists picked areas first")
+	app.show_menu()
+	await frames()
+	await press("Settings")
+	await press("FirstLaunch")
+	check(app.screen_name == "first launch" and (node("Want_maps") as Button).button_pressed, "Settings reruns the questions with your answers")
+	await press("SkipAll")
+	check(app.store.data.profile.areas == ["maps"], "skipping a rerun keeps your answers")
+	app.queue_free()
+	await frames()
+
+
+## The About button on every game: honest text and its sources.
+func _info() -> void:
+	await start(Vector2i(720, 1280), true)
+	var banned := ["improve your memory", "improves memory", "brain health", "prevent", "smarter", "sharper", "boost", "doomscroll"]
+	var data := Content.load_json("info.json")
+	check(String(data.sources_url).begins_with("https://github.com/"), "the sources link goes to GitHub only (README network table)")
+	for game in Catalog.GAMES:
+		var entry: Dictionary = data.games.get(game, {})
+		check(entry.get("helps", "") != "" and entry.get("sources", []).size() >= 2, "%s has info and at least two sources" % game)
+		for word in banned:
+			check(not String(entry.get("helps", "")).to_lower().contains(word), "%s's info makes no '%s' claim" % [game, word])
+	await press("Practice")
+	await press("Info_find")
+	var overlay := app.find_child("InfoOverlay", true, false)
+	check(overlay != null, "About opens the info panel")
+	if overlay != null:
+		var src := overlay.find_child("Source1", true, false) as Label
+		check(src != null and src.text.contains("2013"), "the panel lists its sources")
+		(overlay.find_child("Close", true, false) as Button).pressed.emit()
+		await frames()
+	check(app.find_child("InfoOverlay", true, false) == null and app.screen_name == "practice", "Close returns to Practice")
+	app.instant_rounds = true
+	app.start_practice("sequence")
+	await frames()
+	await press("Info")
+	check(app.find_child("InfoOverlay", true, false) != null, "About works during a round")
+	app.go_back()
+	await frames()
+	check(app.find_child("InfoOverlay", true, false) == null and app.screen_name == "round", "back closes the panel and keeps the round")
+	app.queue_free()
+	await frames()

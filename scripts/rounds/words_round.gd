@@ -14,8 +14,9 @@ func _pick_ids() -> Array:
 	var review: Dictionary = context.get("review", {})
 	var known := Content.words().map(func(w): return w.id)
 	var picked: Array = []
+	var cap := clampi(roundi(3 * float(context.get("scale", 1.0))), 1, 8)
 	for id in ReviewEngine.due_ids(review, _day()):
-		if id != word.id and known.has(id) and picked.size() < 3:
+		if id != word.id and known.has(id) and picked.size() < cap:
 			picked.append(id)
 	picked.append(word.id)
 	if picked.size() < 2:

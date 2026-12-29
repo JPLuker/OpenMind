@@ -8,7 +8,7 @@ Rules for this file:
 - Joseph's checks per milestone are capped at 15 and listed in the in-app test list for that build.
 - Version numbers are the plan, not permission to take the number. 1.0 is Joseph's call.
 - Settled 2026-12-29: Godot 4.7, GPL-3.0, a daily streak, lessons drafted by Claude for Joseph's approval.
-- **Paused 2026-12-29 at 0.4.0:** no app builds until the full-text research is done (Joseph). Research pass 2 is in RESEARCH.md; the fun gate and M4 wait for his go-ahead.
+- **Paused 2026-12-29 at 0.4.0** for the full-text research, and **resumed the same day** ("Start building"). The fun gate is next after 0.4.4.
 - Every milestone follows the design rules in [RESEARCH.md](RESEARCH.md). Rule numbers (W1, S1 and so on) are cited where they shape the work.
 
 ## At a glance
@@ -148,8 +148,9 @@ Rules for this file:
 **0.4.2 Streak options** (only if Joseph says yes to them in ROADMAP.md section 6; the research recommends them, RESEARCH.md S1 to S5)
 - A way to repair a broken streak, rest days, an off switch, and neutral wording when a streak breaks.
 
-**0.4.4 First launch and Joseph's research answers** (when he says to build again; 0.4.1 to 0.4.3 were docs-only)
-- The "What do you want from OpenMind?" questions (ROADMAP.md section 1b), rerunnable from Settings.
+**0.4.4 First launch, About buttons and Joseph's research answers** (built 2026-12-29; 0.4.1 to 0.4.3 were docs-only)
+- The "What do you want from OpenMind?" questions (ROADMAP.md section 1b), rerunnable from Settings. Question 4 waits for the reminder (0.9.3).
+- An About button on each game, in Practice and during a round: what it helps with and its sources (data/info.json). Joseph's ask, 2026-12-29.
 - The daily results screen stops saying "Done for today" and offers Practice (H2 as changed by Joseph). The return after a missed day stays free of lost-streak wording (S8).
 - **Done when:** the tests in section 1b's "Done when" pass, and a test checks the results and return screens' wording.
 

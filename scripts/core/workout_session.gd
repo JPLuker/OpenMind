@@ -76,7 +76,9 @@ func context() -> Dictionary:
 	var area: String = current().get("area", "")
 	if not reviews.has(area):
 		reviews[area] = {}
-	return {"day": today, "seed": seed_for_round(), "difficulty": 0, "resume": partial, "review": reviews[area]}
+	var profile: Dictionary = store.data.profile
+	return {"day": today, "seed": seed_for_round(), "difficulty": 0, "resume": partial, "review": reviews[area],
+		"scale": Profile.scale(profile, area, kind), "level": Profile.level(profile)}
 
 
 func save_partial(round_state: Dictionary) -> void:

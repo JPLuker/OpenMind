@@ -1,18 +1,18 @@
 {
-  "version": "0.4.3",
+  "version": "0.4.4",
   "checks": [
-    "The APK installs over 0.4.0 without uninstalling, and the corner reads 0.4.3.",
-    "Today's workout: Sequence, then Find it, then Word of the day, then a lesson.",
+    "The APK installs over 0.4.0 without uninstalling, and the corner reads 0.4.4.",
+    "First launch asks what you want, how long and how much you know; Skip works on each.",
+    "Pick one area: in the workout, that area's round is longer than the others.",
+    "Settings > What you want from OpenMind shows your answers and lets you change them.",
+    "Practice: each game has About; it says what the game helps with and lists sources.",
+    "During a round, About opens the same panel; Close or Back returns to the same question.",
+    "After the workout, results offer Practice; play on as long as you like.",
     "Find it: drag, pinch, and tap a country; a wrong tap marks the right one in yellow.",
-    "Find it: zoom in and tap a tiny country such as Luxembourg or Singapore.",
     "Word of the day: the word shows once, Hear it speaks it if your phone has a voice.",
     "Lesson: a guess first, then cards with their source, then two questions.",
-    "Every third question asks I'm sure or I'm guessing before the answer.",
     "Close the app mid-question, reopen: Carry on lands on the same question.",
-    "After a workout, Progress shows today with a check in the calendar.",
-    "Progress shows a percent for each area you've played, and your best per game.",
-    "The next day, a country or word you missed comes back.",
-    "Skip a day: the menu offers to repair it, and the repaired day shows a ring.",
+    "Skip a day: the menu offers to repair it, with no lost-streak message.",
     "Play a few days: is it fun? Anything that isn't goes in a GitHub issue."
   ]
 }

@@ -31,6 +31,9 @@ func open(day: int, fresh: bool = false) -> void:
 	app.today_override = day
 	root.add_child(app)
 	await frames()
+	if app.screen_name == "first launch":
+		app._finish_first_launch(true)
+		await frames()
 
 
 func find(node_name: String) -> Node:
@@ -177,9 +180,13 @@ func _missed_day_and_repair() -> void:
 	for i in range(4):
 		await play_round()
 	check(Streak.current(app.store.data.done, app.store.data.repaired, today) == 4, "streak 4 after today")
+	check(app.screen_name == "results" and find("Practice") != null, "the workout's results offer Practice (play as much as you like)")
+	check(not _screen_text().contains("Done for today"), "results don't say done for today")
 	# Two missed days can't be repaired; best stays.
 	await open(today + 3)
 	check(find("Repair") == null, "two missed days: no repair")
+	var words := _screen_text().to_lower()
+	check(not words.contains("streak") and not words.contains("lost") and not words.contains("broke") and not words.contains("missed"), "coming back after a break: no streak-loss wording (S8)")
 	await press("Progress")
 	var totals := find("Totals") as Label
 	check(totals != null and totals.text.begins_with("Streak: 0. Best: 4."), "best streak survives the break")
@@ -198,3 +205,16 @@ func _practice() -> void:
 		await press("Back")
 	check(app.store.data.done.size() == before, "practice doesn't count as a workout")
 	check(app.store.data.progress.is_empty(), "practice leaves no workout in progress")
+
+
+func _screen_text() -> String:
+	var out := ""
+	var stack: Array = [app.screen]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is Label:
+			out += (n as Label).text + "\n"
+		elif n is Button:
+			out += (n as Button).text + "\n"
+		stack.append_array(n.get_children())
+	return out

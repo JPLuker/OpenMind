@@ -42,7 +42,10 @@ func _ready() -> void:
 	corner.add_child(_version_label)
 	get_viewport().size_changed.connect(_fit_safe_area)
 	_fit_safe_area()
-	show_menu()
+	if store.data.profile.get("set", false):
+		show_menu()
+	else:
+		show_first_launch()
 
 
 static func read_version() -> String:
@@ -71,6 +74,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Android back and Esc: back to the menu, or out of the app from the menu.
 func go_back() -> void:
+	if close_info():
+		return
 	if screen_name == "menu":
 		get_tree().quit()
 	else:
@@ -105,6 +110,7 @@ func _fit_safe_area() -> void:
 
 
 func _show(node_name: String, root: Control) -> void:
+	close_info()
 	if screen != null:
 		screen.queue_free()
 	screen = root
@@ -200,7 +206,7 @@ func start_practice(game: String) -> void:
 ## Shows the current round of the session, or the results when it's over.
 func play() -> void:
 	if session.is_done():
-		var heading: String = {"daily": "Done for today", "repair": "Streak repaired", "practice": "Practice"}[session.kind]
+		var heading: String = {"daily": "Today's workout", "repair": "Streak repaired", "practice": "Practice"}[session.kind]
 		_show_results(heading, session.results, session.kind)
 		return
 	var step := session.current()
@@ -216,6 +222,7 @@ func play() -> void:
 	column.add_child(round_node)
 	round_node.progressed.connect(func(state: Dictionary): session.save_partial(state))
 	round_node.finished.connect(_on_round_finished)
+	column.add_child(Kit.button("About this game", "Info", show_info.bind(step.game)))
 	column.add_child(Kit.button("Stop for now", "Stop", show_menu))
 	_show("round", parts[0])
 	var ctx := session.context()
@@ -254,6 +261,8 @@ func _show_results(heading: String, results: Array, kind: String) -> void:
 		column.add_child(Kit.button("Play again", "Again", start_practice.bind(results[-1].game if not results.is_empty() else "")))
 		column.add_child(Kit.button("Back", "Back", show_practice))
 	else:
+		# Play as much as you like (Joseph, 2026-12-29; RESEARCH.md H2).
+		column.add_child(Kit.button("Practice", "Practice", show_practice))
 		column.add_child(Kit.button("Back to menu", "Back", show_menu))
 	_show("results", parts[0])
 
@@ -263,17 +272,153 @@ func show_practice() -> void:
 	var column: VBoxContainer = parts[1]
 	column.add_child(Kit.title("Practice"))
 	var areas := Catalog.by_area()
-	for area in DailyPlan.AREA_ORDER:
+	for area in Profile.area_order(store.data.profile, DailyPlan.AREA_ORDER):
 		if not areas.has(area):
 			continue
-		column.add_child(Kit.small(Names.area(area)))
+		column.add_child(Kit.small(Names.area(area), "Area_" + area))
 		var games: Array = areas[area]
 		games.sort()
 		for game in games:
-			column.add_child(Kit.button(Names.game(game), "Play_" + game, start_practice.bind(game)))
+			var row := HBoxContainer.new()
+			row.name = "Row_" + game
+			row.add_theme_constant_override("separation", 12)
+			var play_button := Kit.button(Names.game(game), "Play_" + game, start_practice.bind(game))
+			play_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(play_button)
+			var info := Kit.button("About", "Info_" + game, show_info.bind(game))
+			info.custom_minimum_size.x = 150
+			row.add_child(info)
+			column.add_child(row)
 	column.add_child(Kit.spacer())
 	column.add_child(Kit.button("Back", "Back", show_menu))
 	_show("practice", parts[0])
+
+
+# ---- First launch: "What do you want from OpenMind?" (ROADMAP.md 1b) --------
+
+const WANT_LABELS := {
+	"memory": "Memory and focus games",
+	"maps": "The world's places",
+	"words": "New words",
+	"lessons": "Something new each day",
+}
+
+var _answers: Dictionary = {}
+
+
+## Three optional questions, one per screen. Skipping keeps what's saved.
+func show_first_launch(step: int = 0) -> void:
+	if step == 0:
+		_answers = store.data.profile.duplicate(true)
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	column.add_child(Kit.spacer())
+	match step:
+		0:
+			column.add_child(Kit.title("What do you want from OpenMind?"))
+			for area in DailyPlan.AREA_ORDER:
+				var b := Kit.button(WANT_LABELS[area], "Want_" + area, func(): pass)
+				b.toggle_mode = true
+				var mark := func():
+					var on: bool = _answers.areas.has(area)
+					b.set_pressed_no_signal(on)
+					b.text = ("✓ " if on else "") + WANT_LABELS[area]
+				mark.call()
+				b.pressed.connect(func():
+					if _answers.areas.has(area):
+						_answers.areas.erase(area)
+					else:
+						_answers.areas.append(area)
+					mark.call())
+				column.add_child(b)
+			column.add_child(Kit.spacer())
+			column.add_child(Kit.button("Next", "Next", show_first_launch.bind(1)))
+			column.add_child(Kit.button("Skip all", "SkipAll", _finish_first_launch.bind(true)))
+		1:
+			column.add_child(Kit.title("How long a workout?"))
+			for m in Profile.MINUTES:
+				var b := Kit.button("About %d minutes" % m, "Minutes%d" % m, func():
+					_answers.minutes = m
+					show_first_launch(2))
+				b.toggle_mode = true
+				b.set_pressed_no_signal(int(_answers.minutes) == m)
+				column.add_child(b)
+			column.add_child(Kit.spacer())
+			column.add_child(Kit.button("Skip", "Skip", show_first_launch.bind(2)))
+		2:
+			column.add_child(Kit.title("How much do you know already?"))
+			for i in range(Profile.LEVELS.size()):
+				var b := Kit.button(Profile.LEVELS[i], "Level%d" % i, func():
+					_answers.level = i
+					_finish_first_launch(false))
+				b.toggle_mode = true
+				b.set_pressed_no_signal(int(_answers.level) == i)
+				column.add_child(b)
+			column.add_child(Kit.spacer())
+			column.add_child(Kit.button("Skip", "Skip", _finish_first_launch.bind(false)))
+	_show("first launch", parts[0])
+
+
+func _finish_first_launch(skip_all: bool) -> void:
+	if not skip_all:
+		store.data.profile = _answers
+	store.data.profile.set = true
+	store.save()
+	show_menu()
+
+
+# ---- About this game ---------------------------------------------------------
+
+var _info: Control
+
+
+## What a game helps with, with its sources (Joseph, 2026-12-29). The text and
+## sources live in data/info.json and must match docs/RESEARCH.md.
+func show_info(game: String) -> void:
+	close_info()
+	var data := Content.load_json("info.json")
+	var entry: Dictionary = data.get("games", {}).get(game, {})
+	_info = PanelContainer.new()
+	_info.name = "InfoOverlay"
+	_info.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.16, 0.16, 0.16)
+	_info.add_theme_stylebox_override("panel", bg)
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	column.add_child(Kit.title(Names.game(game)))
+	column.add_child(Kit.label(entry.get("helps", ""), "Helps"))
+	column.add_child(Kit.small("Sources", "SourcesHeading"))
+	var n := 0
+	for source in entry.get("sources", []):
+		n += 1
+		column.add_child(Kit.small(source, "Source%d" % n))
+	var url: String = data.get("sources_url", "")
+	if url.begins_with("https://github.com/"):
+		column.add_child(Kit.button("All sources (opens GitHub)", "AllSources", func(): OS.shell_open(url)))
+	column.add_child(Kit.spacer())
+	column.add_child(Kit.button("Close", "Close", close_info))
+	var margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	margin.add_child(parts[0])
+	_info.add_child(margin)
+	_frame.add_child(_info)
+	var column_node := parts[0].find_child("Column", true, false) as Control
+	var view := get_viewport_rect().size
+	if view.x > view.y and column_node != null:
+		column_node.custom_minimum_size.x = minf(760.0, view.x - 96.0)
+		column_node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+## Closes the info panel if it's open. Returns whether it was.
+func close_info() -> bool:
+	if _info == null or not is_instance_valid(_info):
+		_info = null
+		return false
+	_info.queue_free()
+	_info = null
+	return true
 
 
 var progress_month := -1
@@ -374,6 +519,7 @@ func show_settings() -> void:
 	column.add_child(Kit.toggle("Vibration", "Vibration", s.haptics, func(on: bool): _set_setting("haptics", on)))
 	column.add_child(Kit.button("Export save", "ExportSave", export_save))
 	column.add_child(Kit.button("Import save", "ImportSave", import_save))
+	column.add_child(Kit.button("What you want from OpenMind", "FirstLaunch", show_first_launch))
 	column.add_child(Kit.button("This build's tests", "BuildTests", show_build_tests))
 	column.add_child(Kit.button("Credits", "Credits", show_credits))
 	column.add_child(Kit.small("", "Status"))

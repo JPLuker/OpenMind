@@ -11,7 +11,7 @@ What's left out on purpose, with the reason, so it isn't re-proposed. Changing a
 - No leaderboards or online comparison. It's single player.
 - No backend, accounts, ads, analytics or network calls.
 - No real-money anything.
-- No Help, How to Play or Tutorial screens. Each game teaches itself in its first round.
+- No Help, How to Play or Tutorial screens. Each game teaches itself in its first round. (One exception by Joseph's ask, 2026-12-29: each game's About panel says what it helps with, with sources. It doesn't explain how to play.)
 - No taglines or explanatory copy on screens.
 - No lore, names or story invented without Joseph asking. Names stay `[Placeholder]`.
 

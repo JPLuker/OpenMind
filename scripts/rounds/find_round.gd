@@ -20,10 +20,14 @@ func _day() -> int:
 	return int(context.get("day", 0))
 
 
-static func pool_for(review: Dictionary) -> Array:
+## Level (first-launch "How much do you know already?") sets where the pool
+## starts and how fast it widens.
+static func pool_for(review: Dictionary, level: int = 1) -> Array:
 	var un: Array = Content.world().countries.filter(func(c): return c.un)
 	var learned := un.filter(func(c): return ReviewEngine.is_learned(review, c.id)).size()
-	var limit := mini(2 + learned / 12, 6)
+	var base: int = [2, 2, 4][clampi(level, 0, 2)]
+	var step: int = [16, 12, 12][clampi(level, 0, 2)]
+	var limit := mini(base + learned / step, 6)
 	return un.filter(func(c): return int(c.rank) <= limit).map(func(c): return c.id)
 
 
@@ -34,7 +38,8 @@ func _start() -> void:
 	ids = resume.get("ids", [])
 	var review: Dictionary = context.get("review", {})
 	if ids.is_empty():
-		ids = ReviewEngine.pick_round(review, pool_for(review), _day(), QUESTIONS, rng())
+		var count := maxi(2, roundi(QUESTIONS * float(context.get("scale", 1.0))))
+		ids = ReviewEngine.pick_round(review, pool_for(review, int(context.get("level", 1))), _day(), count, rng())
 	prompt = Kit.label("", "Prompt")
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(prompt)

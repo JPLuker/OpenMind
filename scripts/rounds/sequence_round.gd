@@ -11,16 +11,21 @@ var length := 3
 var typed := 0
 var best := 0
 var accepting := false
+var tries_left := 0
 var tiles: Array[Button] = []
 var status: Label
 
 
 func _start() -> void:
-	length = clampi(3 + int(context.get("difficulty", 0)), 3, LONGEST)
+	# First-launch level sets the start; a long workout gives a second try.
+	var start: int = [3, 4, 5][clampi(int(context.get("level", 1)), 0, 2)]
+	length = clampi(start + int(context.get("difficulty", 0)), 3, LONGEST)
+	tries_left = 1 if float(context.get("scale", 1.0)) >= 1.5 else 0
 	var resume: Dictionary = context.get("resume", {})
 	if resume.has("length"):
 		length = int(resume.length)
 		best = int(resume.get("best", 0))
+		tries_left = int(resume.get("tries_left", tries_left))
 	sequence = _make_sequence()
 	status = Kit.label("Watch the order, then tap it back.", "Status")
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -58,7 +63,7 @@ func _make_sequence() -> Array[int]:
 
 
 func state() -> Dictionary:
-	return {"length": length, "best": best}
+	return {"length": length, "best": best, "tries_left": tries_left}
 
 
 func _set_lit(i: int, lit: bool) -> void:
@@ -109,4 +114,10 @@ func tap(i: int) -> void:
 		_set_lit(sequence[typed], true)
 		status.text = "It was the lit tile"
 		await pause(1.0)
+		if tries_left > 0:
+			tries_left -= 1
+			progressed.emit(state())
+			_set_lit(sequence[typed], false)
+			_play_level()
+			return
 		end(best, LONGEST)

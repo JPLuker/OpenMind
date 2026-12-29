@@ -65,16 +65,16 @@ Joseph, 2026-12-29: "Yeah a full 'what do you want from OpenMind' would be great
    - Every area still appears in every workout, because the point is a bit of everything (Joseph, 2026-12-29). Picked areas get a full round; the others get a short one (about half the questions).
    - The Practice list shows picked areas first.
 2. **"How long a workout?"** About 3, 5 or 10 minutes. *[5]*
-   - Changes how many questions each round asks. The review engine fills the extra questions with review first, so a longer workout means more spaced review, not more new items piling up (W1, W2).
+   - Changes how many questions each round asks: Find it asks 3, 5 or 10 places; Words and Lessons bring back more or fewer due reviews, and the long workout adds a second trivia question; in a long workout, Sequence gives a second try after a wrong tap. The review engine fills the extra questions with review first, so a longer workout means more spaced review, not more new items piling up (W1, W2).
 3. **"How much do you know already?"** Just starting, some, a lot. *[some]*
-   - Sets where each game starts: Find it's first pool of countries, Sequence's starting length, which words come first. Difficulty still moves with your results after that.
-4. **"When will you play?"** With morning coffee, on the commute, at lunch, in the evening, before bed, no set time. *[no set time]*
+   - Sets where Find it and Sequence start: Sequence starts at 3, 4 or 5 tiles; Find it starts with the best-known countries (widening more slowly for "just starting") or with a wider set for "a lot". Find it widens as you learn, and Sequence grows by one each time you're right. Word of the day and Lessons are the same for everyone each day, so this question doesn't change them.
+4. **"When will you play?"** With morning coffee, on the commute, at lunch, in the evening, before bed, no set time. *[no set time]* **Not in 0.4.4:** it only sets the reminder, and the reminder needs an Android notification plugin (0.9.3). It's asked once the reminder exists, so the answer always changes something.
    - Then one more tap: "Remind me then?" Yes or no. *[no]* The reminder stays off unless you say yes here or in Settings, and it never mentions the streak (H3).
    - Picking a time doesn't change the workout; it only sets the reminder's time.
 
 **Left out on purpose:** a streak on/off question (decision 5 is still Joseph's), any account or name field, and any question about mood, health or how much you scroll.
 
-**Done when:** a test skips everything and gets the 0.4.0 defaults; a test gives each answer and checks the change it promises (round lengths, workout length, starting pools, reminder time); and a fresh install still reaches today's results in under seven minutes on Joseph's Pixel.
+**Done when:** a test skips everything and gets the defaults (one change from 0.4.0: Sequence now starts at 4, per RESEARCH.md F2); a test gives each answer and checks the change it promises (round lengths, workout length, starting pools, reminder time); and a fresh install still reaches today's results in under seven minutes on Joseph's Pixel.
 
 ---
 
