@@ -9,7 +9,7 @@ status=0
 if [ ! -d .godot/imported ]; then
   timeout 600 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
 fi
-for test in core_test ui_test workout_test; do
+for test in core_test content_test ui_test workout_test; do
   out="$(timeout 180 "$GODOT" --headless --path . --script "res://tests/$test.gd" 2>&1)"
   code=$?
   echo "$out" | grep -E "checks,|FAIL" || true
@@ -21,4 +21,5 @@ for test in core_test ui_test workout_test; do
 done
 python3 tools/check_art.py || status=1
 python3 tools/check_docs.py || status=1
+python3 tools/build_content.py --check || status=1
 exit $status

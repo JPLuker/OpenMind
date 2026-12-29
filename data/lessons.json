@@ -1,0 +1,178 @@
+{
+ "_note": "Lessons drafted by Claude from the linked pages (RESEARCH.md L1 to L5). Each waits for Joseph's approval or rewrite: set approved to true once he has. Drafts show in the app marked [Draft].",
+ "lessons": [
+  {
+   "id": "seasons",
+   "title": "Why Earth has seasons",
+   "subject": "Earth and space",
+   "approved": false,
+   "pre": {
+    "q": "What causes Earth's seasons?",
+    "answer": "The tilt of Earth's axis",
+    "wrong": [
+     "How close Earth is to the Sun",
+     "Changes in the Sun's brightness"
+    ]
+   },
+   "cards": [
+    {
+     "text": "Earth's axis doesn't stand straight up. It leans to one side.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/seasons/en/"
+    },
+    {
+     "text": "When the North Pole leans toward the Sun, the Northern Hemisphere gets more sunlight and has summer.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/seasons/en/"
+    },
+    {
+     "text": "When it leans away, there's less sunlight, and it's winter there.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/seasons/en/"
+    },
+    {
+     "text": "The two hemispheres lean opposite ways, so their seasons are opposite. Summer in one is winter in the other.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/seasons/en/"
+    },
+    {
+     "text": "Earth's distance from the Sun is not what causes the seasons.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/seasons/en/"
+    }
+   ],
+   "questions": [
+    {
+     "kind": "what",
+     "q": "When it's summer in the Northern Hemisphere, what season is it in the Southern Hemisphere?",
+     "answer": "Winter",
+     "wrong": [
+      "Summer",
+      "Spring"
+     ]
+    },
+    {
+     "kind": "why",
+     "q": "Why is it summer in the Northern Hemisphere?",
+     "answer": "The North Pole leans toward the Sun",
+     "wrong": [
+      "Earth is at its closest to the Sun",
+      "The Sun burns hotter then"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blue_sky",
+   "title": "Why the sky is blue",
+   "subject": "Earth and space",
+   "approved": false,
+   "pre": {
+    "q": "Which color of sunlight does air scatter the most?",
+    "answer": "Blue",
+    "wrong": [
+     "Red",
+     "Yellow"
+    ]
+   },
+   "cards": [
+    {
+     "text": "Sunlight looks white, but it holds every color of the rainbow.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/blue-sky/"
+    },
+    {
+     "text": "Each color travels as a wave. Blue light travels in shorter waves than red light.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/blue-sky/"
+    },
+    {
+     "text": "Air scatters the short blue waves more than the other colors, so blue light reaches your eyes from all over the sky.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/blue-sky/"
+    },
+    {
+     "text": "At sunset, sunlight crosses much more air to reach you. Even more blue is scattered away, and the reds and yellows come straight through.",
+     "source": "NASA Space Place",
+     "url": "https://spaceplace.nasa.gov/blue-sky/"
+    }
+   ],
+   "questions": [
+    {
+     "kind": "why",
+     "q": "Why does the sky look blue?",
+     "answer": "Air scatters blue light more than other colors",
+     "wrong": [
+      "Air itself is blue",
+      "The ocean reflects onto the sky"
+     ]
+    },
+    {
+     "kind": "what",
+     "q": "Why do sunsets look red and yellow?",
+     "answer": "The light crosses more air, so more blue is scattered away",
+     "wrong": [
+      "The Sun cools down in the evening",
+      "Clouds turn red at night"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moon_phases",
+   "title": "Why the Moon has phases",
+   "subject": "Earth and space",
+   "approved": false,
+   "pre": {
+    "q": "How much of the Moon does the Sun light up at any one time?",
+    "answer": "Half of it",
+    "wrong": [
+     "A quarter of it",
+     "All of it"
+    ]
+   },
+   "cards": [
+    {
+     "text": "The Sun always lights up half of the Moon.",
+     "source": "NASA Science",
+     "url": "https://science.nasa.gov/moon/moon-phases/"
+    },
+    {
+     "text": "As the Moon travels around Earth, we see more or less of that lit half. Those changes are its phases.",
+     "source": "NASA Science",
+     "url": "https://science.nasa.gov/moon/moon-phases/"
+    },
+    {
+     "text": "In order: new Moon, waxing crescent, first quarter, waxing gibbous, full Moon, waning gibbous, third quarter, waning crescent.",
+     "source": "NASA Science",
+     "url": "https://science.nasa.gov/moon/moon-phases/"
+    },
+    {
+     "text": "The whole cycle repeats about every 29.5 days.",
+     "source": "NASA Science",
+     "url": "https://science.nasa.gov/moon/moon-phases/"
+    }
+   ],
+   "questions": [
+    {
+     "kind": "what",
+     "q": "About how long does the Moon take to go through all its phases?",
+     "answer": "29.5 days",
+     "wrong": [
+      "7 days",
+      "365 days"
+     ]
+    },
+    {
+     "kind": "why",
+     "q": "Why does the Moon seem to change shape?",
+     "answer": "We see different amounts of its sunlit half",
+     "wrong": [
+      "Earth's shadow covers part of it",
+      "Clouds hide part of it"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+# Word of the day picks, in no particular order. One per line: word,pos,band
+# pos is n (noun), v (verb), a (adjective), r (adverb). band is easy, medium or hard.
+# The definition and example come from Open English WordNet (CC BY 4.0).
+# Picked by Claude for Joseph's review; edit freely and rerun tools/build_content.py.
+candid,a,easy
+diligent,a,easy
+frugal,a,easy
+serene,a,easy
+wary,a,easy
+astute,a,easy
+lucid,a,easy
+deft,a,easy
+elated,a,easy
+futile,a,easy
+meticulous,a,medium
+ephemeral,a,medium
+ubiquitous,a,medium
+pragmatic,a,medium
+gregarious,a,medium
+tenacious,a,medium
+reticent,a,medium
+verbose,a,medium
+benevolent,a,medium
+ambivalent,a,medium
+mitigate,v,medium
+scrutinize,v,medium
+corroborate,v,medium
+placate,v,medium
+brevity,n,medium
+hubris,n,hard
+laconic,a,hard
+obsequious,a,hard
+pernicious,a,hard
+sanguine,a,hard
+esoteric,a,hard
+ostensible,a,hard
+equanimity,n,hard
+alacrity,n,hard
+quixotic,a,hard
+obfuscate,v,hard
+truculent,a,hard
+perfunctory,a,hard
+sycophant,n,hard
+juxtapose,v,hard

@@ -1,0 +1,195 @@
+class_name QuizRound
+extends Round
+## A round of multiple-choice questions, shared by Words and Lessons.
+## The right answer always shows straight after you answer (RESEARCH.md W4).
+## Every third question asks "sure or guessing?" first; a sure answer that turns
+## out wrong comes back sooner and is noted (W5, hypercorrection).
+##
+## Subclasses pick the round's item ids in _pick_ids() and turn one id into a
+## question in _question_for(id): {id, prompt, answer, options, note, review_id}
+## where review_id ("" for none) goes to the review engine. The ids are saved,
+## so a resumed round asks the same questions.
+
+var ids: Array = []
+var questions: Array = []
+var asked := 0
+var score := 0
+var prompt: Label
+var choices: VBoxContainer
+var feedback: Label
+var next_button: Button
+var picked_answer := ""
+var card_index := 0
+var showing_card := false
+
+
+func _start() -> void:
+	var resume: Dictionary = context.get("resume", {})
+	asked = int(resume.get("asked", 0))
+	score = int(resume.get("score", 0))
+	ids = resume.get("ids", [])
+	if ids.is_empty():
+		ids = _pick_ids()
+	questions = []
+	for id in ids:
+		var q := _question_for(id)
+		if not q.is_empty():
+			questions.append(q)
+	_before_questions()
+
+
+## Override: the item ids for this round.
+func _pick_ids() -> Array:
+	return []
+
+
+## Override: one question for an id.
+func _question_for(_id: String) -> Dictionary:
+	return {}
+
+
+## Override to show something first (a word card, a lesson); call begin_questions() after.
+func _before_questions() -> void:
+	begin_questions()
+
+
+func begin_questions() -> void:
+	_build()
+	_show_question()
+
+
+func _build() -> void:
+	prompt = Kit.label("", "Prompt")
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(prompt)
+	choices = VBoxContainer.new()
+	choices.name = "Choices"
+	add_child(choices)
+	feedback = Kit.label("", "Feedback")
+	add_child(feedback)
+	next_button = Kit.button("Next", "Next", _advance)
+	next_button.visible = false
+	add_child(next_button)
+
+
+func state() -> Dictionary:
+	return {"asked": asked, "score": score, "ids": ids}
+
+
+func current() -> Dictionary:
+	return questions[asked] if asked < questions.size() else {}
+
+
+func _clear_choices() -> void:
+	for c in choices.get_children():
+		choices.remove_child(c)
+		c.queue_free()
+
+
+func _show_question() -> void:
+	showing_card = false
+	feedback.text = ""
+	next_button.visible = false
+	_clear_choices()
+	if asked >= questions.size():
+		end(score, scored_count())
+		return
+	var q := current()
+	prompt.text = q.prompt
+	if q.has("cards"):
+		_show_card()
+		return
+	var number := 0
+	for option in q.options:
+		number += 1
+		choices.add_child(Kit.button(option, "Option%d" % number, choose.bind(option)))
+
+
+func scored_count() -> int:
+	return questions.filter(func(q): return q.get("scored", true) and not q.has("cards")).size()
+
+
+## Reading cards: one at a time, each with its source, then Next.
+func _show_card() -> void:
+	var q := current()
+	var cards: Array = q.cards
+	var c: Dictionary = cards[card_index]
+	var text := Kit.label(c.text, "CardText")
+	choices.add_child(text)
+	choices.add_child(Kit.small("Source: " + c.source, "CardSource"))
+	next_button.text = "Next" if card_index < cards.size() - 1 else "Questions"
+	next_button.visible = true
+	showing_card = true
+
+
+func asks_confidence() -> bool:
+	return asked % 3 == 2 and current().get("scored", true)
+
+
+func choose(option: String) -> void:
+	if done or next_button.visible:
+		return
+	picked_answer = option
+	if asks_confidence():
+		_clear_choices()
+		feedback.text = "You picked: " + option
+		choices.add_child(Kit.button("I'm sure", "Sure", _answer.bind(true)))
+		choices.add_child(Kit.button("I'm guessing", "Guessing", _answer.bind(false)))
+	else:
+		_answer(false)
+
+
+func _answer(sure: bool) -> void:
+	var q := current()
+	var right: bool = picked_answer == q.answer
+	if right and q.get("scored", true):
+		score += 1
+	var review_id: String = q.get("review_id", "")
+	if review_id != "" and context.has("review"):
+		ReviewEngine.record(context.review, review_id, right, int(context.get("day", 0)), sure and not right)
+	asked += 1
+	_clear_choices()
+	var lines: Array[String] = []
+	if right:
+		lines.append("Right: " + q.answer)
+	else:
+		lines.append("The answer: " + q.answer)
+		if sure:
+			lines.append("You were sure, so this one comes back tomorrow.")
+	if str(q.get("note", "")) != "":
+		lines.append(q.note)
+	feedback.text = "\n".join(lines)
+	note_answer(q.id, right, sure)
+	next_button.visible = true
+	if not is_mobile_test():
+		next_button.grab_focus.call_deferred()
+
+
+func is_mobile_test() -> bool:
+	return context.get("instant", false)
+
+
+func _advance() -> void:
+	var q := current()
+	if showing_card and q.has("cards"):
+		card_index += 1
+		if card_index >= q.cards.size():
+			card_index = 0
+			asked += 1
+			note_answer(q.id, true, false)
+		_show_question()
+		return
+	next_button.text = "Next"
+	_show_question()
+
+
+## Picks `count` wrong options from `pool` that differ from `answer`.
+static func distractors(answer: String, pool: Array, count: int, r: SeededRandom) -> Array:
+	var others := pool.filter(func(x): return x != answer)
+	var unique: Array = []
+	for x in r.shuffle(others):
+		if not unique.has(x):
+			unique.append(x)
+		if unique.size() >= count:
+			break
+	return unique

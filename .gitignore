@@ -12,3 +12,4 @@ exports/
 *.keystore
 .env
 .env.*
+tools/.cache/

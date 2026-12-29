@@ -48,7 +48,7 @@ func press(node_name: String) -> bool:
 
 
 ## Plays the round on screen. Sequence: repeats `reach` levels then misses.
-## Stubs: answers `right` of the remaining questions correctly.
+## Other rounds: answers the first `right` questions correctly, the rest wrong.
 func play_round(reach: int = 2, right: int = 99) -> void:
 	var r := find("Round")
 	check(r != null, "a round is on screen")
@@ -67,11 +67,38 @@ func play_round(reach: int = 2, right: int = 99) -> void:
 			await frames(1)
 	else:
 		var n := 0
-		while not r.done:
-			var pick: int = r.target if n < right else (r.target % 9) + 1
-			r.choose(pick)
+		var guard := 0
+		while is_instance_valid(r) and not r.done and guard < 60:
+			guard += 1
+			await answer_one(r, n < right)
 			n += 1
 	await frames()
+
+
+## Answers the question on screen (or reads past a card), then presses Next.
+func answer_one(r: Node, right: bool) -> void:
+	if r.game == "find":
+		r.answer(r.target if right else "")
+		r.next_button.pressed.emit()
+		await frames(1)
+		return
+	var card := r.find_child("GotIt", true, false) as Button
+	if card != null:
+		card.pressed.emit()
+		await frames(1)
+		return
+	var q: Dictionary = r.current()
+	if q.has("cards"):
+		r.next_button.pressed.emit()
+		await frames(1)
+		return
+	var options: Array = q.options
+	var pick: String = q.answer if right else options.filter(func(o): return o != q.answer)[0]
+	r.choose(pick)
+	if r.find_child("Sure", true, false) != null:
+		r._answer(true)
+	r.next_button.pressed.emit()
+	await frames(1)
 
 
 func _run() -> void:
@@ -113,8 +140,8 @@ func _resume_mid_round() -> void:
 		for i in range(r.length):
 			r.tap(r.sequence[i])
 	else:
-		r.choose(r.target)
-		r.choose(r.target)
+		await answer_one(r, true)
+		await answer_one(r, false)
 	await frames()
 	var before: Dictionary = r.state()
 	await open(day)

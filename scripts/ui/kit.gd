@@ -52,6 +52,7 @@ static func button(text: String, node_name: String, action: Callable) -> Button:
 	b.name = node_name
 	b.custom_minimum_size = Vector2(0, BUTTON_HEIGHT)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.pressed.connect(action)
 	return b
 

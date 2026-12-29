@@ -19,7 +19,12 @@ Newest first. Copy the block below for each new lesson.
 - **Harvested:** no
 -->
 
-_No entries yet._
+### 2026-12-29 · A signer check that found nothing
+- **What happened:** CI's APK check looked for apksigner's "Signer #1 certificate SHA-256 digest" line. Build-tools 37 prints "V3.0 Signer: certificate SHA-256 digest", so the check read nothing and failed a correctly signed 0.2.0 APK.
+- **Lesson:** a verifier that finds nothing is a question about the parser first. Match the value's shape, not the tool's label (CODING 6.3, a second project hitting it after DeepDive).
+- **Applies to:** every project
+- **What we changed:** the check takes the first 64-hex digest on any "certificate SHA-256 digest" line and prints the signer lines (0.2.1).
+- **Harvested:** no
 
 ---
 

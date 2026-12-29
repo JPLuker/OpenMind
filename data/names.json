@@ -8,8 +8,8 @@
   },
   "games": {
     "sequence": {"label": "Sequence", "final": false},
-    "maps_stub": {"label": "Maps round", "final": false},
-    "words_stub": {"label": "Words round", "final": false},
-    "lessons_stub": {"label": "Lessons round", "final": false}
+    "find": {"label": "Find it", "final": false},
+    "word": {"label": "Word of the day", "final": false},
+    "lesson": {"label": "Lesson and trivia", "final": false}
   }
 }

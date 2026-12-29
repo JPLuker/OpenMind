@@ -1,16 +1,17 @@
 {
-  "version": "0.2.1",
+  "version": "0.3.0",
   "checks": [
-    "The APK installs on your Pixel, and the version in the corner reads 0.2.1.",
-    "Today's workout plays four rounds in a row: Memory, Maps, Words, Lessons.",
-    "Sequence: tiles light up one at a time, and you can tap the order back.",
-    "Sequence: a wrong tap shows the right tile and ends the round.",
-    "The Maps, Words and Lessons rounds are marked [Placeholder] for now.",
-    "Close the app mid-round, open it again: Carry on lands in the same round with the same score.",
-    "After round four you see one line per area and Streak: 1 day.",
-    "The menu then says Today's results, and it shows the same screen.",
-    "Practice plays any single game, and it doesn't change your streak.",
-    "Progress shows your streak, best streak, days trained and best scores.",
-    "Settings: This build's tests shows this list."
+    "The APK installs over 0.2.1 without uninstalling, and the corner reads 0.3.0.",
+    "Today's workout: Sequence, then Find it, then Word of the day, then a lesson.",
+    "Find it: drag to move the map, pinch to zoom, tap a country to answer.",
+    "Find it: a wrong tap marks the right country in yellow with a ring, and names both.",
+    "Find it: zoom in and tap a tiny country such as Luxembourg or Singapore.",
+    "Word of the day: the word shows once with its meaning and an example; Hear it speaks it if your phone has a voice.",
+    "Word of the day: the questions after it offer four answers that all fit on screen.",
+    "Lesson: a guess first, then cards one at a time with their source, then two questions.",
+    "Every third question asks I'm sure or I'm guessing before showing the answer.",
+    "The next day, a country or word you missed comes back in that day's workout.",
+    "Close the app mid-question, reopen: Carry on lands on the same question.",
+    "Settings > Credits lists Natural Earth, mledoze/countries, Open English WordNet and NASA."
   ]
 }

@@ -45,6 +45,12 @@ func lint(where: String) -> void:
 	var view := root.get_visible_rect().size
 	for c in controls(app.screen, []):
 		var rect: Rect2 = (c as Control).get_global_rect()
+		if c is Button and (c as Button).text != "":
+			var b := c as Button
+			var font := b.get_theme_font("font")
+			var fs := b.get_theme_font_size("font_size")
+			var lines := font.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 16.0, fs, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+			check(rect.size.y + 0.5 >= lines.y and lines.x <= rect.size.x, "%s: '%s' fits its text" % [where, b.text.left(24)])
 		if c is BaseButton:
 			check(rect.size.y >= 87.5, "%s: '%s' is at least 88 tall (%.0f)" % [where, c.name, rect.size.y])
 			check(rect.position.x >= -0.5 and rect.end.x <= view.x + 0.5, "%s: '%s' is inside the screen" % [where, c.name])
@@ -87,6 +93,18 @@ func _run() -> void:
 			app.go_back()
 			await frames()
 			check(app.screen_name == "menu", "%s: back returns to the menu from %s" % [where, button])
+		# Every game, as Practice shows it.
+		for game in Catalog.GAMES:
+			app.start_practice(game)
+			await frames()
+			lint("%s practice %s" % [where, game])
+			var card := app.screen.find_child("GotIt", true, false) as Button
+			if card != null:
+				card.pressed.emit()
+				await frames()
+				lint("%s practice %s questions" % [where, game])
+			app.show_menu()
+			await frames()
 		# Settings persist across a restart.
 		await press("Settings")
 		await press("Sound")

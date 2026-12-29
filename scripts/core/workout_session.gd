@@ -69,8 +69,14 @@ func seed_for_round() -> int:
 	return StableHash.of(salt)
 
 
+## The review state for the current area lives in the save, so answers update
+## it in place and it's written with every save (RESEARCH.md W1).
 func context() -> Dictionary:
-	return {"day": today, "seed": seed_for_round(), "difficulty": 0, "resume": partial}
+	var reviews: Dictionary = store.data.review
+	var area: String = current().get("area", "")
+	if not reviews.has(area):
+		reviews[area] = {}
+	return {"day": today, "seed": seed_for_round(), "difficulty": 0, "resume": partial, "review": reviews[area]}
 
 
 func save_partial(round_state: Dictionary) -> void:

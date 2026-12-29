@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 (2026-12-29)
+- Content pipeline: tools/build_content.py builds the world map, words and trivia from pinned, checksum-verified sources, and every item names its source. CI fails if the committed data differs from a rebuild.
+- Find it (Maps): tap the named country on a world map you can drag and pinch. Wrong taps mark the right country. Tiny countries can be tapped once zoomed in. New countries start with the best-known ones and widen as you learn them.
+- Word of the day (Words): the word once with its meaning, an example and Hear it, then questions: pick the meaning, or fill the word into a sentence. 30 words from Open English WordNet.
+- Lessons: a guess first, cards with their sources, then a "what" and a "why" question, then the day's trivia. Three lessons drafted for Joseph's approval (marked [Draft]); 39 trivia questions from the Montessori starter quiz.
+- Review engine in every round: missed items come back the next day, right answers after longer gaps. Every third question asks "sure or guessing" first.
+- Long answers wrap onto two lines instead of running off the screen.
+
 ## 0.2.1 (2026-12-29)
 - CI: reads the APK's signer in a way that works with every apksigner version, and prints the signer so a mismatch is easy to see. No app changes.
 

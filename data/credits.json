@@ -1,9 +1,46 @@
 {
   "people": [
-    {"role": "Made by", "name": "Joseph Luker"}
+    {
+      "role": "Made by",
+      "name": "Joseph Luker"
+    }
   ],
   "sources": [
-    {"name": "Godot Engine", "license": "MIT", "url": "https://godotengine.org/license"}
+    {
+      "name": "Godot Engine",
+      "license": "MIT",
+      "url": "https://godotengine.org/license"
+    },
+    {
+      "name": "Natural Earth 1:50m countries v5.1.2",
+      "license": "Public domain",
+      "url": "https://www.naturalearthdata.com/"
+    },
+    {
+      "name": "mledoze/countries v4.1.1",
+      "license": "ODbL 1.0",
+      "url": "https://github.com/mledoze/countries"
+    },
+    {
+      "name": "Open English WordNet 2026",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/globalwordnet/english-wordnet"
+    },
+    {
+      "name": "Montessori fun-fact library, starter quiz (Joseph Luker)",
+      "license": "Joseph Luker's own work; each question credits its source",
+      "url": "https://github.com/JPLuker/Montessori"
+    },
+    {
+      "name": "Montessori fun-fact library, starter facts (Joseph Luker)",
+      "license": "Joseph Luker's own work; each fact credits its source",
+      "url": "https://github.com/JPLuker/Montessori"
+    },
+    {
+      "name": "NASA Space Place and NASA Science (lesson sources)",
+      "license": "NASA content, free to use with credit",
+      "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+    }
   ],
   "art": []
 }

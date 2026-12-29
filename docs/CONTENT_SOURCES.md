@@ -12,7 +12,12 @@ Every item in the app's data carries its source and license id. The credits scre
 | Words | [Open English WordNet](https://datahub.io/commons/open-english-wordnet/LICENSE) | Definitions, parts of speech, example sentences | CC BY 4.0 (built from Princeton WordNet, which has its own permissive license) | Credit |
 | Words (only where needed) | [Wiktionary](https://en.wiktionary.com/wiki/Wiktionary:COPY) | Better example sentences | CC BY-SA 4.0 and GFDL | Credit, a link back, and the same license on that data file |
 | Lessons, trivia | Montessori fun-fact library ([JPLuker/Montessori](https://github.com/JPLuker/Montessori), `docs/FACT_SOURCES.md`) | 1,477 facts, each checked against a source | Joseph's own work; the underlying data is credited per row (mledoze/countries ODbL 1.0, Periodic-Table-JSON CC BY-SA 3.0, python-us BSD 3-Clause, NASA, World Bank CC BY 4.0, and hand-written facts checked against NASA Science and Wikipedia) | Keep each row's credit |
+| Lessons | [NASA Space Place](https://spaceplace.nasa.gov/) and [NASA Science](https://science.nasa.gov/) | Pages the first three draft lessons are checked against | NASA content, free to use with credit (not rechecked today) | Credit; each card names its page |
 | Lessons | Wikipedia | Pages each lesson line is checked against | CC BY-SA 4.0 (not rechecked today) | Credit if text is reused. Lessons are new writing, so the page is a citation, not copied text |
+
+## How it's built
+
+`python3 tools/build_content.py` downloads each pinned source, checks its SHA-256, and writes `data/world.json`, `data/words.json` and `data/trivia.json`. The word list is `tools/word_list.txt` (picked by Claude for Joseph to edit). Lessons are written by hand in `data/lessons.json`. `--check` fails if the committed data differs from a rebuild; CI runs it.
 
 ## Rules
 

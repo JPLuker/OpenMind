@@ -5,9 +5,9 @@ extends RefCounted
 
 const GAMES := {
 	"sequence": {"area": "memory", "script": "res://scripts/rounds/sequence_round.gd"},
-	"maps_stub": {"area": "maps", "script": "res://scripts/rounds/stub_round.gd"},
-	"words_stub": {"area": "words", "script": "res://scripts/rounds/stub_round.gd"},
-	"lessons_stub": {"area": "lessons", "script": "res://scripts/rounds/stub_round.gd"},
+	"find": {"area": "maps", "script": "res://scripts/rounds/find_round.gd"},
+	"word": {"area": "words", "script": "res://scripts/rounds/words_round.gd"},
+	"lesson": {"area": "lessons", "script": "res://scripts/rounds/lessons_round.gd"},
 }
 
 
