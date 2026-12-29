@@ -13,6 +13,7 @@ var screen_name := ""
 var save_path := "user://save.json"
 var today_override := -1
 var force_mobile := false
+var instant_rounds := false
 
 var _frame: MarginContainer
 var _version_label: Label
@@ -149,34 +150,145 @@ func show_menu() -> void:
 	var column: VBoxContainer = parts[1]
 	column.add_child(Kit.spacer())
 	column.add_child(Kit.title("OpenMind"))
+	var streak := Streak.current(store.data.done, store.data.repaired, today())
+	if streak > 0:
+		var line := Kit.label("Streak: %d day%s" % [streak, "" if streak == 1 else "s"], "StreakLine")
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(line)
 	column.add_child(Kit.spacer())
-	column.add_child(Kit.button("Today's workout", "Workout", show_workout))
+	var label := "Today's workout"
+	if store.data.done.has(today()):
+		label = "Today's results"
+	elif store.data.progress.get("kind", "") == "daily" and int(store.data.progress.get("day", -1)) == today():
+		label = "Carry on with today's workout"
+	column.add_child(Kit.button(label, "Workout", show_workout))
+	if Streak.repairable_day(store.data.done, store.data.repaired, today()) >= 0:
+		column.add_child(Kit.button("Repair yesterday's streak", "Repair", start_repair))
 	column.add_child(Kit.button("Practice", "Practice", show_practice))
 	column.add_child(Kit.button("Progress", "Progress", show_progress))
 	column.add_child(Kit.button("Settings", "Settings", show_settings))
 	_show("menu", parts[0])
 
 
+# ---- Workout, repair and practice -------------------------------------------
+
+var session: WorkoutSession
+
+
 func show_workout() -> void:
-	_placeholder("workout", "Today's workout")
+	if store.data.done.has(today()):
+		_show_results("Today's results", _results_for(today(), "daily"), "daily")
+		return
+	session = WorkoutSession.daily(store, today())
+	play()
 
 
-func show_practice() -> void:
-	_placeholder("practice", "Practice")
+func start_repair() -> void:
+	var missed := Streak.repairable_day(store.data.done, store.data.repaired, today())
+	if missed < 0:
+		show_menu()
+		return
+	session = WorkoutSession.repair(store, missed, today())
+	play()
 
 
-func show_progress() -> void:
-	_placeholder("progress", "Progress")
+func start_practice(game: String) -> void:
+	session = WorkoutSession.practice(store, game, today())
+	play()
 
 
-func _placeholder(node_name: String, heading: String) -> void:
+## Shows the current round of the session, or the results when it's over.
+func play() -> void:
+	if session.is_done():
+		var heading: String = {"daily": "Done for today", "repair": "Streak repaired", "practice": "Practice"}[session.kind]
+		_show_results(heading, session.results, session.kind)
+		return
+	var step := session.current()
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	var where := Names.area(step.area)
+	if session.plan.size() > 1:
+		where = "%d of %d · %s" % [session.index + 1, session.plan.size(), where]
+	var header := Kit.small(where, "RoundHeader")
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(header)
+	var round_node := Catalog.make_round(step.game)
+	column.add_child(round_node)
+	round_node.progressed.connect(func(state: Dictionary): session.save_partial(state))
+	round_node.finished.connect(_on_round_finished)
+	column.add_child(Kit.button("Stop for now", "Stop", show_menu))
+	_show("round", parts[0])
+	var ctx := session.context()
+	ctx.instant = instant_rounds
+	round_node.begin(ctx)
+
+
+func _on_round_finished(result: Dictionary) -> void:
+	session.finish_round(result)
+	play.call_deferred()
+
+
+func _results_for(day: int, kind: String) -> Array:
+	return store.data.results.filter(func(r): return int(r.day) == day and r.get("kind", "daily") == kind)
+
+
+func _show_results(heading: String, results: Array, kind: String) -> void:
 	var parts := Kit.page()
 	var column: VBoxContainer = parts[1]
 	column.add_child(Kit.title(heading))
-	column.add_child(Kit.label("[Placeholder]"))
+	var number := 0
+	for r in results:
+		number += 1
+		var line := "%s: %d of %d" % [Names.area(r.area), int(r.score), int(r.max)]
+		var recent := WorkoutSession.recent_percent(store.data.results, r.area, int(r.day))
+		if recent >= 0.0 and kind != "practice":
+			line += ". Your recent average: %d%%" % roundi(recent * 100.0)
+		column.add_child(Kit.label(line, "Result%d" % number))
+	if kind != "practice":
+		var streak := Streak.current(store.data.done, store.data.repaired, today())
+		column.add_child(Kit.label("Streak: %d day%s" % [streak, "" if streak == 1 else "s"], "Streak"))
+	if Streak.repairable_day(store.data.done, store.data.repaired, today()) >= 0:
+		column.add_child(Kit.button("Repair yesterday's streak", "Repair", start_repair))
+	column.add_child(Kit.spacer())
+	if kind == "practice":
+		column.add_child(Kit.button("Play again", "Again", start_practice.bind(results[-1].game if not results.is_empty() else "")))
+		column.add_child(Kit.button("Back", "Back", show_practice))
+	else:
+		column.add_child(Kit.button("Back to menu", "Back", show_menu))
+	_show("results", parts[0])
+
+
+func show_practice() -> void:
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	column.add_child(Kit.title("Practice"))
+	var areas := Catalog.by_area()
+	for area in DailyPlan.AREA_ORDER:
+		if not areas.has(area):
+			continue
+		column.add_child(Kit.small(Names.area(area)))
+		var games: Array = areas[area]
+		games.sort()
+		for game in games:
+			column.add_child(Kit.button(Names.game(game), "Play_" + game, start_practice.bind(game)))
 	column.add_child(Kit.spacer())
 	column.add_child(Kit.button("Back", "Back", show_menu))
-	_show(node_name, parts[0])
+	_show("practice", parts[0])
+
+
+func show_progress() -> void:
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	var d: Dictionary = store.data
+	column.add_child(Kit.title("Progress"))
+	column.add_child(Kit.label("Streak: %d" % Streak.current(d.done, d.repaired, today()), "Current"))
+	column.add_child(Kit.label("Best streak: %d" % Streak.best(d.done, d.repaired), "Best"))
+	column.add_child(Kit.label("Days trained: %d" % d.done.size(), "DaysTrained"))
+	for game in d.bests:
+		column.add_child(Kit.small("%s best: %d" % [Names.game(game), int(d.bests[game])]))
+	column.add_child(Kit.spacer())
+	column.add_child(Kit.button("Back", "Back", show_menu))
+	_show("progress", parts[0])
 
 
 func show_settings() -> void:

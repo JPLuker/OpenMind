@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-12-29)
+- Today's workout plays four rounds, one per area, picked from the date so every phone gets the same workout. No game repeats two days in a row.
+- First real game: Sequence (Memory). Tiles light up in order and you tap it back; it starts at three and grows by one.
+- Maps, Words and Lessons rounds are marked placeholders until M2.
+- Close the app mid-round and Carry on picks up in the same round with the same score, until midnight.
+- Results: one line per area with your recent average, and your streak.
+- Daily streak with repair: miss one day and the menu offers a two-round catch-up that mends it (your call, 2026-12-29).
+- Practice plays any game on its own and doesn't count toward the streak. Progress shows streak, best streak, days trained and best scores.
+- Names show [Placeholder] until Joseph writes them (data/names.json).
+
 ## 0.1.0 (2026-12-29)
 - First code: Godot 4.7.2 project under GPL-3.0, with the menu (Today's workout, Practice, Progress, Settings), saves that survive a crash mid-write, export and import of the save, this build's test list with a Report a problem link, and credits.
 - Version in the top corner. Phone and desktop each get their own layout; the phone layout keeps clear of the camera cutout and gesture bar.

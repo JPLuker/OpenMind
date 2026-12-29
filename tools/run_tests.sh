@@ -9,8 +9,8 @@ status=0
 if [ ! -d .godot/imported ]; then
   timeout 600 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
 fi
-for test in core_test ui_test; do
-  out="$(timeout 600 "$GODOT" --headless --path . --script "res://tests/$test.gd" 2>&1)"
+for test in core_test ui_test workout_test; do
+  out="$(timeout 180 "$GODOT" --headless --path . --script "res://tests/$test.gd" 2>&1)"
   code=$?
   echo "$out" | grep -E "checks,|FAIL" || true
   if [ $code -ne 0 ] || echo "$out" | grep -qE "SCRIPT ERROR|Parse Error|ERROR:"; then

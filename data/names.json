@@ -1,0 +1,15 @@
+{
+  "_note": "Names are Joseph's to write. Until he does, each shows with [Placeholder]. Set final to true when a name is his.",
+  "areas": {
+    "memory": {"label": "Memory", "final": false},
+    "maps": {"label": "Maps", "final": false},
+    "words": {"label": "Words", "final": false},
+    "lessons": {"label": "Lessons", "final": false}
+  },
+  "games": {
+    "sequence": {"label": "Sequence", "final": false},
+    "maps_stub": {"label": "Maps round", "final": false},
+    "words_stub": {"label": "Words round", "final": false},
+    "lessons_stub": {"label": "Lessons round", "final": false}
+  }
+}
