@@ -181,7 +181,8 @@ func _missed_day_and_repair() -> void:
 	await open(today + 3)
 	check(find("Repair") == null, "two missed days: no repair")
 	await press("Progress")
-	check((find("Best") as Label).text == "Best streak: 4", "best streak survives the break")
+	var totals := find("Totals") as Label
+	check(totals != null and totals.text.begins_with("Streak: 0. Best: 4."), "best streak survives the break")
 
 
 func _practice() -> void:

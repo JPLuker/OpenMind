@@ -89,7 +89,7 @@ func _fit_safe_area() -> void:
 	var view := get_viewport_rect().size
 	var margin := Vector4(24, 56, 24, 24)  # left, top, right, bottom
 	var window := Vector2(DisplayServer.window_get_size())
-	if is_mobile() and window.x > 0:
+	if OS.has_feature("mobile") and window.x > 0:
 		var safe := DisplayServer.get_display_safe_area()
 		var k := view.x / window.x
 		margin.x = maxf(margin.x, safe.position.x * k + 16)
@@ -276,19 +276,93 @@ func show_practice() -> void:
 	_show("practice", parts[0])
 
 
+var progress_month := -1
+
+
 func show_progress() -> void:
 	var parts := Kit.page()
 	var column: VBoxContainer = parts[1]
 	var d: Dictionary = store.data
 	column.add_child(Kit.title("Progress"))
-	column.add_child(Kit.label("Streak: %d" % Streak.current(d.done, d.repaired, today()), "Current"))
-	column.add_child(Kit.label("Best streak: %d" % Streak.best(d.done, d.repaired), "Best"))
-	column.add_child(Kit.label("Days trained: %d" % d.done.size(), "DaysTrained"))
-	for game in d.bests:
-		column.add_child(Kit.small("%s best: %d" % [Names.game(game), int(d.bests[game])]))
+	var now := today()
+	column.add_child(Kit.label("Streak: %d. Best: %d. Days trained: %d." % [Streak.current(d.done, d.repaired, now), Streak.best(d.done, d.repaired), d.done.size()], "Totals"))
+	_add_calendar(column, progress_month if progress_month >= 0 else now)
+	column.add_child(Kit.small("Last 30 days, share right", "TrendHeading"))
+	for area in DailyPlan.AREA_ORDER:
+		var t := Stats.area_trend(d.results, area, now)
+		var row := VBoxContainer.new()
+		row.name = "Trend_" + area
+		var text := "%s: no rounds yet" % Names.area(area)
+		if t.rounds > 0:
+			text = "%s: %d%% over %d round%s" % [Names.area(area), roundi(t.percent * 100.0), t.rounds, "" if t.rounds == 1 else "s"]
+		row.add_child(Kit.label(text, "TrendText"))
+		var bar := ProgressBar.new()
+		bar.name = "TrendBar"
+		bar.max_value = 100
+		bar.value = maxf(t.percent, 0.0) * 100.0
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 20)
+		row.add_child(bar)
+		column.add_child(row)
+	if not d.bests.is_empty():
+		column.add_child(Kit.small("Personal bests", "BestsHeading"))
+		var games: Array = d.bests.keys()
+		games.sort()
+		for game in games:
+			column.add_child(Kit.label("%s: %d" % [Names.game(game), int(d.bests[game])], "Best_" + game))
 	column.add_child(Kit.spacer())
-	column.add_child(Kit.button("Back", "Back", show_menu))
+	column.add_child(Kit.button("Back", "Back", func():
+		progress_month = -1
+		show_menu()))
 	_show("progress", parts[0])
+
+
+## A month of the training log: trained days marked with a check, repaired
+## days with a ring, so the record of the work is never lost (RESEARCH.md S5).
+func _add_calendar(column: VBoxContainer, any_day: int) -> void:
+	var m := Stats.month_of(any_day)
+	var heading := Kit.label("%s %d" % [Stats.month_name(m.month), m.year], "MonthName")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	var grid := GridContainer.new()
+	grid.name = "Calendar"
+	grid.columns = 7
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	column.add_child(grid)
+	for wd in ["S", "M", "T", "W", "T", "F", "S"]:
+		var l := Kit.small(wd)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.custom_minimum_size = Vector2(80, 0)
+		grid.add_child(l)
+	for i in range(m.first_weekday):
+		grid.add_child(Control.new())
+	var done := {}
+	for x in store.data.done:
+		done[int(x)] = true
+	var repaired := {}
+	for x in store.data.repaired:
+		repaired[int(x)] = true
+	for i in range(m.length):
+		var day: int = m.first_day + i
+		var mark := " ✓" if done.has(day) else (" ○" if repaired.has(day) else "")
+		var l := Kit.small("%d%s" % [i + 1, mark], "Day%d" % (i + 1))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.custom_minimum_size = Vector2(80, 44)
+		grid.add_child(l)
+	column.add_child(Kit.small("✓ trained   ○ repaired", "Legend"))
+	var nav := HBoxContainer.new()
+	nav.name = "MonthNav"
+	nav.add_child(Kit.button("Earlier", "Earlier", func():
+		progress_month = m.first_day - 1
+		show_progress()))
+	if m.first_day + m.length <= today():
+		nav.add_child(Kit.button("Later", "Later", func():
+			progress_month = m.first_day + m.length
+			show_progress()))
+	column.add_child(nav)
 
 
 func show_settings() -> void:

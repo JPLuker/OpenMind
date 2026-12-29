@@ -138,11 +138,11 @@ Rules for this file:
 
 **0.4.0 Daily streak**
 - Counts days in a row with a finished workout. Best streak kept forever.
-- **Done when:** tests cover midnight, a time zone change, a clock moved backward, and a missed day (only the current count resets).
+- **Done when:** tests cover midnight, a time zone change, a clock moved backward, and a missed day (only the current count resets). Built in 0.2.0; midnight and time zone tests added in 0.4.0.
 
 **0.4.1 Training log and personal bests**
 - Calendar of trained days, personal best per game, 30-day trend per area.
-- **Done when:** a test feeds 60 days of results and checks every number on the Progress screen.
+- **Done when:** a test feeds 60 days of results and checks every number on the Progress screen. Done in 0.4.0 (tests/ui_test.gd).
 
 **0.4.2 Streak options** (only if Joseph says yes to them in ROADMAP.md section 6; the research recommends them, RESEARCH.md S1 to S5)
 - A way to repair a broken streak, rest days, an off switch, and neutral wording when a streak breaks.

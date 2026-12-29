@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (2026-12-29)
+- Progress shows a calendar of the month: a check for each day you trained and a ring for a repaired day. Earlier and Later move between months.
+- Progress shows how each area went over the last 30 days (share right, with a bar) and your personal best per game. Practice rounds don't count toward the trend.
+- Tests: the streak across midnight and a time zone change, and 60 days of saved results checked against every number on Progress.
+- The phone layout's bottom gap now comes only from the phone's own safe area.
+- The daily streak with repair (roadmap 0.4.0) already shipped in 0.2.0. With this, M3 is built and the fun gate is next.
+
 ## 0.3.0 (2026-12-29)
 - Content pipeline: tools/build_content.py builds the world map, words and trivia from pinned, checksum-verified sources, and every item names its source. CI fails if the committed data differs from a rebuild.
 - Find it (Maps): tap the named country on a world map you can drag and pinch. Wrong taps mark the right country. Tiny countries can be tapped once zoomed in. New countries start with the best-known ones and widen as you learn them.

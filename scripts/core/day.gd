@@ -14,10 +14,15 @@ static func from_date(year: int, month: int, day: int) -> int:
 	return floori(unix / float(SECONDS_PER_DAY))
 
 
+## The day a local date and time falls on. Only the date counts, so 23:59
+## and 00:00 a minute later are different days.
+static func from_datetime(local: Dictionary) -> int:
+	return from_date(int(local.year), int(local.month), int(local.day))
+
+
 ## Today's date where the player is, from the device clock.
 static func today_local() -> int:
-	var now := Time.get_datetime_dict_from_system(false)
-	return from_date(now.year, now.month, now.day)
+	return from_datetime(Time.get_datetime_dict_from_system(false))
 
 
 static func to_iso(day: int) -> String:

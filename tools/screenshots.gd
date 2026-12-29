@@ -66,7 +66,13 @@ func _run() -> void:
 	await shot("13_lesson_feedback")
 	r.next_button.pressed.emit()
 	await shot("14_lesson_card")
-	app.store.data.done = [app.today() - 2, app.today() - 1]
+	var t: int = app.today()
+	app.store.data.done = [t - 9, t - 8, t - 7, t - 5, t - 4, t - 3, t - 2, t - 1]
+	app.store.data.repaired = [t - 6]
+	for i in range(1, 10):
+		app.store.data.results.append({"day": t - i, "kind": "daily", "area": "memory", "game": "sequence", "score": 3 + i % 4, "max": 9})
+		app.store.data.results.append({"day": t - i, "kind": "daily", "area": "maps", "game": "find", "score": 3, "max": 5})
+	app.store.data.bests = {"sequence": 6, "find": 5}
 	app.show_progress()
 	await shot("08_progress")
 	app.show_menu()

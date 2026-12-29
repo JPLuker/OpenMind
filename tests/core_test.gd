@@ -4,11 +4,25 @@ extends "res://tests/harness.gd"
 
 func _initialize() -> void:
 	_days()
+	_stats()
 	_hash_and_random()
 	_daily_plan()
 	_streak()
 	_review()
 	finish("core_test")
+
+
+func _stats() -> void:
+	var m := Stats.month_of(Day.from_date(2026, 12, 29))
+	check(m.year == 2026 and m.month == 12 and m.length == 31 and m.first_day == Day.from_date(2026, 12, 1), "month_of: December 2026")
+	check(m.first_weekday == 2, "month_of: December 1 2026 is a Tuesday")
+	m = Stats.month_of(Day.from_date(2028, 2, 10))
+	check(m.length == 29, "month_of: leap February has 29 days")
+	var t := Stats.area_trend([], "memory", 100)
+	check(t.rounds == 0 and t.percent < 0.0, "area_trend: empty")
+	var rs := [{"day": 100, "area": "memory", "score": 1, "max": 2}, {"day": 70, "area": "memory", "score": 0, "max": 2}, {"day": 71, "area": "memory", "score": 2, "max": 2, "kind": "daily"}]
+	t = Stats.area_trend(rs, "memory", 100)
+	check(t.rounds == 2 and absf(t.percent - 0.75) < 0.001, "area_trend: 30-day window drops day 70")
 
 
 func _days() -> void:
@@ -81,6 +95,17 @@ func _streak() -> void:
 	check(Streak.repairable_day([t - 3], [], t) == -1, "two missed days can't be repaired")
 	check(Streak.repairable_day([t - 2, t - 1], [], t) == -1, "nothing to repair")
 	check(Streak.repairable_day([], [], t) == -1, "no run to save")
+	# Midnight: a minute apart, a day apart.
+	var before := Day.from_datetime({"year": 2026, "month": 12, "day": 29, "hour": 23, "minute": 59})
+	var after := Day.from_datetime({"year": 2026, "month": 12, "day": 30, "hour": 0, "minute": 0})
+	check(after == before + 1, "midnight starts a new day")
+	check(Streak.current([before], [], after) == 1, "a workout at 23:59 still counts at 00:00")
+	# Time zone change: the same moment is Dec 30 in London and Dec 29 in New York.
+	var london := Day.from_datetime({"year": 2026, "month": 12, "day": 30, "hour": 4, "minute": 30})
+	var new_york := Day.from_datetime({"year": 2026, "month": 12, "day": 29, "hour": 23, "minute": 30})
+	var trained := [london - 2, london - 1, london]
+	check(Streak.current(trained, [], new_york) == 3, "flying west after a workout keeps the streak")
+	check(Streak.current([new_york - 1, new_york], [], london) == 2, "flying east keeps the streak")
 	# Missing a day touches only the current count: best and the log stay.
 	var done := [t - 5, t - 4, t - 3]
 	check(Streak.best(done, []) == 3 and Streak.current(done, [], t) == 0, "best survives a break")

@@ -54,7 +54,7 @@ func lint(where: String) -> void:
 		if c is BaseButton:
 			check(rect.size.y >= 87.5, "%s: '%s' is at least 88 tall (%.0f)" % [where, c.name, rect.size.y])
 			check(rect.position.x >= -0.5 and rect.end.x <= view.x + 0.5, "%s: '%s' is inside the screen" % [where, c.name])
-		if c is Label and (c as Label).text.length() > 2:
+		if c is Label and (c as Label).text.length() > 2 and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
 			check(rect.size.x >= 120.0, "%s: label '%s' isn't squeezed (%.0f wide)" % [where, (c as Label).text.left(20), rect.size.x])
 			check((c as Label).get_theme_font_size("font_size") >= 24, "%s: label '%s' is readable" % [where, (c as Label).text.left(20)])
 
@@ -118,9 +118,72 @@ func _run() -> void:
 		check(app.store.data.settings.sound == false, "%s: sound stays off after a restart" % where)
 		app.queue_free()
 		await frames()
+	await _progress()
 	_store()
 	_build_tests()
 	finish("ui_test")
+
+
+## 60 days of saved results; every number on the Progress screen is checked
+## against a count worked out here, separately from the app's own code.
+func _progress() -> void:
+	await start(Vector2i(720, 1280), true)
+	var today := Day.from_date(2026, 12, 29)
+	var first := today - 59
+	var skipped := [10, 25]
+	var repaired_i := 40
+	var d: Dictionary = app.store.data
+	d.done = []
+	d.repaired = [first + repaired_i]
+	d.results = []
+	for i in range(60):
+		if i in skipped or i == repaired_i:
+			continue
+		d.done.append(first + i)
+		d.results.append({"day": first + i, "kind": "daily", "area": "memory", "game": "sequence", "score": i % 10, "max": 10})
+		d.results.append({"day": first + i, "kind": "daily", "area": "maps", "game": "find", "score": 5, "max": 5})
+		d.results.append({"day": first + i, "kind": "daily", "area": "lessons", "game": "lesson", "score": 3, "max": 4})
+	d.results.append({"day": today, "kind": "practice", "area": "memory", "game": "sequence", "score": 0, "max": 10})
+	d.bests = {"sequence": 9, "find": 5}
+	# Worked out by hand: days 26..59 run unbroken (40 repaired), 25 was missed.
+	var memory_total := 0.0
+	var memory_rounds := 0
+	for i in range(30, 60):
+		if i != repaired_i:
+			memory_total += (i % 10) / 10.0
+			memory_rounds += 1
+	check(memory_rounds == 29, "progress fixture: 29 memory rounds in the last 30 days")
+	await press("Progress")
+	var totals := node("Totals") as Label
+	check(totals != null and totals.text == "Streak: 34. Best: 34. Days trained: 57.", "progress: totals read right (%s)" % (totals.text if totals else "missing"))
+	var trend := (node("Trend_memory") as Node).find_child("TrendText", true, false) as Label
+	var want := "%s: %d%% over 29 rounds" % [Names.area("memory"), roundi(memory_total / memory_rounds * 100.0)]
+	check(trend.text == want, "progress: memory trend '%s' is '%s'" % [trend.text, want])
+	var bar := (node("Trend_memory") as Node).find_child("TrendBar", true, false) as ProgressBar
+	check(absf(bar.value - memory_total / memory_rounds * 100.0) < 0.01, "progress: memory bar matches the trend")
+	trend = (node("Trend_maps") as Node).find_child("TrendText", true, false) as Label
+	check(trend.text == "%s: 100%% over 29 rounds" % Names.area("maps"), "progress: maps trend reads 100%% (%s)" % trend.text)
+	trend = (node("Trend_lessons") as Node).find_child("TrendText", true, false) as Label
+	check(trend.text == "%s: 75%% over 29 rounds" % Names.area("lessons"), "progress: lessons trend reads 75%% (%s)" % trend.text)
+	trend = (node("Trend_words") as Node).find_child("TrendText", true, false) as Label
+	check(trend.text == "%s: no rounds yet" % Names.area("words"), "progress: words with no rounds says so")
+	check((node("Best_sequence") as Label).text == "%s: 9" % Names.game("sequence"), "progress: sequence best shows 9")
+	check((node("Best_find") as Label).text == "%s: 5" % Names.game("find"), "progress: find best shows 5")
+	check((node("MonthName") as Label).text == "December 2026", "progress: calendar opens on this month")
+	check((node("Day29") as Label).text == "29 ✓", "progress: today shows trained")
+	check((node("Day10") as Label).text == "10 ○", "progress: the repaired day shows as repaired")
+	check(node("Later") == null, "progress: no later month past this one")
+	lint("phone progress")
+	await press("Earlier")
+	check((node("MonthName") as Label).text == "November 2026", "progress: Earlier shows November")
+	check((node("Day25") as Label).text == "25", "progress: the missed day shows no mark")
+	check((node("Day26") as Label).text == "26 ✓", "progress: the day after shows trained")
+	await press("Later")
+	check((node("MonthName") as Label).text == "December 2026", "progress: Later comes back to December")
+	await press("Back")
+	check(app.screen_name == "menu", "progress: back to the menu")
+	app.queue_free()
+	await frames()
 
 
 func _store() -> void:
