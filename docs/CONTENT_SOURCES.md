@@ -1,0 +1,23 @@
+# Content sources
+
+Everything OpenMind teaches comes from data it's allowed to ship for free, inside an open-source app. Each license below was read at the source on 2026-12-29 unless it says otherwise.
+
+Every item in the app's data carries its source and license id. The credits screen is built from that.
+
+| Area | Source | What it gives | License | What it asks |
+|---|---|---|---|---|
+| Maps | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | Country and state outlines, later rivers, mountains, oceans | Public domain | Nothing. Credit is optional ("Made with Natural Earth") |
+| Maps | [flag-icons](https://github.com/lipis/flag-icons) | SVG flags for every country | MIT | Keep the license notice |
+| Maps, trivia | [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) | Capitals and other structured facts | CC0 | Nothing |
+| Words | [Open English WordNet](https://datahub.io/commons/open-english-wordnet/LICENSE) | Definitions, parts of speech, example sentences | CC BY 4.0 (built from Princeton WordNet, which has its own permissive license) | Credit |
+| Words (only where needed) | [Wiktionary](https://en.wiktionary.com/wiki/Wiktionary:COPY) | Better example sentences | CC BY-SA 4.0 and GFDL | Credit, a link back, and the same license on that data file |
+| Lessons, trivia | Montessori fun-fact library ([JPLuker/Montessori](https://github.com/JPLuker/Montessori), `docs/FACT_SOURCES.md`) | 1,477 facts, each checked against a source | Joseph's own work; the underlying data is credited per row (mledoze/countries ODbL 1.0, Periodic-Table-JSON CC BY-SA 3.0, python-us BSD 3-Clause, NASA, World Bank CC BY 4.0, and hand-written facts checked against NASA Science and Wikipedia) | Keep each row's credit |
+| Lessons | Wikipedia | Pages each lesson line is checked against | CC BY-SA 4.0 (not rechecked today) | Credit if text is reused. Lessons are new writing, so the page is a citation, not copied text |
+
+## Rules
+
+- **Facts aren't owned; wording is.** Lessons and questions are written fresh and checked against a page, never copied.
+- **Share-alike stays with its file.** Data under CC BY-SA or ODbL lives in its own file with its license next to it, separate from the code.
+- **Pinned versions.** Each source is downloaded at a fixed version by a script in `tools/`, and the built data is committed, so builds don't need the network.
+- **Nothing from the reference apps.** Seterra, Elevate, Vocabulary, Kinnu and Nerdish inspired which kinds of games to make. Their names, looks, text and content stay out.
+- **Not used:** AI-generated text or images as content, and any source whose license wasn't read at the source.
