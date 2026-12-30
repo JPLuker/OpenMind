@@ -4,7 +4,7 @@ Step 1 of the development roadmap. Every rule below points at the source it came
 
 Two passes, both on 2026-12-29:
 - **Pass 1** read papers in full or in abstract, and books through publisher, author or reviewer summaries.
-- **Pass 3** (2026-12-30, Joseph: "here are books for research") read the four books from the reading list in full-text copies he supplied. Section 2 has what they add, in my own words with chapter references; the books themselves are not in this repo.
+- **Pass 3** (2026-12-30, Joseph: "here are books for research") read the four books from the reading list in full-text copies he supplied, first in part, then **cover to cover** (Joseph: "finish reading them since it doesn't make sense for me to test until we have a philosophy down"). Section 2 has what they add, in my own words with chapter references; the books themselves are not in this repo. The design philosophy that came out of them is [PHILOSOPHY.md](PHILOSOPHY.md).
 - **Pass 2** (Joseph: "No need to do builds until we have the full text research") read open-access papers in full on three questions: what cuts doomscrolling and compulsive phone use, which brain training has solid evidence, and how habits, streaks and rewards work. Section 6 lists every source with how much of it was read. A source marked **abstract** or **summary** is weaker ground, and the rules that rest on it say so.
 
 ---
@@ -96,7 +96,25 @@ What the four books add to the papers above. Chapter numbers are the books' own.
 **Moonwalking with Einstein** (Foer, Penguin Press, 2011)
 - **How the memory palace works** (ch. 5). Pick a place you know very well, walk a route through it, and leave a vivid, exaggerated, funny image of each item at each spot. It works because building the image forces attention. No pictures are needed: the place is your own.
 - **The OK plateau** (ch. 8). Skills stop improving once they run on autopilot. Practising just past your comfortable pace (Foer's coach had him go 10 to 20% faster than he could) and noting the items that trip you up got him moving again.
-- **The limits** (epilogue). After winning the US championship, Foer could memorize decks of cards but still lost his car keys, and his memory for untrained material was ordinary. Memory skills are specific, which is the same conclusion as the transfer research above.
+- **The limits** (epilogue). After winning the US championship, Foer could memorize decks of cards but still forgot he had driven to dinner, and his memory for untrained material was ordinary. Memory skills are specific, which is the same conclusion as the transfer research above.
+
+**Added by the cover-to-cover read** (same four books; the rest of each book)
+- **Knowledge is what you learn with** (Moonwalking ch. 2, 3 and 9; Uncommon Sense Teaching ch. 3). Chess masters recall real positions at a glance but random boards no better than beginners. Baseball fans recall the plays of a written-up game; others recall the weather. A word tied to meaning sticks where a bare label doesn't (the "Baker/baker" effect). This is the main reason Maps, Words and Lessons are the heart of the app.
+- **The old "mental discipline" idea failed a century ago** (Moonwalking ch. 9). William James got no faster at memorizing new poetry after memorizing a lot of it, and Thorndike and Woodworth found little transfer from memory drills. Same conclusion as the brain-training papers.
+- **The app should decide when things come back** (Make It Stick ch. 5 and 8). Learners given control drop flashcards after one or two right answers. The book's advice is to keep an item until it's well learned, then check it about monthly, which matches the review engine.
+- **Forgetting is part of learning** (How We Learn ch. 2). Some forgetting before a review makes the review strengthen the memory more. Memory for pictures can even rise over the first few days.
+- **First review soon, then growing gaps** (How We Learn ch. 4 and 5). Children quizzed within a week of learning did far better two months later than those first quizzed after two weeks. The SuperMemo-style schedule (a day or two, a week, a month) matches the engine's gaps.
+- **Sleep and quiet help learning settle** (How We Learn ch. 10; Uncommon Sense Teaching ch. 3 and 4). A short quiet rest straight after learning beat going straight to another task. Supports a calm results screen and short daily sessions.
+- **Short daily sessions are the right shape** (Uncommon Sense Teaching ch. 5). The authors say 5 to 10 minute sessions spread over days and weeks beat an hour of the same.
+- **Secondary subjects need direct teaching** (Uncommon Sense Teaching ch. 5). Geography and history are "secondary" knowledge: short explanation, guided practice, then practice alone, with a quick review at the start.
+- **Mix confusables only, after one introduction** (Uncommon Sense Teaching ch. 6). Mixing look-alikes helps; mixing obvious opposites doesn't. A new item should be explained once before it goes into the mix.
+- **Lessons: open with a question, close with a recap** (Uncommon Sense Teaching ch. 10; Make It Stick ch. 6). Questions inside the lesson help weaker readers most; the learner recalling what the lesson was about is the most neglected step.
+- **Don't trust "I understand"** (Uncommon Sense Teaching ch. 10; Make It Stick ch. 8). Self-reported understanding is unreliable; ask instead.
+- **Fun isn't the same as learning** (Uncommon Sense Teaching ch. 1, 3 and 9). Pretty, busy activities can teach nothing, and a plain course with good quizzes beat a polished one. Supports grey boxes until the fun gate.
+- **Cliffhangers pull people back** (How We Learn ch. 7). Unfinished tasks stay on the mind; that is useful for long projects and is also the hook feeds use. OpenMind doesn't use it.
+- **Reading everything once means remembering little** (Moonwalking ch. 7). The shift from reading a few things many times to many things once is the background to OpenMind's small, repeated daily set.
+- **The memory business oversells** (Moonwalking ch. 1, 7, 9 and 10). From Renaissance memory theatres to a 19th-century fraud and modern gurus, the field is full of claims that didn't hold. OpenMind's About panels stay with what the evidence shows.
+- **Weaker book claims** noted in PHILOSOPHY.md: hard-to-read fonts (Make It Stick ch. 4) and the size of growth-mindset effects (ch. 7). Nothing here relies on them.
 
 ### Streaks, habits and motivation
 - **Silverman and Barasch (2023), "On or Off Track: How (Broken) Streaks Affect Consumer Decisions", Journal of Consumer Research.** Intact streaks raise engagement; broken ones lower it. The drop is bigger when people blame themselves, and smaller when the streak can be repaired. (Abstract and university summary read.) [CU Boulder summary](https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions)
@@ -170,6 +188,7 @@ Each rule is a proposal until Joseph says yes; none changes 0.4.4.
 - **B6: no clock on learning.** Maps, Words and Lessons never time you, and a wrong answer is shown as information, never as failure. Only memory games may use speed. *(Make It Stick ch. 4)*
 - **B7: Sequence starts near your edge.** Each day it starts one below your recent best, so the time goes to lengths that stretch you. *(Moonwalking with Einstein ch. 8)*
 - **B8: the memory palace game needs no art.** You picture your own home; the game gives the items and the walk back. This removes the art dependency from F3. *(Moonwalking with Einstein ch. 5)*
+- **B9 (new, from the full read): lessons end with a recap question.** The last question asks which sentence sums up the lesson. *(Uncommon Sense Teaching ch. 10; Make It Stick ch. 6)*
 - **Considered, not recommended: surprise rewards.** Uncommon Sense Teaching (ch. 7) says unexpected praise helps learning, but unpredictable rewards are also what keeps feeds compulsive. OpenMind keeps feedback plain (S6, H2).
 
 ### Habit and phone use
@@ -187,11 +206,11 @@ Each rule is a proposal until Joseph says yes; none changes 0.4.4.
 Books first, then papers. Every paper above has a free copy linked. The books are worth borrowing: most public libraries lend them as e-books (Libby, which was in the TechCrunch list, is one way).
 
 **Books**
-1. **Make It Stick: The Science of Successful Learning** by Peter C. Brown, Henry L. Roediger III and Mark A. McDaniel (Harvard University Press, 2014). Retrieval, spacing, mixing, struggling before the answer, and why effortful learning feels worse while working better. **Read first.** (Read here: WashU's summary.) [WashU summary](https://source.washu.edu/2014/04/science-of-learning-book-offers-tips-to-make-it-stick/)
-2. **How We Learn** by Benedict Carey (Random House, 2014). The same science told through stories: forgetting as a tool, changing study context, mixing, sleep. (Read here: publisher description and Scientific American review.) [Publisher](https://www.penguinrandomhouse.com/books/221559/how-we-learn-by-benedict-carey/9780812993899/)
+1. **Make It Stick: The Science of Successful Learning** by Peter C. Brown, Henry L. Roediger III and Mark A. McDaniel (Harvard University Press, 2014). Retrieval, spacing, mixing, struggling before the answer, and why effortful learning feels worse while working better. **Read first.** (Read here: in full.) [WashU summary](https://source.washu.edu/2014/04/science-of-learning-book-offers-tips-to-make-it-stick/)
+2. **How We Learn** by Benedict Carey (Random House, 2014). The same science told through stories: forgetting as a tool, changing study context, mixing, sleep. (Read here: in full.) [Publisher](https://www.penguinrandomhouse.com/books/221559/how-we-learn-by-benedict-carey/9780812993899/)
 3. **Powerful Teaching: Unleash the Science of Learning** by Pooja K. Agarwal and Patrice M. Bain (Jossey-Bass, 2019). Retrieval practice, spacing, mixing and feedback, written by a researcher and a teacher for people designing practice. Close to what a lesson writer needs. (Read here: author site.) [Author site](https://retrievalpractice.org/powerful-teaching)
-4. **Uncommon Sense Teaching** by Barbara Oakley, Beth Rogowsky and Terrence J. Sejnowski (TarcherPerigee, 2021). Brain science for people designing lessons, with a focus on long-term retention. (Read here: publisher listing only, which is thin; worth reading in full before M7.) [Bookshop](https://bookshop.org/p/books/uncommon-sense-teaching-practical-insights-in-brain-science-to-help-students-learn-barbara-oakley-phd/034e04dc7c0d3ab9)
-5. **Moonwalking with Einstein** by Joshua Foer (Penguin, 2011). A journalist trains for the US Memory Championship using the memory palace. The background for rule F3. (Read here: NPR interview.) [NPR](https://www.npr.org/2011/02/23/134003962/Moonwalking-With-Einstein)
+4. **Uncommon Sense Teaching** by Barbara Oakley, Beth Rogowsky and Terrence J. Sejnowski (TarcherPerigee, 2021). Brain science for people designing lessons, with a focus on long-term retention. (Read here: in full.) [Bookshop](https://bookshop.org/p/books/uncommon-sense-teaching-practical-insights-in-brain-science-to-help-students-learn-barbara-oakley-phd/034e04dc7c0d3ab9)
+5. **Moonwalking with Einstein** by Joshua Foer (Penguin, 2011). A journalist trains for the US Memory Championship using the memory palace. The background for rule F3. (Read here: in full.) [NPR](https://www.npr.org/2011/02/23/134003962/Moonwalking-With-Einstein)
 
 **Free papers and guides, in reading order**
 1. Pashler et al. (2007), IES practice guide: short, free, and the most practical.
@@ -206,7 +225,6 @@ Books first, then papers. Every paper above has a free copy linked. The books ar
 
 - **Spacing for a daily app.** The gaps in W1 are a starting point taken from the studies above, not a tested schedule. Log real review results from 0.3 onward and tune them.
 - **The best review-to-new ratio** for a five-minute workout isn't settled by any study read here. Half and half is a guess to test at the fun gate.
-- **The books in part** (pass 3): section 6 lists which chapters weren't read. How We Learn's chapters on sleep and context, and Uncommon Sense Teaching's later chapters, are worth reading before M7 (lessons).
 - **Not reached in full (pass 2):** Silverman and Barasch 2023 and Milkman 2021 (abstracts only; the full papers are paywalled), Simons et al. 2016 (abstract only), Stojanoski et al. 2018 on online brain training (the lab's copy wouldn't load). The streak rules S1, S3 and S8 lean on the first two, so they're the weakest-grounded rules here.
 - **Nobody has tested whether a learning app replaces doomscrolling.** OpenMind could log, on the phone only, whether opening it goes with less time elsewhere, but that needs Android's usage-stats permission, which the app doesn't ask for. Leave it untested and don't claim it.
 
@@ -245,8 +263,8 @@ Books first, then papers. Every paper above has a free copy linked. The books ar
 | Simons et al. 2016 | Abstract only |
 | Sala et al. 2019 (Collabra), Rohrer 2014, Metcalfe and Finn 2011, Cowan 2001, Rawson and Dunlosky 2022 | Pass 1: article pages; depth not recorded |
 | Dunlosky 2013, Roediger and Karpicke 2006, Cepeda 2008, Ryan et al. 2006 | Pass 1: abstract or release only |
-| Make It Stick (book) | Preface and chapters 1 to 3 in full; chapter 4's sections on desirable difficulties, generation and failure; chapter 5's calibration section; chapter 7's brain training, growth mindset, deliberate practice and memory cues sections; every chapter's takeaway. Chapter 6 and the chapter 8 profiles only through their takeaways |
-| How We Learn (book) | Chapter 9 in full; chapter 5's pretesting section; the appendix in full. Chapters 1 to 4, 6 to 8 and 10 not read past their titles |
-| Uncommon Sense Teaching (book) | The key-ideas summary of chapters 1 to 9; chapter 4's break section; chapter 7's section on unexpected rewards. Chapters 10 onward not read |
-| Moonwalking with Einstein (book) | Chapter 8 in full; chapter 5's passages on the method and on images; the epilogue's closing passages. Chapters 1 to 4, 6, 7 and 9 to 11 not read |
+| Make It Stick (book) | Cover to cover (2026-12-30) |
+| How We Learn (book) | Cover to cover, including the appendix (2026-12-30) |
+| Uncommon Sense Teaching (book) | Cover to cover, including the appendices (2026-12-30) |
+| Moonwalking with Einstein (book) | Cover to cover (2026-12-30) |
 | Powerful Teaching (book) | Not read (no copy) |

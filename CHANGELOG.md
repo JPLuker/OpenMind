@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.7 (2026-12-30)
+- Docs only, no app changes; 0.4.4 stays the build to test. Read all four books cover to cover and wrote OpenMind's design philosophy (docs/PHILOSOPHY.md) for Joseph's review. RESEARCH.md gains the rest of the books' findings and one new proposal, B9 (a recap question at the end of each lesson).
+
 ## 0.4.6 (2026-12-30)
 - Docs only: ROADMAP.md decision 10 now shows the first-launch questions as answered.
 

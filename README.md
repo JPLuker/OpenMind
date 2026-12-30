@@ -6,7 +6,7 @@ No ads, no accounts, no tracking. Everything ships inside the app and works offl
 
 Built with Godot 4.7. Run the tests with `GODOT=/path/to/godot tools/run_tests.sh`.
 
-**Status:** early development. Plan: [docs/DEV_ROADMAP.md](docs/DEV_ROADMAP.md).
+**Status:** early development. Plan: [docs/DEV_ROADMAP.md](docs/DEV_ROADMAP.md). What it believes about learning: [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md).
 
 ## Network connections
 
