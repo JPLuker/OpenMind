@@ -252,8 +252,6 @@ func _daily_block(returning: bool, tall: bool) -> Button:
 	var title := "Today's four games"
 	if played >= 4:
 		title = "All four played"
-	elif played > 0:
-		title = "%s is next" % Names.game(plan[played].game)
 	var heading := Kit.label(title, "WelcomeBack" if returning else "DailyTitle")
 	heading.theme_type_variation = "OnColor"
 	heading.add_theme_font_size_override("font_size", 54 if tall else 40)
@@ -268,13 +266,15 @@ func _daily_block(returning: bool, tall: bool) -> Button:
 	state.add_theme_font_size_override("font_size", Kit.BODY - 2)
 	v.add_child(state)
 	if tall:
-		v.add_child(Kit.spacer())
-		var row := HBoxContainer.new()
-		row.name = "TodayGames"
-		row.add_theme_constant_override("separation", 18)
+		# Today's four games, one line each, so the block says what's in it.
+		v.add_child(Kit.gap(12))
+		var list := VBoxContainer.new()
+		list.name = "TodayGames"
+		list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		list.add_theme_constant_override("separation", 14)
 		for i in range(plan.size()):
-			row.add_child(_game_dot(str(plan[i].game), i < played, i == played and played < 4))
-		v.add_child(row)
+			list.add_child(_game_line(str(plan[i].game), i < played, i == played and played < 4))
+		v.add_child(list)
 	v.add_child(Kit.spacer())
 	var cta := PanelContainer.new()
 	cta.name = "DailyGo"
@@ -296,27 +296,51 @@ func _daily_block(returning: bool, tall: bool) -> Button:
 	return b
 
 
+## One of today's games on the daily block, as a line: its picture, its
+## name, and Played or Next.
+func _game_line(game: String, played: bool, next: bool) -> Control:
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 18)
+	h.add_child(_game_dot(game, played, next))
+	var n := Kit.label(Names.game(game), "GameName")
+	n.theme_type_variation = "OnColor"
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	n.add_theme_font_size_override("font_size", Kit.BODY)
+	h.add_child(n)
+	if played or next:
+		var tag := Kit.label("Played" if played else "Next", "GameState")
+		tag.theme_type_variation = "OnColor"
+		tag.autowrap_mode = TextServer.AUTOWRAP_OFF
+		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tag.size_flags_horizontal = Control.SIZE_SHRINK_END
+		tag.add_theme_font_size_override("font_size", Kit.SMALL)
+		h.add_child(tag)
+	return h
+
+
 ## One of today's games on the daily block: its picture on a white circle, a
 ## yellow ring if it's next, a green tick if played.
 func _game_dot(game: String, played: bool, next: bool) -> Control:
 	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(118, 118)
+	holder.custom_minimum_size = Vector2(92, 92)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var c := PanelContainer.new()
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.add_theme_stylebox_override("panel", Kit.box(Color.WHITE, Kit.SUN, 7 if next else 0, 7 if next else 0, 62))
+	c.add_theme_stylebox_override("panel", Kit.box(Color.WHITE, Kit.SUN, 6 if next else 0, 6 if next else 0, 48))
 	var centre := CenterContainer.new()
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	centre.add_child(Kit.icon(Kit.GAME_ART.get(game, "light-bulb"), 70))
+	centre.add_child(Kit.icon(Kit.GAME_ART.get(game, "light-bulb"), 56))
 	c.add_child(centre)
 	holder.add_child(c)
 	if played:
 		var tick := PanelContainer.new()
 		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tick.add_theme_stylebox_override("panel", Kit.box(Kit.GOOD, Color.WHITE, 4, 4, 26))
-		tick.position = Vector2(76, -6)
-		tick.custom_minimum_size = Vector2(48, 48)
+		tick.position = Vector2(-10, -10)
+		tick.custom_minimum_size = Vector2(42, 42)
 		var mark := Kit.label("✓", "Tick")
 		mark.theme_type_variation = "OnColor"
 		mark.autowrap_mode = TextServer.AUTOWRAP_OFF

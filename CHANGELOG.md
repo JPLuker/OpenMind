@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.16 (2026-12-30)
+- The Daily block's empty middle is filled: today's four games as a list, each with its picture, its name, and Played or Next. The title stays "Today's four games" part way through; the line under it says how many are played.
+
 ## 0.4.15 (2026-12-30)
 - The Bold shapes look, across the whole app (Joseph picked it from three prototypes: "Def the #1"). Fredoka replaces Nunito as the typeface (SIL Open Font License 1.1). A warm paper background, and each game has its own colour: Sequence purple, Find it teal, Word of the day coral, Lessons amber.
 - The main menu is a big blue Daily block with today's four games on white circles (a yellow ring on the next one, a green tick on each one played) and a Start, Carry on or See results button. It turns green once all four are played. Free play and Progress are shorter colour tiles with a picture and a line each; Settings is a white row.
