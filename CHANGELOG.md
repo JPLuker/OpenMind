@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.19 (2026-12-30)
+- Game and area names show plainly, with no [Placeholder] tag (Joseph: "Plain names for now"). They're still working names for Joseph to replace; `data/names.json` marks each with `"final": false` until he does. Draft lessons still show [Draft].
+
 ## 0.4.18 (2026-12-30)
 - Text pass by DESIGN.md A2 ("say less") and A12 (No Slop) and VOICE.md (Joseph: "Deslop run for the text please"). On screen, text now only labels, reports state or helps you act.
 - Daily block: the DAILY CHALLENGE label over the heading is gone; the heading is "Daily challenge" (or "Welcome back"). The line under it is the state: "4 games, about 5 minutes", "1 of 4 played" or "All 4 played". "Four short games, one after another" and "Tap to see today's results" are gone; the button already says Start, Carry on or See results.

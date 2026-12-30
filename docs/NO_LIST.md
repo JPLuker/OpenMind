@@ -13,7 +13,7 @@ What's left out on purpose, with the reason, so it isn't re-proposed. Changing a
 - No real-money anything.
 - No Help, How to Play or Tutorial screens. Each game teaches itself in its first round. (One exception by Joseph's ask, 2026-12-29: each game's About panel says what it helps with, with sources. It doesn't explain how to play.)
 - No taglines or explanatory copy on screens.
-- No lore, names or story invented without Joseph asking. Names stay `[Placeholder]`.
+- No lore, names or story invented without Joseph asking. The working names (Sequence, Find it, Word of the day, Lesson and trivia; Memory, Maps, Words, Lessons) show plainly in the app by Joseph's choice (2026-12-30: "Plain names for now"), but they're still his to replace. `data/names.json` marks each with `"final": false` until he does.
 
 ## From this plan
 - No health or medical claims ("improves memory", "prevents decline"). The app says practice. (FTC fined Lumosity $2 million in 2016 over claims like these.)

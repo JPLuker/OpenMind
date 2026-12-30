@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** Plain working names on screen: "Plain names for now" (asked whether the [Placeholder] tag should stay on game and area names; the no list now says names show plainly and stay his to replace; 0.4.19)
 - **2026-12-30:** A text pass by his guideline standards: "Deslop run for the text please, see internal guideline standards" (DESIGN.md A2 and A12, VOICE.md; 0.4.18)
 - **2026-12-30:** No list of the four games on the Daily block: "If it's the same every day they don't need listed" (0.4.17 shows progress, today's word and lesson, and this week instead)
 - **2026-12-30:** The Bold shapes look: "The UI still needs work. I feel like you aren't being creative" (three directions shown as prototypes: Bold shapes, Game board, Night), then "Def the #1" (Bold shapes across the whole app: Fredoka type, warm paper, a colour for each game, a big Daily block, a "Game N of 4" screen before each daily game; 0.4.15)

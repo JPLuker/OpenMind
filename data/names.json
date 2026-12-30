@@ -1,5 +1,5 @@
 {
-  "_note": "Names are Joseph's to write. Until he does, each shows with [Placeholder]. Set final to true when a name is his.",
+  "_note": "Names are Joseph's to write. Working names show plainly in the app (Joseph, 2026-12-30: \"Plain names for now\"). final: false marks a name still his to write; set it to true when the name is his.",
   "areas": {
     "memory": {"label": "Memory", "final": false},
     "maps": {"label": "Maps", "final": false},

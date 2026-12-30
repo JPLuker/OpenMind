@@ -22,7 +22,7 @@ Order follows Joseph's rules: who can do the work (Claude first), and the order 
 9. [Milestones](#9-milestones)
 10. [Decisions for Joseph](#decisions-for-joseph)
 
-Working labels: **Maps**, **Memory**, **Words**, **Lessons**. These are plain labels for the plan. The app's name for each area and each game is Joseph's to write, and stays `[Placeholder]` in the app until he does.
+Working labels: **Maps**, **Memory**, **Words**, **Lessons**. These are plain labels for the plan. The app's name for each area and each game is Joseph's to write. Until he does, the app shows these working names plainly (his choice, 2026-12-30: "Plain names for now"), and `data/names.json` marks them `"final": false`.
 
 ---
 
