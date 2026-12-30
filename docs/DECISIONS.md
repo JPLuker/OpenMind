@@ -3,7 +3,7 @@
 Joseph's decisions, in his words, newest first.
 
 - **2026-12-30:** Public domain pictures: "Figure out some sort of public domain assets to fill in what's needed" (small-n-flat icons by paomedia, CC0, drawn by hand in 2014; built as 0.4.11)
-- **2026-12-30:** No level question: "You don't need the level selector" (first launch asks two questions; games start at a default and adapt from play; 0.4.11)
+- **2026-12-30:** No path on the home screen: "You don't need the level selector", then "This" with a screenshot of the winding path of round steps. Replaced by a plain list of today's four games (0.4.12). 0.4.11 first misread the message and removed the "How much do you know?" question instead; that question stays out unless he asks for it back.
 - **2026-12-30:** More reference for the look: "Here is some more influence" (six Duolingo screenshots; the copies are not in the repo). Taken as layout and feel only: the path home screen, the slim top bar with ✕, the full-width answer bar, big answer grids and the onboarding rows. Built as 0.4.10. Prizes in the pictures (XP, gems, hearts, leagues, quests, chests) stay out, per PHILOSOPHY.md
 - **2026-12-30:** The look: "think Duolingo, no ai generated assets" (the feel only: bright friendly colours, chunky rounded buttons, clear green and red feedback, playful clean type. No mascot, none of Duolingo's colours or branding, no gems, XP or leagues. Shapes, colour and type only, with labelled placeholders for his art)
 - **2026-12-30:** "Full visual pass" (after the 0.4.4 screenshots; theme, full-screen layouts, Sequence tiles, map zoom, right and wrong feedback, welcome back; built as 0.4.9)

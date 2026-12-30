@@ -122,6 +122,9 @@ func _run() -> void:
 	await shot("sequence_not_quite")
 	await wait(1.5)
 	await shot("find_in_workout")
+	# Home part way through: Sequence played, Find it next.
+	app.show_menu()
+	await shot("home_mid_workout")
 	# Practice, About, and each game.
 	app.show_practice()
 	await shot("practice")

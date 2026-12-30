@@ -37,9 +37,6 @@ const SUN := Color("ffc94a")
 const SUN_EDGE := Color("d99f12")
 const SUN_SOFT := Color("fff1cc")
 
-const NODE_EDGE := Color("c9c1b2")
-## Size of a step on today's path.
-const NODE := 140
 
 const FONT_PATH := "res://assets/fonts/Nunito.ttf"
 
@@ -137,18 +134,14 @@ static func theme(scale: float = 1.0) -> Theme:
 	for tile in ["Tile", "TileLit", "TileWrong"]:
 		t.set_font_size("font_size", tile, 72)
 	# Today's path: big round steps, done in green, next in blue, later ones grey.
-	# Each step shows its game's picture inside a thick coloured ring.
-	for kind in [["NodeNow", PRIMARY_SOFT, PRIMARY], ["NodeDone", GOOD_SOFT, GOOD], ["NodeLater", SURFACE, NODE_EDGE]]:
-		_button_type(t, kind[0], kind[1], kind[2], INK, 7)
-		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-			var sb: StyleBoxFlat = t.get_stylebox(state, kind[0]).duplicate()
-			sb.set_corner_radius_all(NODE / 2 + 8)
-			sb.set_content_margin_all(26)
-			if state != "focus" and state != "pressed" and state != "hover_pressed":
-				sb.border_width_bottom = 14
-			t.set_stylebox(state, kind[0], sb)
-	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color", "icon_focus_color"]:
-		t.set_color(state, "NodeLater", Color(1, 1, 1, 0.5))
+	# Today's list: one chunky row per game. Played in green, next in blue.
+	_button_type(t, "RowNow", PRIMARY_SOFT, PRIMARY, INK, 4)
+	_button_type(t, "RowDone", GOOD_SOFT, GOOD, GOOD_TEXT, 3)
+	_button_type(t, "RowLater", SURFACE, LINE, INK, 2)
+	for row in ["RowNow", "RowDone", "RowLater"]:
+		t.set_font_size("font_size", row, roundi(34 * scale))
+		t.set_constant("h_separation", row, 24)
+		t.set_constant("icon_max_width", row, 96)
 	# Quiet text buttons (Stop, About) for the round's top bar.
 	t.set_type_variation("QuietButton", "Button")
 	var quiet := box(Color.TRANSPARENT)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.12 (2026-12-30)
+- Home: the winding path of round steps is gone (Joseph: "You don't need the level selector", meaning that path). Today's four games now sit in a full-width list: one big card each with its picture, name and where you are ("Up next", "2 of 4", or "✓ Played. Tap to play again").
+- 0.4.11 took out the "How much do you know?" question after misreading that message. It stays out for now; it can come back if Joseph wants it.
+
 ## 0.4.11 (2026-12-30)
 - No more "How much do you know?" question (Joseph: "You don't need the level selector"). First launch asks two things. Every game starts at the same default and adapts from play: Sequence starts one tile below your last best (4 the first time). An old saved answer is ignored.
 - Pictures, asked for by Joseph ("Figure out some sort of public domain assets to fill in what's needed"): eight icons from small-n-flat by paomedia, drawn by hand in 2014 and released as CC0 (public domain). They fill the path steps (puzzle, globe, book, light bulb), the welcome screen, today's word card, the lesson cards (sun, cloud) and the results (finish flag). Listed in assets/art/small-n-flat/SOURCE.md and on the Credits screen.

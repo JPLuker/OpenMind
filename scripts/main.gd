@@ -182,11 +182,11 @@ func show_menu() -> void:
 	# (RESEARCH.md S8).
 	var returning := streak == 0 and last >= 0 and last < now - 1
 	column.add_child(_hero(returning))
-	# Only on a tall screen: on a short window the path would push the buttons off.
+	# Only on a tall screen: on a short window the list would push the buttons off.
 	if get_viewport().get_visible_rect().size.y >= 1100:
+		column.add_child(_today_list())
+	else:
 		column.add_child(Kit.spacer())
-		column.add_child(_today_path())
-	column.add_child(Kit.spacer())
 	var label := "Start today's workout"
 	if d.done.has(now):
 		label = "Today's results"
@@ -236,60 +236,69 @@ func _played_today() -> int:
 	return WorkoutSession.daily(store, today()).index
 
 
-## Today's games as a winding path of big round steps: played in green (tap to
-## practise it again), the next one in blue, the rest grey.
-func _today_path() -> VBoxContainer:
-	var path := VBoxContainer.new()
-	path.name = "TodayPath"
-	path.add_theme_constant_override("separation", 18)
+## Today's four games as big rows: picture, name, and where you are. A played
+## game shows ✓ and plays again as practice; the next one is blue.
+func _today_list() -> VBoxContainer:
+	var list := VBoxContainer.new()
+	list.name = "TodayList"
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 16)
 	var plan := WorkoutSession.daily(store, today()).plan
 	var played := _played_today()
-	var shifts := [-70, 40, 100, -10]
 	for i in range(plan.size()):
 		var step: Dictionary = plan[i]
-		var row := HBoxContainer.new()
-		row.name = "StepRow%d" % (i + 1)
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		row.add_theme_constant_override("separation", 0)
-		var shift: int = shifts[i % shifts.size()]
-		var group := VBoxContainer.new()
-		group.add_theme_constant_override("separation", 6)
-		var node := Button.new()
-		node.name = "Step%d" % (i + 1)
-		node.custom_minimum_size = Vector2(Kit.NODE, Kit.NODE)
-		node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		node.icon = Kit.picture(Kit.GAME_ART.get(step.game, "light-bulb"))
-		node.expand_icon = true
-		node.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		node.tooltip_text = Names.game(step.game)
-		var name_label := Kit.label(Names.game(step.game), "StepName%d" % (i + 1))
-		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_label.add_theme_font_size_override("font_size", Kit.SMALL + 2)
+		var row := Button.new()
+		row.name = "Today%d" % (i + 1)
+		row.tooltip_text = Names.game(step.game)
+		row.custom_minimum_size.y = 150
+		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		# Picture on the left, the name with where you are under it.
+		var inside := MarginContainer.new()
+		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for side in ["left", "right"]:
+			inside.add_theme_constant_override("margin_" + side, 28)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 24)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_child(line)
+		var pic := Kit.icon(Kit.GAME_ART.get(step.game, "light-bulb"), 92)
+		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(pic)
+		var words := VBoxContainer.new()
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.add_theme_constant_override("separation", 2)
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(words)
+		var name_label := Kit.label(Names.game(step.game), "Name")
+		name_label.theme_type_variation = "Strong"
+		name_label.add_theme_font_size_override("font_size", 32)
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_child(name_label)
+		var state := Kit.label("", "State")
+		state.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		state.add_theme_font_size_override("font_size", Kit.SMALL + 2)
+		words.add_child(state)
 		if i < played:
-			node.theme_type_variation = "NodeDone"
-			node.pressed.connect(start_practice.bind(step.game))
-			name_label.text = "✓ " + name_label.text
-			name_label.theme_type_variation = "GoodText"
+			row.theme_type_variation = "RowDone"
+			row.pressed.connect(start_practice.bind(step.game))
+			state.text = "✓ Played. Tap to play again"
+			state.theme_type_variation = "GoodText"
+			name_label.add_theme_color_override("font_color", Kit.GOOD_TEXT)
 		elif i == played:
-			node.theme_type_variation = "NodeNow"
-			node.pressed.connect(show_workout)
-			name_label.theme_type_variation = "Strong"
+			row.theme_type_variation = "RowNow"
+			row.pressed.connect(show_workout)
+			state.text = "Up next"
+			state.theme_type_variation = "Tag"
 		else:
-			node.theme_type_variation = "NodeLater"
-			node.pressed.connect(show_workout)
-			name_label.theme_type_variation = "Muted"
-		group.add_child(node)
-		group.add_child(name_label)
-		var before := Control.new()
-		before.custom_minimum_size.x = maxi(0, shift) * 2
-		var after := Control.new()
-		after.custom_minimum_size.x = maxi(0, -shift) * 2
-		row.add_child(before)
-		row.add_child(group)
-		row.add_child(after)
-		path.add_child(row)
-	return path
+			row.theme_type_variation = "RowLater"
+			row.pressed.connect(show_workout)
+			state.text = "%d of %d" % [i + 1, plan.size()]
+			state.theme_type_variation = "Muted"
+		row.add_child(inside)
+		list.add_child(row)
+	return list
 
 
 ## A rounded yellow tag, centered: the streak, a step count.
