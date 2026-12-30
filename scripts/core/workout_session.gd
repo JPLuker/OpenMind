@@ -78,7 +78,18 @@ func context() -> Dictionary:
 		reviews[area] = {}
 	var profile: Dictionary = store.data.profile
 	return {"day": today, "seed": seed_for_round(), "difficulty": 0, "resume": partial, "review": reviews[area],
-		"scale": Profile.scale(profile, area, kind), "level": Profile.level(profile)}
+		"scale": Profile.scale(profile, area, kind), "level": Profile.level(profile),
+		"start": sequence_start(store.data.results)}
+
+
+## Sequence starts one tile below the longest you reached last time (at least
+## 3), so it adapts from play instead of a question. 4 the first time.
+static func sequence_start(results: Array) -> int:
+	for i in range(results.size() - 1, -1, -1):
+		var r: Dictionary = results[i]
+		if r.get("game", "") == "sequence" and int(r.get("score", 0)) > 0:
+			return clampi(int(r.score) - 1, 3, 8)
+	return 4
 
 
 func save_partial(round_state: Dictionary) -> void:

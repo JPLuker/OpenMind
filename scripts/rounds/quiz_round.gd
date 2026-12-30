@@ -185,7 +185,7 @@ func _show_card() -> void:
 	var q := current()
 	var cards: Array = q.cards
 	var c: Dictionary = cards[card_index]
-	choices.add_child(Kit.art_slot("A picture for this card", "CardArt", 260))
+	choices.add_child(Kit.art([str(q.get("art", "light-bulb"))], "CardArt", 240))
 	var box := Kit.card("Card")
 	box[1].add_child(Kit.label(c.text, "CardText"))
 	box[1].add_child(Kit.small("Source: " + c.source, "CardSource"))
@@ -291,3 +291,7 @@ static func distractors(answer: String, pool: Array, count: int, r: SeededRandom
 		if unique.size() >= count:
 			break
 	return unique
+
+
+func fraction() -> float:
+	return float(asked) / float(maxi(1, questions.size()))

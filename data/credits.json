@@ -47,5 +47,15 @@
       "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
     }
   ],
-  "art": []
+  "art": [
+    {
+      "path": "assets/art/small-n-flat",
+      "covers": true,
+      "origin": "human",
+      "creator": "paomedia, drawn by hand in 2014",
+      "source": "https://github.com/paomedia/small-n-flat",
+      "license": "CC0 1.0 (public domain)",
+      "name": "Pictures (small-n-flat icons)"
+    }
+  ]
 }

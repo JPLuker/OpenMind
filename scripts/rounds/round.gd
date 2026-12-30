@@ -50,6 +50,11 @@ func end(score: int, max_score: int) -> void:
 	finished.emit({"score": score, "max": max_score, "answers": answers})
 
 
+## Override: how far through the round (0 to 1), for the top bar.
+func fraction() -> float:
+	return 0.0
+
+
 ## A short pause that tests can skip.
 func pause(seconds: float) -> void:
 	if context.get("instant", false) or not is_inside_tree():

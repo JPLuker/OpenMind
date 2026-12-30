@@ -60,7 +60,8 @@
       "The Sun burns hotter then"
      ]
     }
-   ]
+   ],
+   "art": "sun"
   },
   {
    "id": "blue_sky",
@@ -116,7 +117,8 @@
       "Clouds turn red at night"
      ]
     }
-   ]
+   ],
+   "art": "cloud"
   },
   {
    "id": "moon_phases",
@@ -172,7 +174,8 @@
       "Clouds hide part of it"
      ]
     }
-   ]
+   ],
+   "art": "light-bulb"
   }
  ]
 }

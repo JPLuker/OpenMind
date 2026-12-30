@@ -148,3 +148,7 @@ func answer(hit: String) -> void:
 	map.queue_redraw()
 	_set_banner("good" if right else "bad")
 	note_answer(target, right)
+
+
+func fraction() -> float:
+	return float(asked) / float(maxi(1, ids.size()))

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.11 (2026-12-30)
+- No more "How much do you know?" question (Joseph: "You don't need the level selector"). First launch asks two things. Every game starts at the same default and adapts from play: Sequence starts one tile below your last best (4 the first time). An old saved answer is ignored.
+- Pictures, asked for by Joseph ("Figure out some sort of public domain assets to fill in what's needed"): eight icons from small-n-flat by paomedia, drawn by hand in 2014 and released as CC0 (public domain). They fill the path steps (puzzle, globe, book, light bulb), the welcome screen, today's word card, the lesson cards (sun, cloud) and the results (finish flag). Listed in assets/art/small-n-flat/SOURCE.md and on the Credits screen.
+- The top progress bar shows on every round, Practice included, and fills question by question.
+- Played steps on the home path show ✓ next to their name, so colour isn't the only sign.
+
 ## 0.4.10 (2026-12-30)
 - A second visual pass from Joseph's reference screenshots ("Here is some more influence"). The layout and feel only: no mascot, no Duolingo colours or logo, no XP, gems, hearts, leagues, quests or chests.
 - Home: a blue header ("Today's workout", or "Welcome back" after a gap), the streak tag at the top, and today's four games as a winding path of big round steps. Played steps turn green with ✓ and replay as practice; the next one is blue.

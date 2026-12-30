@@ -61,7 +61,7 @@ func _question_for(id: String) -> Dictionary:
 		"pre":
 			return {"id": id, "tag": "Take a guess", "prompt": "%s%s\n%s" % [l.title, tag, l.pre.q], "answer": l.pre.answer, "options": r.shuffle([l.pre.answer] + l.pre.wrong), "note": "The lesson explains it.", "review_id": "", "scored": false}
 		"cards":
-			return {"id": id, "prompt": l.title + tag, "cards": l.cards, "review_id": "", "tag": "Lesson"}
+			return {"id": id, "prompt": l.title + tag, "cards": l.cards, "review_id": "", "tag": "Lesson", "art": str(l.get("art", "light-bulb"))}
 		"lq":
 			var q: Dictionary = l.questions[int(parts[2])]
 			return {"id": id, "prompt": q.q, "answer": q.answer, "options": r.shuffle([q.answer] + q.wrong), "note": "From \"%s\"" % l.title, "review_id": id, "tag": "Question"}

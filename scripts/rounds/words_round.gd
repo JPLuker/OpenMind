@@ -62,7 +62,7 @@ func _before_questions() -> void:
 	add_child(card)
 	var box := Kit.card("WordBox")
 	card.add_child(Kit.gap(8))
-	card.add_child(Kit.art_slot("A picture for today's word", "WordArt", 220))
+	card.add_child(Kit.art(["bubbles-alt"], "WordArt", 200))
 	card.add_child(box[0])
 	var inner: VBoxContainer = box[1]
 	var heading := Kit.small("Today's word", "CardHeading")

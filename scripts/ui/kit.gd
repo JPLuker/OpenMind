@@ -137,16 +137,18 @@ static func theme(scale: float = 1.0) -> Theme:
 	for tile in ["Tile", "TileLit", "TileWrong"]:
 		t.set_font_size("font_size", tile, 72)
 	# Today's path: big round steps, done in green, next in blue, later ones grey.
-	for kind in [["NodeNow", PRIMARY, PRIMARY_EDGE, Color.WHITE], ["NodeDone", GOOD, GOOD_EDGE, Color.WHITE], ["NodeLater", LINE, NODE_EDGE, MUTED]]:
-		_button_type(t, kind[0], kind[1], kind[2], kind[3], 0)
+	# Each step shows its game's picture inside a thick coloured ring.
+	for kind in [["NodeNow", PRIMARY_SOFT, PRIMARY], ["NodeDone", GOOD_SOFT, GOOD], ["NodeLater", SURFACE, NODE_EDGE]]:
+		_button_type(t, kind[0], kind[1], kind[2], INK, 7)
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 			var sb: StyleBoxFlat = t.get_stylebox(state, kind[0]).duplicate()
-			sb.set_corner_radius_all(NODE / 2 + 6)
+			sb.set_corner_radius_all(NODE / 2 + 8)
+			sb.set_content_margin_all(26)
 			if state != "focus" and state != "pressed" and state != "hover_pressed":
-				sb.border_width_bottom = 12
+				sb.border_width_bottom = 14
 			t.set_stylebox(state, kind[0], sb)
-		t.set_font_size("font_size", kind[0], 52)
-		t.set_font("font", kind[0], font(900))
+	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color", "icon_focus_color"]:
+		t.set_color(state, "NodeLater", Color(1, 1, 1, 0.5))
 	# Quiet text buttons (Stop, About) for the round's top bar.
 	t.set_type_variation("QuietButton", "Button")
 	var quiet := box(Color.TRANSPARENT)
@@ -199,7 +201,7 @@ static func theme(scale: float = 1.0) -> Theme:
 	t.set_stylebox("panel", "Hero", hero)
 	# Where Joseph's art will go: an empty frame with a label, never a drawing.
 	t.set_type_variation("ArtSlot", "PanelContainer")
-	var slot := box(PRIMARY_SOFT, PRIMARY, 3, 3, 26)
+	var slot := box(Color("eef3fb"), Color("d7e1f3"), 4, 2, 26)
 	t.set_stylebox("panel", "ArtSlot", slot)
 	t.set_type_variation("Sheet", "PanelContainer")
 	t.set_stylebox("panel", "Sheet", box(BG, Color.TRANSPARENT, 0, 0, 0))
@@ -394,17 +396,42 @@ static func gap(height: float) -> Control:
 	return c
 
 
-## A labelled empty frame where Joseph's own art goes later.
-static func art_slot(what: String, node_name: String, height: int = 200) -> PanelContainer:
+## Pictures: public domain (CC0) icons from small-n-flat by paomedia, made by
+## hand in 2014 (assets/art/small-n-flat, CREDITS in data/credits.json).
+const ART_DIR := "res://assets/art/small-n-flat/"
+const GAME_ART := {"sequence": "puzzle", "find": "globe", "word": "book", "lesson": "light-bulb"}
+
+
+static func picture(file: String) -> Texture2D:
+	return load(ART_DIR + file + ".svg") as Texture2D
+
+
+## One picture, scaled to fit a square of `side` and centred.
+static func icon(file: String, side: int, node_name: String = "") -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = picture(file)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(side, side)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if node_name != "":
+		r.name = node_name
+	return r
+
+
+## A soft panel holding one or more pictures in a row.
+static func art(files: Array, node_name: String, height: int = 200) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.theme_type_variation = "ArtSlot"
 	p.name = node_name
 	p.custom_minimum_size.y = height
-	var l := label("[Art placeholder]\n" + what, node_name + "Label")
-	l.theme_type_variation = "Tag"
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	p.add_child(l)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	p.add_child(row)
+	var side := height - 60 if files.size() == 1 else mini(height - 70, 110)
+	for f in files:
+		row.add_child(icon(f, side))
 	return p
 
 

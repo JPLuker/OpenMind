@@ -258,22 +258,24 @@ func _today_path() -> VBoxContainer:
 		node.name = "Step%d" % (i + 1)
 		node.custom_minimum_size = Vector2(Kit.NODE, Kit.NODE)
 		node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		node.icon = Kit.picture(Kit.GAME_ART.get(step.game, "light-bulb"))
+		node.expand_icon = true
+		node.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		node.tooltip_text = Names.game(step.game)
 		var name_label := Kit.label(Names.game(step.game), "StepName%d" % (i + 1))
 		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.add_theme_font_size_override("font_size", Kit.SMALL + 2)
 		if i < played:
-			node.text = "✓"
 			node.theme_type_variation = "NodeDone"
 			node.pressed.connect(start_practice.bind(step.game))
+			name_label.text = "✓ " + name_label.text
 			name_label.theme_type_variation = "GoodText"
 		elif i == played:
-			node.text = str(i + 1)
 			node.theme_type_variation = "NodeNow"
 			node.pressed.connect(show_workout)
 			name_label.theme_type_variation = "Strong"
 		else:
-			node.text = str(i + 1)
 			node.theme_type_variation = "NodeLater"
 			node.pressed.connect(show_workout)
 			name_label.theme_type_variation = "Muted"
@@ -360,13 +362,14 @@ func play() -> void:
 	var where := Names.area(step.area)
 	if session.plan.size() > 1:
 		where = "%d of %d · %s" % [session.index + 1, session.plan.size(), where]
-		var bar := ProgressBar.new()
-		bar.name = "WorkoutBar"
-		bar.max_value = session.plan.size()
-		bar.value = session.index + 0.25
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 26)
-		middle.add_child(bar)
+	# The bar fills question by question, across the whole workout.
+	var bar := ProgressBar.new()
+	bar.name = "WorkoutBar"
+	bar.max_value = session.plan.size()
+	bar.value = session.index + 0.06
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 26)
+	middle.add_child(bar)
 	var header := Kit.small(where, "RoundHeader")
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	middle.add_child(header)
@@ -380,7 +383,10 @@ func play() -> void:
 	parts[0].clip_contents = false
 	var round_node := Catalog.make_round(step.game)
 	column.add_child(round_node)
-	round_node.progressed.connect(func(state: Dictionary): session.save_partial(state))
+	var at := session.index
+	round_node.progressed.connect(func(state: Dictionary):
+		session.save_partial(state)
+		bar.value = at + maxf(0.06, round_node.fraction()))
 	round_node.finished.connect(_on_round_finished)
 	_show("round", parts[0])
 	var ctx := session.context()
@@ -403,7 +409,7 @@ func _show_results(heading: String, results: Array, kind: String) -> void:
 	var column: VBoxContainer = parts[1]
 	column.add_child(Kit.gap(8))
 	if kind != "practice":
-		column.add_child(Kit.art_slot("A picture for finishing the workout", "ResultsArt", 200))
+		column.add_child(Kit.art(["flag-alt"], "ResultsArt", 200))
 	column.add_child(Kit.title(heading, "ResultsTitle"))
 	if kind != "practice":
 		var streak := Streak.current(store.data.done, store.data.repaired, today())
@@ -503,7 +509,7 @@ func show_first_launch(step: int = 0) -> void:
 		top.add_child(back)
 	var bar := ProgressBar.new()
 	bar.name = "StepProgress"
-	bar.max_value = 3
+	bar.max_value = 2
 	bar.value = step + 1
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(0, 26)
@@ -512,14 +518,14 @@ func show_first_launch(step: int = 0) -> void:
 	top.add_child(bar)
 	var skip_text := "Skip all" if step == 0 else "Skip"
 	var skip_name := "SkipAll" if step == 0 else "Skip"
-	var skip_to: Callable = _finish_first_launch.bind(true) if step == 0 else (show_first_launch.bind(2) if step == 1 else _finish_first_launch.bind(false))
+	var skip_to: Callable = _finish_first_launch.bind(true) if step == 0 else _finish_first_launch.bind(false)
 	var skip := Kit.button(skip_text, skip_name, skip_to, "quiet")
 	skip.custom_minimum_size = Vector2(120, 88)
 	top.add_child(skip)
 	column.add_child(top)
 	if step == 0:
-		column.add_child(Kit.art_slot("A welcome picture", "WelcomeArt", 220))
-	var questions := ["What do you want from OpenMind?", "How long a workout?", "How much do you know already?"]
+		column.add_child(Kit.art(["puzzle", "globe", "book", "light-bulb"], "WelcomeArt", 180))
+	var questions := ["What do you want from OpenMind?", "How long a workout?"]
 	var ask := Kit.title(questions[step], "StepQuestion")
 	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	column.add_child(ask)
@@ -551,20 +557,9 @@ func show_first_launch(step: int = 0) -> void:
 					_mark_rows(rows, m))
 				column.add_child(b)
 			_mark_rows(rows, int(_answers.minutes))
-		2:
-			var rows: Array[Button] = []
-			for i in range(Profile.LEVELS.size()):
-				var b := _option_row(Profile.LEVELS[i], "Level%d" % i)
-				rows.append(b)
-				b.set_meta("value", i)
-				b.pressed.connect(func():
-					_answers.level = i
-					_mark_rows(rows, i))
-				column.add_child(b)
-			_mark_rows(rows, int(_answers.level))
 	column.add_child(Kit.spacer())
-	var go: Callable = show_first_launch.bind(step + 1) if step < 2 else _finish_first_launch.bind(false)
-	column.add_child(Kit.primary("Continue" if step < 2 else "Start", "Next", go))
+	var go: Callable = show_first_launch.bind(step + 1) if step < 1 else _finish_first_launch.bind(false)
+	column.add_child(Kit.primary("Continue" if step < 1 else "Start", "Next", go))
 	_show("first launch", parts[0])
 
 

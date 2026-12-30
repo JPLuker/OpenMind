@@ -19,5 +19,5 @@ static func lines() -> Array[String]:
 	for source in d.get("sources", []):
 		out.append("%s, %s" % [source.name, source.license])
 	for item in d.get("art", []):
-		out.append("%s: %s (%s)" % [item.path.get_file(), item.creator, item.license])
+		out.append("%s: %s (%s)" % [item.get("name", item.path.get_file()), item.creator, item.license])
 	return out

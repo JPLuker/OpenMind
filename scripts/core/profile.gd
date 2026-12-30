@@ -5,7 +5,6 @@ extends RefCounted
 ## and where games start. Skipping leaves the defaults.
 
 const MINUTES := [3, 5, 10]
-const LEVELS := ["Just starting", "Some", "A lot"]
 const DEFAULT := {"set": false, "areas": [], "minutes": 5, "level": 1}
 
 
@@ -26,8 +25,11 @@ static func scale(p: Dictionary, area: String, kind: String) -> float:
 	return s
 
 
-static func level(p: Dictionary) -> int:
-	return clampi(int(p.get("level", 1)), 0, 2)
+## Where games start. Joseph dropped the "How much do you know?" question
+## (2026-12-30: "You don't need the level selector"), so every game starts at
+## the same default and adapts from play. An old saved answer is ignored.
+static func level(_p: Dictionary) -> int:
+	return 1
 
 
 ## Areas in the order the Practice list shows them: picked ones first.

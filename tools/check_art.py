@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 IMAGE = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".bmp", ".tga", ".psd", ".kra", ".aseprite"}
 DRAW_ALLOWED = {"scripts/ui/map_view.gd"}  # draws Natural Earth outlines: data, not art
-SKIP_DIRS = ("data/flags/",)  # each flag file is covered by one dataset entry with "covers"
+SKIP_DIRS = ("data/flags/", "assets/art/small-n-flat/")  # each flag file is covered by one dataset entry with "covers"
 
 
 def tracked() -> list[str]:

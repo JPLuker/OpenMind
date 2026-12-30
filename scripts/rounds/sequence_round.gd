@@ -10,6 +10,7 @@ var sequence: Array[int] = []
 var length := 3
 var typed := 0
 var best := 0
+var first_length := 3
 var accepting := false
 var tries_left := 0
 var tiles: Array[Button] = []
@@ -18,9 +19,11 @@ var hint: Label
 
 
 func _start() -> void:
-	# First-launch level sets the start; a long workout gives a second try.
-	var start: int = [3, 4, 5][clampi(int(context.get("level", 1)), 0, 2)]
+	# Starts one below your last best (WorkoutSession.sequence_start); a long
+	# workout gives a second try.
+	var start: int = int(context.get("start", 4))
 	length = clampi(start + int(context.get("difficulty", 0)), 3, LONGEST)
+	first_length = length
 	tries_left = 1 if float(context.get("scale", 1.0)) >= 1.5 else 0
 	var resume: Dictionary = context.get("resume", {})
 	if resume.has("length"):
@@ -149,3 +152,8 @@ func tap(i: int) -> void:
 			_play_level()
 			return
 		end(best, LONGEST)
+
+
+## How far through the round, for the top bar.
+func fraction() -> float:
+	return clampf(float(length - first_length) / float(LONGEST - first_length + 1), 0.0, 1.0)

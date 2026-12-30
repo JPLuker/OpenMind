@@ -106,9 +106,6 @@ func _run() -> void:
 	await shot("first_launch_length")
 	press("Minutes5")
 	press("Next")
-	await shot("first_launch_level")
-	press("Level1")
-	press("Next")
 	await shot("home_first_day")
 	# Sequence, inside the daily workout.
 	app.show_workout()
