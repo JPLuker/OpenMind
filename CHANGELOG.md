@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.5 (2026-12-30)
+- Docs only, no app changes; no new build, so 0.4.4 stays the one to test. Research pass 3: what Make It Stick, How We Learn, Uncommon Sense Teaching and Moonwalking with Einstein add (RESEARCH.md), with eight proposals (B1 to B8) for Joseph in ROADMAP.md decision 11.
+
 ## 0.4.4 (2026-12-29)
 - First launch asks "What do you want from OpenMind?": which areas you care about, how long a workout (about 3, 5 or 10 minutes) and how much you know already. Every screen can be skipped, and Settings can rerun it. Areas you pick get a full round and the rest a short one; every workout still has all four.
 - Each game has an About button, in Practice and during a round, that says what it helps with and lists its sources. Memory games say plainly that the gains stay mostly on the game.

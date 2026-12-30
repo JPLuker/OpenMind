@@ -256,3 +256,4 @@ Still his:
     - **S7 (no):** no "New week. Day 1." line.
     - **S8 (yes):** the return after a missed day gets no lost-streak message, only today's workout and the repair offer.
     - **H6:** a pause before other apps, as a separate project. Not recommended (it needs Android permissions that see every app).
+11. **New from the books** (RESEARCH.md section 3, "From the books"), each a yes or no, none needed for the fun test: B1 guess before the word card, B2 harder forms once you know an item, B3 look-alike wrong options, B4 a fast flag drill for M4, B5 a question after every two lesson cards, B6 no clock on learning games, B7 Sequence starting near your recent best, B8 a memory palace game with no art.

@@ -4,6 +4,7 @@ Step 1 of the development roadmap. Every rule below points at the source it came
 
 Two passes, both on 2026-12-29:
 - **Pass 1** read papers in full or in abstract, and books through publisher, author or reviewer summaries.
+- **Pass 3** (2026-12-30, Joseph: "here are books for research") read the four books from the reading list in full-text copies he supplied. Section 2 has what they add, in my own words with chapter references; the books themselves are not in this repo.
 - **Pass 2** (Joseph: "No need to do builds until we have the full text research") read open-access papers in full on three questions: what cuts doomscrolling and compulsive phone use, which brain training has solid evidence, and how habits, streaks and rewards work. Section 6 lists every source with how much of it was read. A source marked **abstract** or **summary** is weaker ground, and the rules that rest on it say so.
 
 ---
@@ -68,6 +69,35 @@ So OpenMind's real value is in Maps, Words and Lessons, where it can use spaced 
 - **Orben (2019), "Teens, Screens and Well-Being" (thesis, including Orben and Przybylski 2019).** Across 3 large surveys (about 150,000 teens), screen use explained at most about 0.4% of differences in wellbeing. In one survey, wearing glasses had a slightly larger link. [Thesis](https://ora.ox.ac.uk/objects/uuid:198781ae-35b8-4898-b482-8df7201b59e1/files/m90aa4980a150917bcc6c33d5460cfd50)
 - **Colder Carras et al. (2024), rapid review of digital wellbeing programs for young people, JMIR.** 41 studies; results point in a good direction but reporting was poor and harms were rarely reported. [JMIR](https://www.jmir.org/2024/1/e59968)
 
+### From the books (pass 3)
+
+What the four books add to the papers above. Chapter numbers are the books' own. Section 6 says which parts were read.
+
+**Make It Stick** (Brown, Roediger and McDaniel, Harvard University Press, 2014)
+- **Recall beats rereading, in classrooms too** (ch. 2). In the Columbia, Illinois middle-school studies, material that got three low-stakes quizzes scored about a grade higher on later unit exams than material that was only reviewed (A- against C+ in 8th-grade science), and the gap still held at end-of-year exams. Most students said the quizzes made them less anxious about exams.
+- **Supplying an answer beats picking one** (ch. 2 and 4). Short-answer and fill-in recall gave more benefit than multiple choice, though multiple choice still helps.
+- **Feedback timing** (ch. 2). Feedback after a test helps more than the test alone; in some studies, feedback given at the end of a set held up better a week later than feedback after each item. How We Learn (appendix) favours immediate feedback. The books disagree, so OpenMind keeps the answer after each question (W4) and gets a second, later look through review.
+- **Mixed practice feels worse and works better** (ch. 3). Students solving mixed geometry problems scored 60% during practice against 89% for blocked practice, but 63% against 20% a week later. Mixing teaches you to tell look-alikes apart: painters' styles, bird families with no single defining feature.
+- **Keep the basics coming back** (ch. 3 and 5). Variety needs balancing with repeated recall of the common cases, and an item shouldn't leave review after a couple of correct answers.
+- **Errors are fine when the answer follows** (ch. 4). Wrong guesses with corrective feedback aren't learned as errors. In a French study, 6th graders told that mistakes are a normal part of learning used their working memory better on a hard test: worry about failing takes up the room that thinking needs.
+- **Brain training** (ch. 7). The 2008 n-back study behind many brain-training products was small and a 2013 replication failed. "The brain is not a muscle": skills gained are specific to what was practised.
+
+**How We Learn** (Carey, Random House, 2014)
+- **Guess first** (ch. 5). Taking a multiple-choice guess before learning something, then seeing the answer promptly, led to roughly 10 to 20% better scores later than plain studying (the book's capital-cities demonstration and a UCLA class pilot of about 10%). Wrong guesses also break the false feeling of "I knew that".
+- **Perceptual learning** (ch. 9). Fast drills with many mixed examples, a quick choice and a chime or a cross, train the eye to tell apart things that look alike. In Kellman's instrument-panel module, beginners read panels about as well as pilots with around 1,000 flying hours after one hour of training. Carey trained himself to sort art movements in six ten-minute sessions and scored 80% on paintings he hadn't seen. It suits flags and map shapes well; it is not a substitute for understanding.
+- **Spread it out, vary it** (appendix, ch. 3 and 4). Two or three shorter sessions beat one long one; changing where, when and how you study makes memories less tied to one setting.
+
+**Uncommon Sense Teaching** (Oakley, Rogowsky and Sejnowski, TarcherPerigee, 2021)
+- **About four things at once** (ch. 1 and 2). Working memory holds roughly four items, and learners easily mistake something held in working memory for something learned. Present new material in small chunks, each followed by recall.
+- **Rest is part of learning** (ch. 3 and 4). Short, quiet breaks let new learning settle. The authors suggest that checking a phone in a break can push out what was just learned; that's their reading of the evidence, not a measured effect here.
+- **Look-alikes and spacing build fluency** (ch. 6). Mixing "confusingly similar" items and spacing recall over days are what turn effortful recall into fast, automatic recall.
+- **Unexpected good moments help; expected prizes don't in the same way** (ch. 7). A surprise bit of praise supports learning, while scolding or a sudden drop in expectations works against it. This agrees with Deci, Koestner and Ryan (S6) on expected rewards.
+
+**Moonwalking with Einstein** (Foer, Penguin Press, 2011)
+- **How the memory palace works** (ch. 5). Pick a place you know very well, walk a route through it, and leave a vivid, exaggerated, funny image of each item at each spot. It works because building the image forces attention. No pictures are needed: the place is your own.
+- **The OK plateau** (ch. 8). Skills stop improving once they run on autopilot. Practising just past your comfortable pace (Foer's coach had him go 10 to 20% faster than he could) and noting the items that trip you up got him moving again.
+- **The limits** (epilogue). After winning the US championship, Foer could memorize decks of cards but still lost his car keys, and his memory for untrained material was ordinary. Memory skills are specific, which is the same conclusion as the transfer research above.
+
 ### Streaks, habits and motivation
 - **Silverman and Barasch (2023), "On or Off Track: How (Broken) Streaks Affect Consumer Decisions", Journal of Consumer Research.** Intact streaks raise engagement; broken ones lower it. The drop is bigger when people blame themselves, and smaller when the streak can be repaired. (Abstract and university summary read.) [CU Boulder summary](https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions)
 - **Lally et al. (2010), European Journal of Social Psychology.** Habits took 66 days on average to become automatic (with a wide range), and "missing one opportunity did not significantly impact the habit formation process." [UCL summary](https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit)
@@ -130,6 +160,18 @@ Joseph's decision stands: OpenMind has a daily streak. The research says how to 
 
 S1 and S2 were already proposed in ROADMAP.md section 6. Pass 2 adds support for S2: in the full Lally data, a missed day had no lasting cost to the habit.
 
+### From the books (pass 3)
+Each rule is a proposal until Joseph says yes; none changes 0.4.4.
+- **B1: guess before the word card.** Word of the day opens with one guess at the meaning (four options), then shows the card. Wrong guesses are fine. *(How We Learn ch. 5; Make It Stick ch. 4)*
+- **B2: ask for more than a pick, once you know it.** A word or place you've got right twice comes back in a harder form: look-alike options, or typing the first letters. *(Make It Stick ch. 2 and 4)*
+- **B3: look-alikes on purpose.** Wrong options are chosen to be confusable: neighbouring countries, flags with the same colours, words with close meanings. *(Make It Stick ch. 3; Uncommon Sense Teaching ch. 6; extends M3)*
+- **B4: a flag sprint for M4.** Flags are taught with a fast perceptual drill: one flag, a few choices, a chime or a cross, next, with look-alike flags mixed together. *(How We Learn ch. 9)*
+- **B5: lessons in small bites.** A question after every two cards instead of all at the end. *(Uncommon Sense Teaching ch. 2 and 5)*
+- **B6: no clock on learning.** Maps, Words and Lessons never time you, and a wrong answer is shown as information, never as failure. Only memory games may use speed. *(Make It Stick ch. 4)*
+- **B7: Sequence starts near your edge.** Each day it starts one below your recent best, so the time goes to lengths that stretch you. *(Moonwalking with Einstein ch. 8)*
+- **B8: the memory palace game needs no art.** You picture your own home; the game gives the items and the walk back. This removes the art dependency from F3. *(Moonwalking with Einstein ch. 5)*
+- **Considered, not recommended: surprise rewards.** Uncommon Sense Teaching (ch. 7) says unexpected praise helps learning, but unpredictable rewards are also what keeps feeds compulsive. OpenMind keeps feedback plain (S6, H2).
+
 ### Habit and phone use
 - **H1 (widened by Joseph, 2026-12-29: "a full 'what do you want from OpenMind' would be great"): first-launch choices.** Four optional, skippable questions: which areas you care about, workout length, how much you know, and when you'll play (with an opt-in reminder). Every answer changes something you can see. Design in ROADMAP.md section 1b. *(Singh 2024: chosen habits, a stable context and planning help; Lally 2010; Ryan 2006 and Deci 2001: choice and fitting challenge)*
 - **H2 (changed by Joseph, 2026-12-29: "play as much as you want as long as it is good for your brain"): the daily workout is a fixed set, and you can keep playing after it.** The workout stays about five minutes with a clear results screen, and Practice is open for as long as you like. What stays out: a feed that scrolls forever and rounds that start on their own; each round starts with a tap. Worth knowing: for Maps, Words and Lessons, extra play adds less than the day's spaced review does, because the gaps are what make it stick (Rawson and Dunlosky 2022). *(Allcott 2022)*
@@ -164,7 +206,7 @@ Books first, then papers. Every paper above has a free copy linked. The books ar
 
 - **Spacing for a daily app.** The gaps in W1 are a starting point taken from the studies above, not a tested schedule. Log real review results from 0.3 onward and tune them.
 - **The best review-to-new ratio** for a five-minute workout isn't settled by any study read here. Half and half is a guess to test at the fun gate.
-- **Uncommon Sense Teaching** was only read as a listing. Read it before lesson writing starts in M7.
+- **The books in part** (pass 3): section 6 lists which chapters weren't read. How We Learn's chapters on sleep and context, and Uncommon Sense Teaching's later chapters, are worth reading before M7 (lessons).
 - **Not reached in full (pass 2):** Silverman and Barasch 2023 and Milkman 2021 (abstracts only; the full papers are paywalled), Simons et al. 2016 (abstract only), Stojanoski et al. 2018 on online brain training (the lab's copy wouldn't load). The streak rules S1, S3 and S8 lean on the first two, so they're the weakest-grounded rules here.
 - **Nobody has tested whether a learning app replaces doomscrolling.** OpenMind could log, on the phone only, whether opening it goes with less time elsewhere, but that needs Android's usage-stats permission, which the app doesn't ask for. Leave it untested and don't claim it.
 
@@ -203,4 +245,8 @@ Books first, then papers. Every paper above has a free copy linked. The books ar
 | Simons et al. 2016 | Abstract only |
 | Sala et al. 2019 (Collabra), Rohrer 2014, Metcalfe and Finn 2011, Cowan 2001, Rawson and Dunlosky 2022 | Pass 1: article pages; depth not recorded |
 | Dunlosky 2013, Roediger and Karpicke 2006, Cepeda 2008, Ryan et al. 2006 | Pass 1: abstract or release only |
-| The five books | Summaries only |
+| Make It Stick (book) | Preface and chapters 1 to 3 in full; chapter 4's sections on desirable difficulties, generation and failure; chapter 5's calibration section; chapter 7's brain training, growth mindset, deliberate practice and memory cues sections; every chapter's takeaway. Chapter 6 and the chapter 8 profiles only through their takeaways |
+| How We Learn (book) | Chapter 9 in full; chapter 5's pretesting section; the appendix in full. Chapters 1 to 4, 6 to 8 and 10 not read past their titles |
+| Uncommon Sense Teaching (book) | The key-ideas summary of chapters 1 to 9; chapter 4's break section; chapter 7's section on unexpected rewards. Chapters 10 onward not read |
+| Moonwalking with Einstein (book) | Chapter 8 in full; chapter 5's passages on the method and on images; the epilogue's closing passages. Chapters 1 to 4, 6, 7 and 9 to 11 not read |
+| Powerful Teaching (book) | Not read (no copy) |

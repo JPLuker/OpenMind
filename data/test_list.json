@@ -1,5 +1,5 @@
 {
-  "version": "0.4.4",
+  "version": "0.4.5",
   "checks": [
     "The APK installs over 0.4.0 without uninstalling, and the corner reads 0.4.4.",
     "First launch asks what you want, how long and how much you know; Skip works on each.",

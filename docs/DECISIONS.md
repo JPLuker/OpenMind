@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** Books for research: "here are books for research" (full-text copies of Make It Stick, How We Learn, Uncommon Sense Teaching and Moonwalking with Einstein; findings in RESEARCH.md in my own words; the copies are not in the repo)
 - **2026-12-29:** An About button on each game: "Can we also have a little information button that talks about what each activity helps with with some actual cited sources?" (data/info.json; claims kept to what RESEARCH.md supports)
 - **2026-12-29:** Building resumed: "Start building" (0.4.4)
 - **2026-12-29:** First launch asks what you want: "Yeah a full 'what do you want from OpenMind' would be great honestly" (asked about a single "When will you play?" question; designed as four skippable questions in ROADMAP.md section 1b)

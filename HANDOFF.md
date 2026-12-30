@@ -1,6 +1,6 @@
 # Handoff
 
-**State (2026-12-29, v0.4.4):** M0 to M3 built, plus the first-launch questions, About buttons with sources, and Practice after the workout. The workout plays four real games: Sequence, Find it, Word of the day, and a lesson with trivia. The review engine brings missed items back. Daily streak with repair works. CI builds a signed APK (Joseph's key, installs over itself) and a Linux test build on every push.
+**State (2026-12-30, v0.4.5 docs; last app build 0.4.4):** M0 to M3 built, plus the first-launch questions, About buttons with sources, and Practice after the workout. The workout plays four real games: Sequence, Find it, Word of the day, and a lesson with trivia. The review engine brings missed items back. Daily streak with repair works. CI builds a signed APK (Joseph's key, installs over itself) and a Linux test build on every push.
 
 **Install:** `gh run download -R JPLuker/OpenMind -n OpenMind-Android` (APK) or `-n OpenMind-Linux` (tar.gz).
 
