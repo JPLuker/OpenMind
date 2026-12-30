@@ -15,7 +15,7 @@ Every item in the app's data carries its source and license id. The credits scre
 | Lessons | [NASA Space Place](https://spaceplace.nasa.gov/) and [NASA Science](https://science.nasa.gov/) | Pages the first three draft lessons are checked against | NASA content, free to use with credit (not rechecked today) | Credit; each card names its page |
 | Lessons | Wikipedia | Pages each lesson line is checked against | CC BY-SA 4.0 (not rechecked today) | Credit if text is reused. Lessons are new writing, so the page is a citation, not copied text |
 | Words | Plain-English definitions (`data/word_plain.json`) | Everyday wording and a fresh example for each word | Drafted by Claude for Joseph's approval, like the lessons; each follows the Open English WordNet sense in words.json | Joseph approves or rewrites them |
-| Look | [Nunito font](https://github.com/googlefonts/nunito) | The app's typeface | SIL Open Font License 1.1 (read at the source on 2026-12-30) | Keep the license with the font (`assets/fonts/OFL.txt`); don't sell the font alone |
+| Look | [Fredoka font](https://github.com/google/fonts/tree/main/ofl/fredoka) | The app's typeface (from 0.4.15; Nunito before) | SIL Open Font License 1.1 (read at the source on 2026-12-30) | Keep the license with the font (`assets/fonts/OFL.txt`); don't sell the font alone |
 | Look | [small-n-flat](https://github.com/paomedia/small-n-flat) by paomedia | Twelve icons: the mode cards, today's games, and the pictures on the welcome, word, lesson and results screens | CC0 1.0, public domain (read at the source on 2026-12-30). Drawn by hand in May 2014 | Nothing; credited anyway (assets/art/small-n-flat/SOURCE.md) |
 
 ## How it's built

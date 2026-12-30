@@ -116,11 +116,11 @@ func _ask() -> void:
 ## "" shows a hint where the banner goes; "good" and "bad" color the answer.
 func _set_banner(kind: String) -> void:
 	banner.theme_type_variation = {"good": "GoodBanner", "bad": "BadBanner"}.get(kind, "Plain")
-	heading.theme_type_variation = {"good": "GoodText", "bad": "BadText"}.get(kind, "Muted")
+	heading.theme_type_variation = {"good": "OnColor", "bad": "OnColor"}.get(kind, "Muted")
 	feedback.visible = kind != "" and feedback.text != ""
-	feedback.add_theme_color_override("font_color", {"good": Kit.GOOD_TEXT, "bad": Kit.BAD_TEXT}.get(kind, Kit.INK))
+	feedback.add_theme_color_override("font_color", Color.WHITE if kind != "" else Kit.INK)
 	next_button.visible = kind != ""
-	next_button.theme_type_variation = {"good": "GoodButton", "bad": "BadButton"}.get(kind, "PrimaryButton")
+	next_button.theme_type_variation = {"good": "WhiteGood", "bad": "WhiteBad"}.get(kind, "PrimaryButton")
 	if kind == "":
 		heading.text = "Tap it on the map. Pinch to zoom."
 		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

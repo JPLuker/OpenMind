@@ -260,7 +260,15 @@ func _first_launch() -> void:
 	check(Profile.scale(p, "memory", "daily") == 1.0, "an unpicked area gets half")
 	check(Profile.scale(p, "memory", "practice") == 1.0, "practice is always a standard round")
 	# Rounds follow the answers.
+	app.instant_rounds = false
+	app.show_workout()
+	await frames()
+	check(app.screen_name == "intro" and node("IntroName") != null, "a workout game opens with its own intro screen")
+	lint("phone intro")
+	await press("Start")
+	check(app.screen_name == "round", "Start on the intro opens the game")
 	app.instant_rounds = true
+	app.show_menu()
 	app.show_workout()
 	await frames()
 	var r: Node = app.screen.find_child("Round", true, false)

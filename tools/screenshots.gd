@@ -109,6 +109,8 @@ func _run() -> void:
 	await shot("home_first_day")
 	# Sequence, inside the daily workout.
 	app.show_workout()
+	await shot("intro_sequence")
+	press("Start")
 	await wait(0.7)
 	await shot("sequence_watching")
 	await wait(3.6)
@@ -121,6 +123,8 @@ func _run() -> void:
 	r.tap((r.sequence[0] + 1) % 9)
 	await shot("sequence_not_quite")
 	await wait(1.5)
+	await shot("intro_find")
+	press("Start")
 	await shot("find_in_workout")
 	# Home part way through: Sequence played, Find it next.
 	app.show_menu()

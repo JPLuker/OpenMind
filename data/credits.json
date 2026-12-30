@@ -12,9 +12,9 @@
       "url": "https://godotengine.org/license"
     },
     {
-      "name": "Nunito font, The Nunito Project Authors",
+      "name": "Fredoka font, The Fredoka Project Authors",
       "license": "SIL Open Font License 1.1",
-      "url": "https://github.com/googlefonts/nunito"
+      "url": "https://github.com/google/fonts/tree/main/ofl/fredoka"
     },
     {
       "name": "Natural Earth 1:50m countries v5.1.2",

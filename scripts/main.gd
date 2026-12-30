@@ -178,33 +178,200 @@ func show_menu() -> void:
 	var last := -1
 	for x in d.done:
 		last = maxi(last, int(x))
+	var tall := get_viewport().get_visible_rect().size.y >= 1100
 	column.add_child(_top_row("OpenMind", streak))
 	# Coming back after a gap gets a welcome, never a lost-streak message
 	# (RESEARCH.md S8).
-	if streak == 0 and last >= 0 and last < now - 1:
-		column.add_child(_hero(true))
+	var returning := streak == 0 and last >= 0 and last < now - 1
 	# The modes (Joseph, 2026-12-30: the daily challenge is one mode, not the
-	# main menu). Each is a big card that fills the screen.
-	var played := _played_today()
-	var daily_line := "Four short games, one after another"
-	if played >= 4:
-		daily_line = "All four played. Tap to see today's results"
-	elif played > 0 or (d.progress.get("kind", "") == "daily" and int(d.progress.get("day", -1)) == now):
-		daily_line = "Carry on: %d of 4 played" % played
-	var modes := VBoxContainer.new()
-	modes.name = "Modes"
-	modes.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	modes.add_theme_constant_override("separation", 16)
-	# Tapping it goes straight into today's games (Joseph, 2026-12-30: "shouldn't
-	# it just throw into the daily challenge").
-	modes.add_child(_big_card("Daily", "calendar", "Daily challenge", daily_line, "RowDone" if played >= 4 else "RowNow", show_workout))
-	modes.add_child(_big_card("Practice", "gamepad", "Free play", "Any game, as much as you like", "RowLater", show_practice))
-	modes.add_child(_big_card("Progress", "dashboard", "Progress", "Your calendar and personal bests", "RowLater", show_progress))
-	modes.add_child(_big_card("Settings", "cog", "Settings", "Sound, your answers and your save", "RowLater", show_settings))
-	column.add_child(modes)
+	# main menu; tapping it goes straight into today's games).
+	column.add_child(_daily_block(returning, tall))
 	if Streak.repairable_day(d.done, d.repaired, now) >= 0:
 		column.add_child(Kit.button("Repair yesterday's streak", "Repair", start_repair, "sun"))
+	var tiles := HBoxContainer.new()
+	tiles.name = "Modes"
+	tiles.add_theme_constant_override("separation", 20)
+	tiles.add_child(Kit.tilt(_mode_tile("Practice", "gamepad", "Free play", "Any game, as much as you like", Kit.PURPLE, tall), -2.0))
+	tiles.add_child(Kit.tilt(_mode_tile("Progress", "dashboard", "Progress", "Calendar and personal bests", Kit.TEAL, tall), 2.0))
+	column.add_child(tiles)
+	column.add_child(_big_card("Settings", "cog", "Settings", "Sound, your answers and your save", "RowLater", show_settings, 112))
 	_show("menu", parts[0])
+
+
+## The daily challenge: a big blue block with circles spilling over its edges,
+## today's four games, and where you are. The whole block is the button.
+func _daily_block(returning: bool, tall: bool) -> Button:
+	var d: Dictionary = store.data
+	var now := today()
+	var played := _played_today()
+	var plan := WorkoutSession.daily(store, now).plan
+	var b := Button.new()
+	b.name = "Daily"
+	b.tooltip_text = "Daily challenge"
+	b.theme_type_variation = "Plain"
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	b.custom_minimum_size.y = 540 if tall else 260
+	b.size_flags_vertical = Control.SIZE_EXPAND_FILL if tall else Control.SIZE_FILL
+	b.clip_contents = true
+	b.pressed.connect(show_workout)
+	var fill := Kit.GOOD if played >= 4 else Kit.PRIMARY
+	var bg := Panel.new()
+	bg.add_theme_stylebox_override("panel", Kit.box(fill, fill.darkened(0.3), 10, 0, 44))
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(bg)
+	# Two soft circles, cut off by the block's edge.
+	for blob in [[Vector2(1, 0), Vector2(-230, -130), 360, fill.lightened(0.08) if played < 4 else fill.darkened(0.1)], [Vector2(0, 1), Vector2(-100, -190), 270, fill.darkened(0.12)]]:
+		var c := Panel.new()
+		c.add_theme_stylebox_override("panel", Kit.box(blob[3], Color.TRANSPARENT, 0, 0, blob[2] / 2))
+		c.anchor_left = blob[0].x
+		c.anchor_right = blob[0].x
+		c.anchor_top = blob[0].y
+		c.anchor_bottom = blob[0].y
+		c.offset_left = blob[1].x
+		c.offset_top = blob[1].y
+		c.offset_right = blob[1].x + blob[2]
+		c.offset_bottom = blob[1].y + blob[2]
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(c)
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "top", "right", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, 38)
+	b.add_child(m)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(v)
+	var kicker := Kit.label("WELCOME BACK" if returning else "DAILY CHALLENGE", "Kicker")
+	kicker.theme_type_variation = "OnColor"
+	kicker.add_theme_font_size_override("font_size", Kit.SMALL)
+	v.add_child(kicker)
+	var title := "Today's four games"
+	if played >= 4:
+		title = "All four played"
+	elif played > 0:
+		title = "%s is next" % Names.game(plan[played].game)
+	var heading := Kit.label(title, "WelcomeBack" if returning else "DailyTitle")
+	heading.theme_type_variation = "OnColor"
+	heading.add_theme_font_size_override("font_size", 54 if tall else 40)
+	v.add_child(heading)
+	var line := "Four short games, one after another"
+	if played >= 4:
+		line = "Tap to see today's results"
+	elif played > 0 or (d.progress.get("kind", "") == "daily" and int(d.progress.get("day", -1)) == now):
+		line = "Carry on: %d of 4 played" % played
+	var state := Kit.label(line, "State")
+	state.theme_type_variation = "OnColor"
+	state.add_theme_font_size_override("font_size", Kit.BODY - 2)
+	v.add_child(state)
+	if tall:
+		v.add_child(Kit.spacer())
+		var row := HBoxContainer.new()
+		row.name = "TodayGames"
+		row.add_theme_constant_override("separation", 18)
+		for i in range(plan.size()):
+			row.add_child(_game_dot(str(plan[i].game), i < played, i == played and played < 4))
+		v.add_child(row)
+	v.add_child(Kit.spacer())
+	var cta := PanelContainer.new()
+	cta.name = "DailyGo"
+	cta.size_flags_horizontal = Control.SIZE_SHRINK_END
+	cta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cta.add_theme_stylebox_override("panel", Kit.box(Color.WHITE, fill.lightened(0.55), 8, 0, 40))
+	var go_text := "Start  →"
+	if played >= 4:
+		go_text = "See results"
+	elif line.begins_with("Carry on"):
+		go_text = "Carry on  →"
+	var go := Kit.label(go_text, "DailyGoText")
+	go.autowrap_mode = TextServer.AUTOWRAP_OFF
+	go.theme_type_variation = "Strong"
+	go.add_theme_color_override("font_color", fill.darkened(0.1))
+	go.add_theme_font_size_override("font_size", 34)
+	cta.add_child(go)
+	v.add_child(cta)
+	return b
+
+
+## One of today's games on the daily block: its picture on a white circle, a
+## yellow ring if it's next, a green tick if played.
+func _game_dot(game: String, played: bool, next: bool) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(118, 118)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var c := PanelContainer.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_theme_stylebox_override("panel", Kit.box(Color.WHITE, Kit.SUN, 7 if next else 0, 7 if next else 0, 62))
+	var centre := CenterContainer.new()
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.add_child(Kit.icon(Kit.GAME_ART.get(game, "light-bulb"), 70))
+	c.add_child(centre)
+	holder.add_child(c)
+	if played:
+		var tick := PanelContainer.new()
+		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tick.add_theme_stylebox_override("panel", Kit.box(Kit.GOOD, Color.WHITE, 4, 4, 26))
+		tick.position = Vector2(76, -6)
+		tick.custom_minimum_size = Vector2(48, 48)
+		var mark := Kit.label("✓", "Tick")
+		mark.theme_type_variation = "OnColor"
+		mark.autowrap_mode = TextServer.AUTOWRAP_OFF
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tick.add_child(mark)
+		holder.add_child(tick)
+	return holder
+
+
+## A colour tile for a mode: a picture on a white circle, the name, a line.
+func _mode_tile(node_name: String, picture: String, title_text: String, line: String, colour: Color, tall: bool) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.tooltip_text = title_text
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = 300 if tall else 150
+	for state in ["normal", "hover", "disabled"]:
+		b.add_theme_stylebox_override(state, Kit.box(colour, colour.darkened(0.3), 10, 0, 40))
+	var pressed := Kit.box(colour, colour.darkened(0.3), 3, 0, 40)
+	b.add_theme_stylebox_override("pressed", pressed)
+	b.add_theme_stylebox_override("hover_pressed", pressed)
+	b.pressed.connect({"Practice": show_practice, "Progress": show_progress}[node_name])
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "top", "right"]:
+		m.add_theme_constant_override("margin_" + side, 26)
+	m.add_theme_constant_override("margin_bottom", 30)
+	b.add_child(m)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 4)
+	m.add_child(v)
+	if tall:
+		var circle := PanelContainer.new()
+		circle.custom_minimum_size = Vector2(120, 120)
+		circle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		circle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		circle.add_theme_stylebox_override("panel", Kit.box(Color.WHITE, Color.TRANSPARENT, 0, 0, 60))
+		var cc := CenterContainer.new()
+		cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cc.add_child(Kit.icon(picture, 78))
+		circle.add_child(cc)
+		v.add_child(circle)
+	v.add_child(Kit.spacer())
+	var t := Kit.label(title_text, "Name")
+	t.theme_type_variation = "OnColor"
+	t.add_theme_font_size_override("font_size", 40)
+	v.add_child(t)
+	var l := Kit.label(line, "State")
+	l.theme_type_variation = "OnColor"
+	l.add_theme_font_size_override("font_size", Kit.SMALL)
+	v.add_child(l)
+	return b
 
 
 ## A screen's top row: back (on inner screens), the title, and the streak tag.
@@ -232,13 +399,12 @@ func _top_row(title_text: String, streak: int, with_back: bool = false) -> HBoxC
 
 
 ## A big card button: picture on the left, a name, and a line under it.
-func _big_card(node_name: String, picture: String, title_text: String, line: String, variation: String, action: Callable) -> Button:
+func _big_card(node_name: String, picture: String, title_text: String, line: String, variation: String, action: Callable, height: int = 150) -> Button:
 	var row := Button.new()
 	row.name = node_name
 	row.tooltip_text = title_text
 	row.theme_type_variation = variation
-	row.custom_minimum_size.y = 150
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.custom_minimum_size.y = height
 	row.pressed.connect(action)
 	var inside := MarginContainer.new()
 	inside.name = "Inside"
@@ -273,31 +439,6 @@ func _big_card(node_name: String, picture: String, title_text: String, line: Str
 	return row
 
 
-## The blue header: today's workout, or a welcome after a gap.
-func _hero(returning: bool) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.theme_type_variation = "Hero"
-	p.name = "Hero"
-	var inner := VBoxContainer.new()
-	inner.add_theme_constant_override("separation", 4)
-	p.add_child(inner)
-	var played := _played_today()
-	var heading := Kit.label("Welcome back" if returning else "Today's workout", "WelcomeBack" if returning else "HeroTitle")
-	heading.theme_type_variation = "OnColor"
-	heading.add_theme_font_size_override("font_size", 38)
-	inner.add_child(heading)
-	var line := "Today's four games are ready" if returning else "Four short games, one after another"
-	if played >= 4:
-		line = "All four played. Practice is open any time."
-	elif played > 0:
-		line = "%d of 4 played" % played
-	var sub := Kit.label(line, "HeroLine")
-	sub.theme_type_variation = "OnColor"
-	sub.add_theme_font_size_override("font_size", Kit.SMALL + 2)
-	inner.add_child(sub)
-	return p
-
-
 func _played_today() -> int:
 	if store.data.done.has(today()):
 		return 4
@@ -323,6 +464,7 @@ var session: WorkoutSession
 
 
 func show_workout() -> void:
+	_intro_for = -1
 	if store.data.done.has(today()):
 		_show_results("Today's results", _results_for(today(), "daily"), "daily")
 		return
@@ -331,6 +473,7 @@ func show_workout() -> void:
 
 
 func start_repair() -> void:
+	_intro_for = -1
 	var missed := Streak.repairable_day(store.data.done, store.data.repaired, today())
 	if missed < 0:
 		show_menu()
@@ -353,6 +496,12 @@ func play() -> void:
 		_show_results(heading, session.results, session.kind)
 		return
 	var step := session.current()
+	# Before each game of a workout: a calm screen in the game's colour that
+	# says which game is next and what to do (a short pause between games,
+	# Uncommon Sense Teaching ch. 3). Not when picking up mid-round.
+	if session.kind != "practice" and not instant_rounds and _intro_for != session.index and session.partial.is_empty():
+		_show_intro(step)
+		return
 	var parts := Kit.page()
 	var column: VBoxContainer = parts[1]
 	column.add_theme_constant_override("separation", 16)
@@ -381,6 +530,10 @@ func play() -> void:
 	bar.value = session.index + 0.06
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(0, 26)
+	var bar_fill := Kit.box(Kit.game_color(step.game), Color.TRANSPARENT, 0, 0, 13)
+	bar_fill.content_margin_top = 0
+	bar_fill.content_margin_bottom = 0
+	bar.add_theme_stylebox_override("fill", bar_fill)
 	middle.add_child(bar)
 	var header := Kit.small(where, "RoundHeader")
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -407,6 +560,107 @@ func play() -> void:
 	round_node.begin(ctx)
 
 
+var _intro_for := -1
+
+
+## "Game 2 of 4": the game's picture in a big white circle on its colour.
+func _show_intro(step: Dictionary) -> void:
+	var game: String = step.game
+	var colour := Kit.game_color(game)
+	var ink := Kit.on_game(game)
+	var root_c := Control.new()
+	root_c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = colour
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The colour reaches past the frame's margins to the screen's edges.
+	bg.offset_left = -200
+	bg.offset_top = -200
+	bg.offset_right = 200
+	bg.offset_bottom = 200
+	root_c.add_child(bg)
+	var v := VBoxContainer.new()
+	v.name = "Column"
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.add_theme_constant_override("separation", 18)
+	root_c.add_child(v)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 18)
+	var stop := Kit.button("✕", "Stop", _leave_round, "quiet")
+	stop.custom_minimum_size = Vector2(88, 88)
+	stop.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	stop.add_theme_font_size_override("font_size", 44)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		stop.add_theme_color_override(state, ink)
+	stop.tooltip_text = "Stop"
+	top.add_child(stop)
+	var segs := HBoxContainer.new()
+	segs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	segs.add_theme_constant_override("separation", 10)
+	for i in range(session.plan.size()):
+		var a := 1.0 if i < session.index else (0.7 if i == session.index else 0.28)
+		var seg := Panel.new()
+		seg.custom_minimum_size = Vector2(0, 18)
+		seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		seg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		seg.add_theme_stylebox_override("panel", Kit.box(Color(ink, a), Color.TRANSPARENT, 0, 0, 9))
+		segs.add_child(seg)
+	top.add_child(segs)
+	v.add_child(top)
+	v.add_child(Kit.spacer())
+	var tall := get_viewport().get_visible_rect().size.y >= 1100
+	var side := 340 if tall else 170
+	var stage := CenterContainer.new()
+	var ripple := PanelContainer.new()
+	ripple.custom_minimum_size = Vector2(side + 150, side + 150)
+	ripple.add_theme_stylebox_override("panel", Kit.box(Color(1, 1, 1, 0.13), Color.TRANSPARENT, 0, 0, (side + 150) / 2))
+	var inner := CenterContainer.new()
+	ripple.add_child(inner)
+	var circle := PanelContainer.new()
+	circle.custom_minimum_size = Vector2(side, side)
+	circle.add_theme_stylebox_override("panel", Kit.box(Color.WHITE, Color.TRANSPARENT, 0, 0, side / 2))
+	var cc := CenterContainer.new()
+	cc.add_child(Kit.icon(Kit.GAME_ART.get(game, "light-bulb"), int(side * 0.66)))
+	circle.add_child(cc)
+	inner.add_child(circle)
+	stage.add_child(ripple)
+	v.add_child(stage)
+	var count := Kit.label(("GAME %d OF %d" % [session.index + 1, session.plan.size()]) if session.plan.size() > 1 else "", "IntroCount")
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count.theme_type_variation = "Strong"
+	count.add_theme_color_override("font_color", ink)
+	v.add_child(count)
+	var name_label := Kit.label(Names.game(game), "IntroName")
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.theme_type_variation = "Huge"
+	name_label.add_theme_color_override("font_color", ink)
+	v.add_child(name_label)
+	var how := Kit.label(str(INTRO_LINES.get(game, "")), "IntroLine")
+	how.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	how.add_theme_color_override("font_color", ink)
+	v.add_child(how)
+	v.add_child(Kit.spacer())
+	var go := Kit.button("Start", "Start", func():
+		_intro_for = session.index
+		play())
+	go.add_theme_color_override("font_color", colour.darkened(0.15) if game != "lesson" else Kit.INK)
+	go.add_theme_color_override("font_hover_color", colour.darkened(0.15) if game != "lesson" else Kit.INK)
+	go.add_theme_color_override("font_focus_color", colour.darkened(0.15) if game != "lesson" else Kit.INK)
+	go.custom_minimum_size.y = 112
+	go.add_theme_font_size_override("font_size", 40)
+	v.add_child(go)
+	_show("intro", root_c)
+
+
+const INTRO_LINES := {
+	"sequence": "Watch the tiles light up, then tap them in the same order.",
+	"find": "Find each country on the map. Pinch to zoom.",
+	"word": "Meet today's word, then answer a few questions.",
+	"lesson": "Take a guess, read a few short cards, then two questions.",
+}
+
+
 func _on_round_finished(result: Dictionary) -> void:
 	session.finish_round(result)
 	play.call_deferred()
@@ -430,23 +684,27 @@ func _show_results(heading: String, results: Array, kind: String) -> void:
 	var number := 0
 	for r in results:
 		number += 1
-		var c := Kit.card("ResultCard%d" % number)
-		var row := HBoxContainer.new()
+		var game := str(r.get("game", ""))
+		var ink := Kit.on_game(game)
+		var c := Kit.colour_card(Kit.game_color(game), "ResultCard%d" % number)
+		var row: HBoxContainer = c[1]
+		row.add_child(Kit.icon_circle(Kit.GAME_ART.get(game, "light-bulb"), 84))
 		var words := VBoxContainer.new()
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		words.add_theme_constant_override("separation", 2)
-		words.add_child(Kit.strong(Names.area(r.area), "Result%d" % number))
+		words.add_child(Kit.coloured(Names.area(r.area), "Result%d" % number, ink))
 		var recent := WorkoutSession.recent_percent(store.data.results, r.area, int(r.day))
 		if recent >= 0.0 and kind != "practice":
-			words.add_child(Kit.small("Recent average: %d%%" % roundi(recent * 100.0), "Recent%d" % number))
+			var avg := Kit.coloured("Recent average: %d%%" % roundi(recent * 100.0), "Recent%d" % number, ink, "Small")
+			words.add_child(avg)
 		row.add_child(words)
-		var score := Kit.label("%d of %d" % [int(r.score), int(r.max)], "Score%d" % number)
-		score.theme_type_variation = "Title"
+		var score := Kit.coloured("%d of %d" % [int(r.score), int(r.max)], "Score%d" % number, ink, "Title")
 		score.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		score.autowrap_mode = TextServer.AUTOWRAP_OFF
 		score.size_flags_horizontal = Control.SIZE_SHRINK_END
+		score.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(score)
-		c[1].add_child(row)
 		column.add_child(c[0])
 	if Streak.repairable_day(store.data.done, store.data.repaired, today()) >= 0:
 		column.add_child(Kit.button("Repair yesterday's streak", "Repair", start_repair, "sun"))
@@ -478,9 +736,7 @@ func show_practice() -> void:
 			var row := HBoxContainer.new()
 			row.name = "Row_" + game
 			row.add_theme_constant_override("separation", 12)
-			var play_button := Kit.button(Names.game(game), "Play_" + game, start_practice.bind(game))
-			play_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(play_button)
+			row.add_child(_practice_tile(game))
 			var info := Kit.button("About", "Info_" + game, show_info.bind(game), "quiet")
 			info.custom_minimum_size.x = 120
 			info.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -489,6 +745,41 @@ func show_practice() -> void:
 	column.add_child(Kit.spacer())
 	column.add_child(Kit.primary("Back", "Back", show_menu))
 	_show("practice", parts[0])
+
+
+## A game in its colour on the Free play list: its picture and its name.
+func _practice_tile(game: String) -> Button:
+	var colour := Kit.game_color(game)
+	var b := Button.new()
+	b.name = "Play_" + game
+	b.tooltip_text = Names.game(game)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = 128
+	for state in ["normal", "hover", "disabled", "focus"]:
+		b.add_theme_stylebox_override(state, Kit.box(colour, colour.darkened(0.3), 8, 0, Kit.RADIUS))
+	var pressed := Kit.box(colour, colour.darkened(0.3), 3, 0, Kit.RADIUS)
+	b.add_theme_stylebox_override("pressed", pressed)
+	b.add_theme_stylebox_override("hover_pressed", pressed)
+	b.pressed.connect(start_practice.bind(game))
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_theme_constant_override("margin_left", 18)
+	m.add_theme_constant_override("margin_right", 18)
+	m.add_theme_constant_override("margin_bottom", 8)
+	b.add_child(m)
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 18)
+	m.add_child(h)
+	h.add_child(Kit.icon_circle(Kit.GAME_ART.get(game, "light-bulb"), 84))
+	var t := Kit.coloured(Names.game(game), "Name", Kit.on_game(game))
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	t.add_theme_font_size_override("font_size", 34)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(t)
+	return b
 
 
 # ---- First launch: "What do you want from OpenMind?" (ROADMAP.md 1b) --------
@@ -669,15 +960,21 @@ func show_progress() -> void:
 	var stats := HBoxContainer.new()
 	stats.name = "Stats"
 	stats.add_theme_constant_override("separation", 12)
-	for pair in [["Streak", current], ["Best", best], ["Days", d.done.size()]]:
-		var c := Kit.card("Stat_" + pair[0])
-		var number := Kit.title(str(pair[1]), "Value")
+	for pair in [["Streak", current, Kit.SUN, Kit.INK], ["Best", best, Kit.PURPLE, Color.WHITE], ["Days", d.done.size(), Kit.TEAL, Color.WHITE]]:
+		var c := Kit.colour_card(pair[2], "Stat_" + pair[0])
+		var inside := VBoxContainer.new()
+		inside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		inside.add_theme_constant_override("separation", 0)
+		c[1].add_child(inside)
+		var number := Kit.coloured(str(pair[1]), "Value", pair[3], "Title")
 		number.autowrap_mode = TextServer.AUTOWRAP_OFF
-		c[1].add_child(number)
-		var caption := Kit.small(pair[0])
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.add_theme_font_size_override("font_size", 56)
+		inside.add_child(number)
+		var caption := Kit.coloured(pair[0], "Caption", pair[3], "Small")
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
-		c[1].add_child(caption)
+		inside.add_child(caption)
 		stats.add_child(c[0])
 	column.add_child(stats)
 	var month := Kit.card("MonthCard")
@@ -698,6 +995,11 @@ func show_progress() -> void:
 		bar.value = maxf(t.percent, 0.0) * 100.0
 		bar.show_percentage = false
 		bar.custom_minimum_size = Vector2(0, 22)
+		var area_game: String = Catalog.by_area().get(area, [""])[0]
+		var bar_fill := Kit.box(Kit.game_color(area_game), Color.TRANSPARENT, 0, 0, 11)
+		bar_fill.content_margin_top = 0
+		bar_fill.content_margin_bottom = 0
+		bar.add_theme_stylebox_override("fill", bar_fill)
 		row.add_child(bar)
 		column.add_child(row)
 	if not d.bests.is_empty():

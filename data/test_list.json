@@ -1,7 +1,7 @@
 {
-  "version": "0.4.14",
+  "version": "0.4.15",
   "checks": [
-    "The APK installs over your current build without uninstalling, and the corner reads 0.4.14.",
+    "The APK installs over your current build without uninstalling, and the corner reads 0.4.15.",
     "First launch asks what you want and how long a workout; Continue, Back and Skip work on each.",
     "Pick one area: in the workout, that area's round is longer than the others.",
     "Settings > What you want from OpenMind shows your answers and lets you change them.",
@@ -14,7 +14,7 @@
     "Close the app mid-question, reopen: Carry on lands on the same question.",
     "Skip a day: the menu offers to repair it, with no lost-streak message.",
     "Play a few days: is it fun? Anything that isn't goes in a GitHub issue.",
-    "Home shows four modes; Daily challenge goes straight into today's games, and Free play opens any game.",
+    "Home shows the big Daily block, Free play, Progress and Settings; Daily shows a \"Game 1 of 4\" screen before each game, and Start begins it.",
     "Every screen fits your phone: text is easy to read, nothing is cut off, and Sequence's lit tiles are easy to see."
   ]
 }

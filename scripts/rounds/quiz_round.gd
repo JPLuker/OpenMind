@@ -100,10 +100,10 @@ func _set_banner(kind: String) -> void:
 	banner.visible = kind != ""
 	banner.theme_type_variation = {"good": "GoodBanner", "bad": "BadBanner", "ask": "AskBanner"}.get(kind, "Plain")
 	heading.visible = kind in ["good", "bad", "ask"]
-	heading.theme_type_variation = {"good": "GoodText", "bad": "BadText"}.get(kind, "Strong")
+	heading.theme_type_variation = {"good": "OnColor", "bad": "OnColor"}.get(kind, "Strong")
 	feedback.visible = kind in ["good", "bad"] and feedback.text != ""
-	feedback.add_theme_color_override("font_color", {"good": Kit.GOOD_TEXT, "bad": Kit.BAD_TEXT}.get(kind, Kit.INK))
-	next_button.theme_type_variation = {"good": "GoodButton", "bad": "BadButton"}.get(kind, "PrimaryButton")
+	feedback.add_theme_color_override("font_color", Color.WHITE if kind in ["good", "bad"] else Kit.INK)
+	next_button.theme_type_variation = {"good": "WhiteGood", "bad": "WhiteBad"}.get(kind, "PrimaryButton")
 	ask_row.visible = kind == "ask"
 	if kind != "ask":
 		for c in ask_row.get_children():
@@ -138,6 +138,7 @@ func _show_question() -> void:
 	prompt.text = q.prompt
 	tag_label.text = str(q.get("tag", "")).to_upper()
 	tag_label.visible = tag_label.text != ""
+	tag_label.add_theme_color_override("font_color", Kit.game_color(game).darkened(0.1) if game != "lesson" else Kit.INK)
 	if q.has("cards"):
 		_show_card()
 		return
@@ -155,14 +156,61 @@ func _show_question() -> void:
 	var number := 0
 	for option in q.options:
 		number += 1
-		var b := Kit.button(option, "Option%d" % number, choose.bind(option))
-		b.toggle_mode = true
-		b.set_meta("option", option)
 		if short:
+			var b := Kit.button(option, "Option%d" % number, choose.bind(option))
+			b.toggle_mode = true
+			b.set_meta("option", option)
 			b.custom_minimum_size.y = 170
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.add_theme_font_size_override("font_size", 36)
-		holder.add_child(b)
+			holder.add_child(b)
+		else:
+			holder.add_child(_option_row(option, number))
+
+
+## A long answer as a row: a lettered circle, then the words. The button sits
+## behind the row's contents so the row grows with its text.
+func _option_row(option: String, number: int) -> Control:
+	var row := PanelContainer.new()
+	row.name = "OptionRow%d" % number
+	row.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var b := Kit.button("", "Option%d" % number, choose.bind(option))
+	b.toggle_mode = true
+	b.set_meta("option", option)
+	b.custom_minimum_size.y = 0
+	b.tooltip_text = option
+	row.add_child(b)
+	var inside := MarginContainer.new()
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in [["left", 20], ["right", 24], ["top", 18], ["bottom", 24]]:
+		inside.add_theme_constant_override("margin_" + side[0], side[1])
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 20)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.add_child(line)
+	var dot := PanelContainer.new()
+	dot.custom_minimum_size = Vector2(60, 60)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.add_theme_stylebox_override("panel", Kit.box(Kit.game_color(game).lightened(0.85), Color.TRANSPARENT, 0, 0, 31))
+	var letter := Kit.label("ABCDEFGH"[number - 1], "Letter")
+	letter.autowrap_mode = TextServer.AUTOWRAP_OFF
+	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	letter.theme_type_variation = "Strong"
+	letter.add_theme_color_override("font_color", Kit.game_color(game).darkened(0.15) if game != "lesson" else Kit.INK)
+	letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.add_child(letter)
+	line.add_child(dot)
+	var words := Kit.label(option, "OptionText")
+	words.theme_type_variation = "Strong"
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(words)
+	row.add_child(inside)
+	b.set_meta("dot", dot)
+	b.set_meta("letter", letter)
+	b.set_meta("words", words)
+	return row
 
 
 ## Every answer button, in a list or in the grid.
@@ -173,7 +221,23 @@ func _option_buttons() -> Array:
 			out.append_array(c.get_children())
 		elif c is Button:
 			out.append(c)
+		elif c is PanelContainer and c.name.begins_with("OptionRow"):
+			out.append(c.get_child(0))
 	return out
+
+
+## Marks a row or tile as the right answer or your wrong pick.
+func _mark(b: Button, right: bool) -> void:
+	b.theme_type_variation = "ChoiceRight" if right else "ChoiceWrong"
+	var colour := Kit.GOOD if right else Kit.BAD
+	if b.has_meta("dot"):
+		(b.get_meta("dot") as PanelContainer).add_theme_stylebox_override("panel", Kit.box(colour, Color.TRANSPARENT, 0, 0, 31))
+		var letter: Label = b.get_meta("letter")
+		letter.text = "✓" if right else "✗"
+		letter.add_theme_color_override("font_color", Color.WHITE)
+		(b.get_meta("words") as Label).add_theme_color_override("font_color", Kit.GOOD_TEXT if right else Kit.BAD_TEXT)
+	else:
+		b.text = ("✓ " if right else "✗ ") + str(b.get_meta("option", ""))
 
 
 func scored_count() -> int:
@@ -239,11 +303,9 @@ func _answer(sure: bool) -> void:
 		var option: String = b.get_meta("option", "")
 		(b as Button).set_pressed_no_signal(false)
 		if option == q.answer:
-			b.theme_type_variation = "ChoiceRight"
-			b.text = "✓ " + option
+			_mark(b, true)
 		elif option == picked_answer:
-			b.theme_type_variation = "ChoiceWrong"
-			b.text = "✗ " + option
+			_mark(b, false)
 	_lock_choices()
 	var lines: Array[String] = []
 	if not right:

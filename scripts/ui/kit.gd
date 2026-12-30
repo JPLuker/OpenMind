@@ -2,9 +2,10 @@ class_name Kit
 extends RefCounted
 ## The look of OpenMind, in one place: colors, type, shapes and the controls
 ## every screen is built from. Joseph's direction (2026-12-30): "think
-## Duolingo, no ai generated assets". So: bright, friendly colors, chunky
-## rounded buttons with a pressable edge, clear green and red feedback.
-## Shapes, color and type only; no pictures. Sizes keep the accessibility
+## Duolingo, no ai generated assets", then "Def the #1" for Bold shapes: warm
+## paper, big rounded colour blocks, a colour for each game, chunky buttons
+## with a pressable edge, clear green and red feedback, the Fredoka typeface
+## and public domain pictures. Sizes keep the accessibility
 ## floors (DESIGN.md A8): body text 28 units or more, touch targets 88 or more
 ## (48dp on a phone), text contrast 4.5:1 or better (tools/check_contrast.py).
 
@@ -14,17 +15,17 @@ const TITLE := 46
 const HUGE := 68
 const BUTTON_HEIGHT := 96
 const GAP := 20
-const RADIUS := 22
-const EDGE := 6
+const RADIUS := 30
+const EDGE := 8
 
-const BG := Color("f6f3ee")
+const BG := Color("f7f1e3")
 const SURFACE := Color("ffffff")
-const LINE := Color("e2ddd3")
-const INK := Color("1f2433")
-const MUTED := Color("596075")
-const PRIMARY := Color("2f5bd8")
-const PRIMARY_EDGE := Color("1f3f9e")
-const PRIMARY_SOFT := Color("e8eefc")
+const LINE := Color("e5dcc6")
+const INK := Color("22223b")
+const MUTED := Color("55536a")
+const PRIMARY := Color("2f54d6")
+const PRIMARY_EDGE := Color("1f3a9e")
+const PRIMARY_SOFT := Color("e6ebfb")
 const GOOD := Color("15814d")
 const GOOD_EDGE := Color("0e5c37")
 const GOOD_SOFT := Color("e3f5ec")
@@ -33,18 +34,36 @@ const BAD := Color("c63d31")
 const BAD_EDGE := Color("8f2a22")
 const BAD_SOFT := Color("fce8e5")
 const BAD_TEXT := Color("9a2b22")
-const SUN := Color("ffc94a")
-const SUN_EDGE := Color("d99f12")
+const SUN := Color("ffd166")
+const SUN_EDGE := Color("d9a520")
 const SUN_SOFT := Color("fff1cc")
+## A colour for each game (Bold shapes). Lessons' amber takes dark text; the
+## others take white.
+const GAME_COLOR := {"sequence": Color("6a4ad6"), "find": Color("0b6e6d"), "word": Color("c23b22"), "lesson": Color("f2a541")}
+const AMBER := Color("f2a541")
+const PURPLE := Color("6a4ad6")
+const TEAL := Color("0b6e6d")
+const CORAL := Color("c23b22")
 
 
-const FONT_PATH := "res://assets/fonts/Nunito.ttf"
+static func game_color(game: String) -> Color:
+	return GAME_COLOR.get(game, PRIMARY)
+
+
+## Text that sits on a game's colour.
+static func on_game(game: String) -> Color:
+	return INK if game == "lesson" else Color.WHITE
+
+
+const FONT_PATH := "res://assets/fonts/Fredoka.ttf"
 
 static var _fonts: Dictionary = {}
 
 
-## Nunito (SIL OFL 1.1) at a given weight, with Godot's own font behind it for
-## the few symbols Nunito lacks (the check and ring marks).
+## Fredoka (SIL OFL 1.1) at a given weight, with Godot's own font behind it for
+## the few symbols it lacks (the check and cross marks). Fredoka runs from 300
+## to 700, so the weights used across the app map onto it: 600 reads as 500, 800 and up
+## as 700.
 static func font(weight: int) -> Font:
 	if _fonts.has(weight):
 		return _fonts[weight]
@@ -55,7 +74,8 @@ static func font(weight: int) -> Font:
 		base.fallbacks = [ThemeDB.fallback_font]
 	var v := FontVariation.new()
 	v.base_font = base
-	v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+	var mapped := weight - 100 if weight <= 600 else 700
+	v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): clampi(mapped, 300, 700)}
 	_fonts[weight] = v
 	return v
 
@@ -124,6 +144,10 @@ static func theme(scale: float = 1.0) -> Theme:
 	_button_type(t, "GoodButton", GOOD, GOOD_EDGE, Color.WHITE, 0)
 	_button_type(t, "BadButton", BAD, BAD_EDGE, Color.WHITE, 0)
 	_button_type(t, "SunButton", SUN_SOFT, SUN_EDGE, INK, 2)
+	# White buttons that sit on a coloured bar or block.
+	_button_type(t, "WhiteGood", SURFACE, Color("bfe6cf"), GOOD, 0)
+	_button_type(t, "WhiteBad", SURFACE, Color("f3c9c4"), BAD_TEXT, 0)
+	_button_type(t, "WhitePill", SURFACE, Color("c9d4ff"), PRIMARY, 0)
 	# Answer choices once you've answered: right in green, your wrong pick in red.
 	_button_type(t, "ChoiceRight", GOOD_SOFT, GOOD, GOOD_TEXT, 3)
 	_button_type(t, "ChoiceWrong", BAD_SOFT, BAD, BAD_TEXT, 3)
@@ -163,9 +187,9 @@ static func theme(scale: float = 1.0) -> Theme:
 	t.set_type_variation("Card", "PanelContainer")
 	t.set_stylebox("panel", "Card", card)
 	t.set_type_variation("GoodBanner", "PanelContainer")
-	t.set_stylebox("panel", "GoodBanner", _banner(GOOD_SOFT, GOOD))
+	t.set_stylebox("panel", "GoodBanner", _banner(GOOD, GOOD_EDGE))
 	t.set_type_variation("BadBanner", "PanelContainer")
-	t.set_stylebox("panel", "BadBanner", _banner(BAD_SOFT, BAD))
+	t.set_stylebox("panel", "BadBanner", _banner(BAD, BAD_EDGE))
 	t.set_type_variation("AskBanner", "PanelContainer")
 	t.set_stylebox("panel", "AskBanner", _banner(PRIMARY_SOFT, PRIMARY))
 	t.set_type_variation("Chip", "PanelContainer")
@@ -432,4 +456,69 @@ static func art(files: Array, node_name: String, height: int = 200) -> PanelCont
 static func tag(text: String, node_name: String = "") -> Label:
 	var l := label(text.to_upper(), node_name)
 	l.theme_type_variation = "Tag"
+	return l
+
+
+## Turns a control a few degrees around its middle, like a card laid on a
+## table. Containers reset a child's rotation, so the turned control sits in a
+## plain holder that takes its size.
+static func tilt(c: Control, degrees: float) -> Control:
+	var holder := Control.new()
+	holder.name = str(c.name) + "Tilt"
+	holder.size_flags_horizontal = c.size_flags_horizontal
+	holder.size_flags_vertical = c.size_flags_vertical
+	holder.add_child(c)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fit := func():
+		holder.custom_minimum_size = c.get_combined_minimum_size()
+	c.minimum_size_changed.connect(fit)
+	fit.call()
+	c.resized.connect(func():
+		c.pivot_offset = c.size / 2.0
+		c.rotation_degrees = degrees)
+	return holder
+
+
+## A picture on a white circle, as on the game tiles.
+static func icon_circle(file: String, side: int) -> PanelContainer:
+	var circle := PanelContainer.new()
+	circle.custom_minimum_size = Vector2(side, side)
+	circle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	circle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	circle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	circle.add_theme_stylebox_override("panel", box(Color.WHITE, Color.TRANSPARENT, 0, 0, side / 2))
+	var cc := CenterContainer.new()
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cc.add_child(icon(file, int(side * 0.64)))
+	circle.add_child(cc)
+	return circle
+
+
+## A card filled with a colour, with a darker edge underneath. Returns the
+## panel and the row inside it.
+static func colour_card(colour: Color, node_name: String = "") -> Array:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := box(colour, colour.darkened(0.3), 8, 0, RADIUS)
+	style.content_margin_left = 22
+	style.content_margin_right = 26
+	style.content_margin_top = 18
+	style.content_margin_bottom = 22
+	p.add_theme_stylebox_override("panel", style)
+	if node_name != "":
+		p.name = node_name
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	p.add_child(row)
+	return [p, row]
+
+
+## A label in a set colour.
+static func coloured(text: String, node_name: String, colour: Color, variation: String = "Strong") -> Label:
+	var l := label(text, node_name)
+	if variation == "Small":
+		l.add_theme_font_size_override("font_size", SMALL)
+	else:
+		l.theme_type_variation = variation
+	l.add_theme_color_override("font_color", colour)
 	return l

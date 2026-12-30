@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.15 (2026-12-30)
+- The Bold shapes look, across the whole app (Joseph picked it from three prototypes: "Def the #1"). Fredoka replaces Nunito as the typeface (SIL Open Font License 1.1). A warm paper background, and each game has its own colour: Sequence purple, Find it teal, Word of the day coral, Lessons amber.
+- The main menu is a big blue Daily block with today's four games on white circles (a yellow ring on the next one, a green tick on each one played) and a Start, Carry on or See results button. It turns green once all four are played. Free play and Progress are shorter colour tiles with a picture and a line each; Settings is a white row.
+- Before each daily game, a "Game 1 of 4" screen in the game's colour shows its picture, its name, one line on what to do, and Start. Free play goes straight in.
+- Questions: long answers show A, B, C, D in circles; the answer you picked turns green with a tick or red with a cross. The answer bar is solid green or red with white words and a white Next.
+- Each game's progress bar uses its colour. Results are colour cards with the game's picture. Progress shows Streak, Best and Days on yellow, purple and teal, and each area's 30-day bar in its game's colour. Free play lists each game as a colour tile.
+- Contrast check covers the game colours (28 pairs, all 4.5:1 or better).
+
 ## 0.4.14 (2026-12-30)
 - Daily challenge starts straight away (Joseph: "Don't really like the daily challenge sub menu, like shouldn't it just throw into the daily challenge"). Its own screen is gone: tapping the card starts today's games, carries on where you stopped, or opens today's results once all four are played. The card says which, and turns green when all four are played.
 - The repair button moved to the main menu, under the mode cards, when yesterday can be repaired. Stop and Back from a daily round or its results return to the main menu.

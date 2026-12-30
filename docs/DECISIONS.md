@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** The Bold shapes look: "The UI still needs work. I feel like you aren't being creative" (three directions shown as prototypes: Bold shapes, Game board, Night), then "Def the #1" (Bold shapes across the whole app: Fredoka type, warm paper, a colour for each game, a big Daily block, a "Game N of 4" screen before each daily game; 0.4.15)
 - **2026-12-30:** No Daily challenge sub menu: "Don't really like the daily challenge sub menu, like shouldn't it just throw into the daily challenge" (the card starts, resumes or shows results; repair sits on the main menu; 0.4.14)
 - **2026-12-30:** Where games start, and an age question, left to the research: "Idk figure it out, just check out what the books say and estimate the path from that". Decided as RESEARCH.md B10: play measures it per item; no knowledge or age question for now (0.4.13)
 - **2026-12-30:** A main menu of modes: "I feel like daily challenge should be in a mode sub menu, it looks like you are treating it as the main menu?" (Daily challenge, Free play, Progress, Settings; 0.4.13)

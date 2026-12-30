@@ -20,6 +20,10 @@ PAIRS = [
     ("GOOD_TEXT", "GOOD_SOFT"), ("GOOD_TEXT", "SURFACE"),
     ("BAD_TEXT", "BAD_SOFT"), ("BAD_TEXT", "SURFACE"),
     ("MUTED", "LINE"), ("PRIMARY_EDGE", "BG"), ("WHITE", "PRIMARY_EDGE"),
+    # Bold shapes (0.4.15): text on each game's colour, and game colours as text.
+    ("WHITE", "PURPLE"), ("WHITE", "TEAL"), ("WHITE", "CORAL"), ("INK", "AMBER"),
+    ("PURPLE", "BG"), ("TEAL", "BG"), ("CORAL", "BG"), ("PRIMARY", "SURFACE"),
+    ("GOOD", "SURFACE"),
 ]
 
 
