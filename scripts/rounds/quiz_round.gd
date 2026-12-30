@@ -311,7 +311,7 @@ func _answer(sure: bool) -> void:
 	if not right:
 		lines.append("The answer: " + q.answer)
 		if sure:
-			lines.append("You were sure, so this one comes back tomorrow.")
+			lines.append("This one comes back tomorrow.")
 	if str(q.get("note", "")) != "":
 		lines.append(q.note)
 	feedback.text = "\n".join(lines)

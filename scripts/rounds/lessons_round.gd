@@ -52,17 +52,17 @@ func _question_for(id: String) -> Dictionary:
 		var t := Content.trivia_item(parts[1])
 		if t.is_empty():
 			return {}
-		return {"id": id, "prompt": t.question, "answer": t.answer, "options": r.shuffle([t.answer] + t.wrong), "note": "%s (%s)" % [t.fact, t.source], "review_id": id, "tag": "Trivia"}
+		return {"id": id, "prompt": t.question, "answer": t.answer, "options": r.shuffle([t.answer] + t.wrong), "note": "%s (%s)" % [t.fact, t.source], "review_id": id}
 	var l := Content.lesson(parts[1])
 	if l.is_empty():
 		return {}
 	var tag := "" if l.get("approved", false) else " [Draft]"
 	match parts[0]:
 		"pre":
-			return {"id": id, "tag": "Take a guess", "prompt": "%s%s\n%s" % [l.title, tag, l.pre.q], "answer": l.pre.answer, "options": r.shuffle([l.pre.answer] + l.pre.wrong), "note": "The lesson explains it.", "review_id": "", "scored": false}
+			return {"id": id, "tag": "Take a guess", "prompt": "%s%s\n%s" % [l.title, tag, l.pre.q], "answer": l.pre.answer, "options": r.shuffle([l.pre.answer] + l.pre.wrong), "note": "", "review_id": "", "scored": false}
 		"cards":
-			return {"id": id, "prompt": l.title + tag, "cards": l.cards, "review_id": "", "tag": "Lesson", "art": str(l.get("art", "light-bulb"))}
+			return {"id": id, "prompt": l.title + tag, "cards": l.cards, "review_id": "", "art": str(l.get("art", "light-bulb"))}
 		"lq":
 			var q: Dictionary = l.questions[int(parts[2])]
-			return {"id": id, "prompt": q.q, "answer": q.answer, "options": r.shuffle([q.answer] + q.wrong), "note": "From \"%s\"" % l.title, "review_id": id, "tag": "Question"}
+			return {"id": id, "prompt": q.q, "answer": q.answer, "options": r.shuffle([q.answer] + q.wrong), "note": "From \"%s\"" % l.title, "review_id": id}
 	return {}

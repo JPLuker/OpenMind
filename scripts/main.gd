@@ -191,10 +191,10 @@ func show_menu() -> void:
 	var tiles := HBoxContainer.new()
 	tiles.name = "Modes"
 	tiles.add_theme_constant_override("separation", 20)
-	tiles.add_child(Kit.tilt(_mode_tile("Practice", "gamepad", "Free play", "Any game, as much as you like", Kit.PURPLE, tall), -2.0))
-	tiles.add_child(Kit.tilt(_mode_tile("Progress", "dashboard", "Progress", "Calendar and personal bests", Kit.TEAL, tall), 2.0))
+	tiles.add_child(Kit.tilt(_mode_tile("Practice", "gamepad", "Free play", "", Kit.PURPLE, tall), -2.0))
+	tiles.add_child(Kit.tilt(_mode_tile("Progress", "dashboard", "Progress", "", Kit.TEAL, tall), 2.0))
 	column.add_child(tiles)
-	column.add_child(_big_card("Settings", "cog", "Settings", "Sound, your answers and your save", "RowLater", show_settings, 112))
+	column.add_child(_big_card("Settings", "cog", "Settings", "", "RowLater", show_settings, 112))
 	_show("menu", parts[0])
 
 
@@ -245,22 +245,18 @@ func _daily_block(returning: bool, tall: bool) -> Button:
 	v.add_theme_constant_override("separation", 10)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(v)
-	var kicker := Kit.label("WELCOME BACK" if returning else "DAILY CHALLENGE", "Kicker")
-	kicker.theme_type_variation = "OnColor"
-	kicker.add_theme_font_size_override("font_size", Kit.SMALL)
-	v.add_child(kicker)
-	var title := "Today's four games"
-	if played >= 4:
-		title = "All four played"
+	var title := "Welcome back" if returning else "Daily challenge"
 	var heading := Kit.label(title, "WelcomeBack" if returning else "DailyTitle")
 	heading.theme_type_variation = "OnColor"
 	heading.add_theme_font_size_override("font_size", 54 if tall else 40)
 	v.add_child(heading)
-	var line := "Four short games, one after another"
+	var minutes := int(d.profile.get("minutes", 5))
+	var line := "4 games, about %d minutes" % minutes
+	var started: bool = played > 0 or (d.progress.get("kind", "") == "daily" and int(d.progress.get("day", -1)) == now)
 	if played >= 4:
-		line = "Tap to see today's results"
-	elif played > 0 or (d.progress.get("kind", "") == "daily" and int(d.progress.get("day", -1)) == now):
-		line = "Carry on: %d of 4 played" % played
+		line = "All 4 played"
+	elif started:
+		line = "%d of 4 played" % played
 	var state := Kit.label(line, "State")
 	state.theme_type_variation = "OnColor"
 	state.add_theme_font_size_override("font_size", Kit.BODY - 2)
@@ -294,7 +290,7 @@ func _daily_block(returning: bool, tall: bool) -> Button:
 	var go_text := "Start  →"
 	if played >= 4:
 		go_text = "See results"
-	elif line.begins_with("Carry on"):
+	elif started:
 		go_text = "Carry on  →"
 	var go := Kit.label(go_text, "DailyGoText")
 	go.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -450,10 +446,11 @@ func _mode_tile(node_name: String, picture: String, title_text: String, line: St
 	t.theme_type_variation = "OnColor"
 	t.add_theme_font_size_override("font_size", 40)
 	v.add_child(t)
-	var l := Kit.label(line, "State")
-	l.theme_type_variation = "OnColor"
-	l.add_theme_font_size_override("font_size", Kit.SMALL)
-	v.add_child(l)
+	if line != "":
+		var l := Kit.label(line, "State")
+		l.theme_type_variation = "OnColor"
+		l.add_theme_font_size_override("font_size", Kit.SMALL)
+		v.add_child(l)
 	return b
 
 
@@ -513,11 +510,12 @@ func _big_card(node_name: String, picture: String, title_text: String, line: Str
 	name_label.add_theme_font_size_override("font_size", 34)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.add_child(name_label)
-	var state := Kit.label(line, "State")
-	state.theme_type_variation = "Muted"
-	state.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	state.add_theme_font_size_override("font_size", Kit.SMALL + 2)
-	words.add_child(state)
+	if line != "":
+		var state := Kit.label(line, "State")
+		state.theme_type_variation = "Muted"
+		state.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		state.add_theme_font_size_override("font_size", Kit.SMALL + 2)
+		words.add_child(state)
 	row.add_child(inside)
 	return row
 
@@ -709,7 +707,7 @@ func _show_intro(step: Dictionary) -> void:
 	inner.add_child(circle)
 	stage.add_child(ripple)
 	v.add_child(stage)
-	var count := Kit.label(("GAME %d OF %d" % [session.index + 1, session.plan.size()]) if session.plan.size() > 1 else "", "IntroCount")
+	var count := Kit.label(("Game %d of %d" % [session.index + 1, session.plan.size()]) if session.plan.size() > 1 else "", "IntroCount")
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	count.theme_type_variation = "Strong"
 	count.add_theme_color_override("font_color", ink)
@@ -719,10 +717,6 @@ func _show_intro(step: Dictionary) -> void:
 	name_label.theme_type_variation = "Huge"
 	name_label.add_theme_color_override("font_color", ink)
 	v.add_child(name_label)
-	var how := Kit.label(str(INTRO_LINES.get(game, "")), "IntroLine")
-	how.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	how.add_theme_color_override("font_color", ink)
-	v.add_child(how)
 	v.add_child(Kit.spacer())
 	var go := Kit.button("Start", "Start", func():
 		_intro_for = session.index
@@ -736,12 +730,6 @@ func _show_intro(step: Dictionary) -> void:
 	_show("intro", root_c)
 
 
-const INTRO_LINES := {
-	"sequence": "Watch the tiles light up, then tap them in the same order.",
-	"find": "Find each country on the map. Pinch to zoom.",
-	"word": "Meet today's word, then answer a few questions.",
-	"lesson": "Take a guess, read a few short cards, then two questions.",
-}
 
 
 func _on_round_finished(result: Dictionary) -> void:
@@ -811,8 +799,6 @@ func show_practice() -> void:
 	for area in Profile.area_order(store.data.profile, DailyPlan.AREA_ORDER):
 		if not areas.has(area):
 			continue
-		var heading := Kit.small(Names.area(area), "Area_" + area)
-		column.add_child(heading)
 		var games: Array = areas[area]
 		games.sort()
 		for game in games:
@@ -1193,7 +1179,7 @@ func _export_to(chosen: bool, paths: PackedStringArray, _filter: int) -> void:
 		return
 	var file := FileAccess.open(paths[0], FileAccess.WRITE)
 	if file == null:
-		_status("Couldn't save the file there.")
+		_status("Couldn't save there. Try another folder.")
 		return
 	file.store_string(store.export_text())
 	file.close()

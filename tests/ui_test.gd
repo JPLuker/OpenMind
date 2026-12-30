@@ -293,8 +293,8 @@ func _first_launch() -> void:
 	app.show_menu()
 	await frames()
 	await press("Practice")
-	var first_area: Node = app.screen.find_child("Column", true, false).get_children().filter(func(c): return c.name.begins_with("Area_"))[0]
-	check(first_area.name == "Area_maps", "Practice lists picked areas first")
+	var first_row: Node = app.screen.find_child("Column", true, false).get_children().filter(func(c): return c.name.begins_with("Row_"))[0]
+	check(first_row.name == "Row_find", "Free play lists picked areas first")
 	app.show_menu()
 	await frames()
 	await press("Settings")

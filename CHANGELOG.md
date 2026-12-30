@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.18 (2026-12-30)
+- Text pass by DESIGN.md A2 ("say less") and A12 (No Slop) and VOICE.md (Joseph: "Deslop run for the text please"). On screen, text now only labels, reports state or helps you act.
+- Daily block: the DAILY CHALLENGE label over the heading is gone; the heading is "Daily challenge" (or "Welcome back"). The line under it is the state: "4 games, about 5 minutes", "1 of 4 played" or "All 4 played". "Four short games, one after another" and "Tap to see today's results" are gone; the button already says Start, Carry on or See results.
+- Free play and Progress tiles and the Settings row lost their descriptions. Free play no longer repeats each area's name over its one game.
+- The "Game 1 of 4" screen no longer explains the game; each game still teaches itself in its first round.
+- Lessons: the Lesson, Question and Trivia labels are gone (Take a guess, New word and Review stay, because they tell you something). "The lesson explains it." after a guess is gone. "You were sure, so this one comes back tomorrow." is now "This one comes back tomorrow."
+- Export save error says what to do: "Couldn't save there. Try another folder."
+- Names stay [Placeholder] and draft lessons stay [Draft]; those are Joseph's.
+
 ## 0.4.17 (2026-12-30)
 - The Daily block no longer lists the four games (Joseph: "If it's the same every day they don't need listed"). It shows how far through today you are as a bar in four parts, today's word and today's lesson on white cards (the lesson until it's played), and this week Sunday to Saturday with a tick on each day trained and a ring on today.
 

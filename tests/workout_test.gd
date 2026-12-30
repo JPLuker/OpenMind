@@ -128,7 +128,7 @@ func _full_day() -> void:
 	check(find("Result4") != null and find("Result5") == null, "one line per area")
 	await press("Back")
 	check(app.screen_name == "menu", "results go back to the menu")
-	check(_state("Daily").contains("results"), "the daily challenge offers today's results")
+	check(_state("Daily") == "All 4 played", "the daily challenge shows all four played")
 	await press("Daily")
 	check(app.screen_name == "results", "today's results reopen")
 
@@ -150,7 +150,7 @@ func _resume_mid_round() -> void:
 	await frames()
 	var before: Dictionary = r.state()
 	await open(day)
-	check(_state("Daily").begins_with("Carry on"), "the daily challenge offers to carry on")
+	check(_state("Daily").ends_with("of 4 played"), "the daily challenge shows how far you got")
 	await press("Daily")
 	var again := find("Round")
 	check(again.game == game, "same round after a restart (%s)" % game)
