@@ -114,6 +114,9 @@ func _run() -> void:
 
 func _full_day() -> void:
 	await open(DAY1, true)
+	check(find("Daily") != null and find("Workout") == null, "the menu offers modes; the daily challenge is one of them")
+	await press("Daily")
+	check(app.screen_name == "daily", "the daily challenge opens its own screen")
 	await press("Workout")
 	check(app.screen_name == "round", "workout starts with a round")
 	check((find("RoundHeader") as Label).text.begins_with("1 of 4"), "header shows 1 of 4")
@@ -126,7 +129,8 @@ func _full_day() -> void:
 	check((find("Streak") as Label).text == "Streak: 1 day", "streak shows 1 day")
 	check(find("Result4") != null and find("Result5") == null, "one line per area")
 	await press("Back")
-	check((find("Workout") as Button).text == "Today's results", "menu offers today's results")
+	check(app.screen_name == "daily", "results go back to the daily challenge")
+	check((find("Workout") as Button).text == "Today's results", "daily challenge offers today's results")
 	await press("Workout")
 	check(app.screen_name == "results", "today's results reopen")
 
@@ -134,6 +138,7 @@ func _full_day() -> void:
 func _resume_mid_round() -> void:
 	var day := DAY1 + 1
 	await open(day)
+	await press("Daily")
 	await press("Workout")
 	await play_round(3)
 	# Second round: answer two of five, then the app closes.
@@ -148,7 +153,8 @@ func _resume_mid_round() -> void:
 	await frames()
 	var before: Dictionary = r.state()
 	await open(day)
-	check((find("Workout") as Button).text == "Carry on with today's workout", "menu offers to carry on")
+	await press("Daily")
+	check((find("Workout") as Button).text == "Carry on with today's workout", "daily challenge offers to carry on")
 	await press("Workout")
 	var again := find("Round")
 	check(again.game == game, "same round after a restart (%s)" % game)
@@ -165,7 +171,8 @@ func _missed_day_and_repair() -> void:
 	var today := DAY1 + 3  # DAY1 + 2 is missed
 	await open(today)
 	check(find("StreakLine") == null, "no streak line after a missed day")
-	check(find("Repair") != null, "menu offers the repair")
+	await press("Daily")
+	check(find("Repair") != null, "daily challenge offers the repair")
 	await press("Repair")
 	check((find("RoundHeader") as Label).text.begins_with("1 of 2"), "the catch-up is two rounds")
 	await play_round()
@@ -184,9 +191,14 @@ func _missed_day_and_repair() -> void:
 	check(not _screen_text().contains("Done for today"), "results don't say done for today")
 	# Two missed days can't be repaired; best stays.
 	await open(today + 3)
-	check(find("Repair") == null, "two missed days: no repair")
 	var words := _screen_text().to_lower()
 	check(not words.contains("streak") and not words.contains("lost") and not words.contains("broke") and not words.contains("missed"), "coming back after a break: no streak-loss wording (S8)")
+	await press("Daily")
+	check(find("Repair") == null, "two missed days: no repair")
+	words = _screen_text().to_lower()
+	check(not words.contains("lost") and not words.contains("broke") and not words.contains("missed"), "daily challenge after a break: no loss wording")
+	app.go_back()
+	await frames()
 	await press("Progress")
 	var streak_now := find("Stat_Streak").find_child("Value", true, false) as Label
 	var best := find("Stat_Best").find_child("Value", true, false) as Label

@@ -86,8 +86,18 @@ func go_back() -> void:
 		return
 	if screen_name == "menu":
 		get_tree().quit()
+	elif screen_name in ["round", "results"] and session != null:
+		_leave_round()
 	else:
 		show_menu()
+
+
+## Out of a round or its results: back to where it was started from.
+func _leave_round() -> void:
+	if session != null and session.kind == "practice":
+		show_practice()
+	else:
+		show_daily()
 
 
 ## Portrait lays out on a 720 x 1280 canvas, landscape on 1280 x 720, so text
@@ -168,20 +178,48 @@ func show_menu() -> void:
 	var last := -1
 	for x in d.done:
 		last = maxi(last, int(x))
-	# Top row: the name, and the streak as a yellow tag.
-	var top := HBoxContainer.new()
-	top.name = "TopRow"
-	var app := Kit.title("OpenMind", "AppTitle")
-	app.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	app.autowrap_mode = TextServer.AUTOWRAP_OFF
-	top.add_child(app)
-	if streak > 0:
-		top.add_child(chip("%d-day streak" % streak, "StreakLine"))
-	column.add_child(top)
+	column.add_child(_top_row("OpenMind", streak))
 	# Coming back after a gap gets a welcome, never a lost-streak message
 	# (RESEARCH.md S8).
-	var returning := streak == 0 and last >= 0 and last < now - 1
-	column.add_child(_hero(returning))
+	if streak == 0 and last >= 0 and last < now - 1:
+		column.add_child(_hero(true))
+	# The modes (Joseph, 2026-12-30: the daily challenge is one mode, not the
+	# main menu). Each is a big card that fills the screen.
+	var played := _played_today()
+	var daily_line := "Four short games, one after another"
+	if played >= 4:
+		daily_line = "All four played today"
+	elif played > 0:
+		daily_line = "%d of 4 played today" % played
+	if Streak.repairable_day(d.done, d.repaired, now) >= 0:
+		daily_line += ". Yesterday can still be repaired"
+	var modes := VBoxContainer.new()
+	modes.name = "Modes"
+	modes.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	modes.add_theme_constant_override("separation", 16)
+	modes.add_child(_big_card("Daily", "calendar", "Daily challenge", daily_line, "RowNow", show_daily))
+	modes.add_child(_big_card("Practice", "gamepad", "Free play", "Any game, as much as you like", "RowLater", show_practice))
+	modes.add_child(_big_card("Progress", "dashboard", "Progress", "Your calendar and personal bests", "RowLater", show_progress))
+	modes.add_child(_big_card("Settings", "cog", "Settings", "Sound, your answers and your save", "RowLater", show_settings))
+	column.add_child(modes)
+	_show("menu", parts[0])
+
+
+## The daily challenge: today's four games, then Start, Carry on or Results.
+func show_daily() -> void:
+	var parts := Kit.page()
+	var column: VBoxContainer = parts[1]
+	var d: Dictionary = store.data
+	var now := today()
+	var streak := Streak.current(d.done, d.repaired, now)
+	column.add_child(_top_row("Daily challenge", streak, true))
+	var played := _played_today()
+	var line := "Four short games, one after another"
+	if played >= 4:
+		line = "All four played. Free play is open any time."
+	elif played > 0:
+		line = "%d of 4 played" % played
+	column.add_child(Kit.small(line, "HeroLine"))
 	# Only on a tall screen: on a short window the list would push the buttons off.
 	if get_viewport().get_visible_rect().size.y >= 1100:
 		column.add_child(_today_list())
@@ -195,14 +233,73 @@ func show_menu() -> void:
 	column.add_child(Kit.primary(label, "Workout", show_workout))
 	if Streak.repairable_day(d.done, d.repaired, now) >= 0:
 		column.add_child(Kit.button("Repair yesterday's streak", "Repair", start_repair, "sun"))
-	var row := HBoxContainer.new()
-	row.name = "MenuRow"
-	row.add_theme_constant_override("separation", 16)
-	row.add_child(Kit.button("Practice", "Practice", show_practice))
-	row.add_child(Kit.button("Progress", "Progress", show_progress))
-	row.add_child(Kit.button("Settings", "Settings", show_settings))
-	column.add_child(row)
-	_show("menu", parts[0])
+	_show("daily", parts[0])
+
+
+## A screen's top row: back (on inner screens), the title, and the streak tag.
+func _top_row(title_text: String, streak: int, with_back: bool = false) -> HBoxContainer:
+	var top := HBoxContainer.new()
+	top.name = "TopRow"
+	top.add_theme_constant_override("separation", 12)
+	if with_back:
+		var back := Kit.button("←", "TopBack", show_menu, "quiet")
+		back.custom_minimum_size = Vector2(88, 88)
+		back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		back.add_theme_font_size_override("font_size", 40)
+		back.tooltip_text = "Back"
+		top.add_child(back)
+	var heading := Kit.title(title_text, "AppTitle")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+	heading.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(heading)
+	if streak > 0:
+		var tag := chip("%d-day streak" % streak, "StreakLine")
+		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		top.add_child(tag)
+	return top
+
+
+## A big card button: picture on the left, a name, and a line under it.
+func _big_card(node_name: String, picture: String, title_text: String, line: String, variation: String, action: Callable) -> Button:
+	var row := Button.new()
+	row.name = node_name
+	row.tooltip_text = title_text
+	row.theme_type_variation = variation
+	row.custom_minimum_size.y = 150
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.pressed.connect(action)
+	var inside := MarginContainer.new()
+	inside.name = "Inside"
+	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right"]:
+		inside.add_theme_constant_override("margin_" + side, 28)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 24)
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.add_child(hbox)
+	var pic := Kit.icon(picture, 92)
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hbox.add_child(pic)
+	var words := VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 2)
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_child(words)
+	var name_label := Kit.label(title_text, "Name")
+	name_label.theme_type_variation = "Strong"
+	name_label.add_theme_font_size_override("font_size", 34)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_child(name_label)
+	var state := Kit.label(line, "State")
+	state.theme_type_variation = "Muted"
+	state.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	state.add_theme_font_size_override("font_size", Kit.SMALL + 2)
+	words.add_child(state)
+	row.add_child(inside)
+	return row
 
 
 ## The blue header: today's workout, or a welcome after a gap.
@@ -247,56 +344,18 @@ func _today_list() -> VBoxContainer:
 	var played := _played_today()
 	for i in range(plan.size()):
 		var step: Dictionary = plan[i]
-		var row := Button.new()
-		row.name = "Today%d" % (i + 1)
-		row.tooltip_text = Names.game(step.game)
-		row.custom_minimum_size.y = 150
-		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		# Picture on the left, the name with where you are under it.
-		var inside := MarginContainer.new()
-		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for side in ["left", "right"]:
-			inside.add_theme_constant_override("margin_" + side, 28)
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 24)
-		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		inside.add_child(line)
-		var pic := Kit.icon(Kit.GAME_ART.get(step.game, "light-bulb"), 92)
-		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		line.add_child(pic)
-		var words := VBoxContainer.new()
-		words.alignment = BoxContainer.ALIGNMENT_CENTER
-		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words.add_theme_constant_override("separation", 2)
-		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		line.add_child(words)
-		var name_label := Kit.label(Names.game(step.game), "Name")
-		name_label.theme_type_variation = "Strong"
-		name_label.add_theme_font_size_override("font_size", 32)
-		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		words.add_child(name_label)
-		var state := Kit.label("", "State")
-		state.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		state.add_theme_font_size_override("font_size", Kit.SMALL + 2)
-		words.add_child(state)
+		var picture: String = Kit.GAME_ART.get(step.game, "light-bulb")
+		var row: Button
 		if i < played:
-			row.theme_type_variation = "RowDone"
-			row.pressed.connect(start_practice.bind(step.game))
-			state.text = "✓ Played. Tap to play again"
+			row = _big_card("Today%d" % (i + 1), picture, Names.game(step.game), "✓ Played. Tap to play again", "RowDone", start_practice.bind(step.game))
+			var state := row.find_child("State", true, false) as Label
 			state.theme_type_variation = "GoodText"
-			name_label.add_theme_color_override("font_color", Kit.GOOD_TEXT)
+			(row.find_child("Name", true, false) as Label).add_theme_color_override("font_color", Kit.GOOD_TEXT)
 		elif i == played:
-			row.theme_type_variation = "RowNow"
-			row.pressed.connect(show_workout)
-			state.text = "Up next"
-			state.theme_type_variation = "Tag"
+			row = _big_card("Today%d" % (i + 1), picture, Names.game(step.game), "Up next", "RowNow", show_workout)
+			(row.find_child("State", true, false) as Label).theme_type_variation = "Tag"
 		else:
-			row.theme_type_variation = "RowLater"
-			row.pressed.connect(show_workout)
-			state.text = "%d of %d" % [i + 1, plan.size()]
-			state.theme_type_variation = "Muted"
-		row.add_child(inside)
+			row = _big_card("Today%d" % (i + 1), picture, Names.game(step.game), "%d of %d" % [i + 1, plan.size()], "RowLater", show_workout)
 		list.add_child(row)
 	return list
 
@@ -346,7 +405,7 @@ func start_practice(game: String) -> void:
 ## workout you are, and About.
 func play() -> void:
 	if session.is_done():
-		var heading: String = {"daily": "Workout done", "repair": "Streak repaired", "practice": "Practice"}[session.kind]
+		var heading: String = {"daily": "Workout done", "repair": "Streak repaired", "practice": "Free play"}[session.kind]
 		_show_results(heading, session.results, session.kind)
 		return
 	var step := session.current()
@@ -356,7 +415,7 @@ func play() -> void:
 	var top := HBoxContainer.new()
 	top.name = "TopBar"
 	top.add_theme_constant_override("separation", 8)
-	var stop := Kit.button("✕", "Stop", show_menu, "quiet")
+	var stop := Kit.button("✕", "Stop", _leave_round, "quiet")
 	stop.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	stop.custom_minimum_size = Vector2(88, 88)
 	stop.add_theme_font_size_override("font_size", 44)
@@ -454,15 +513,15 @@ func _show_results(heading: String, results: Array, kind: String) -> void:
 	else:
 		# Play as much as you like (Joseph, 2026-12-29; RESEARCH.md H2), but the
 		# calm way out is the main button.
-		column.add_child(Kit.button("Practice", "Practice", show_practice))
-		column.add_child(Kit.primary("Back to menu", "Back", show_menu))
+		column.add_child(Kit.button("Free play", "Practice", show_practice))
+		column.add_child(Kit.primary("Back", "Back", show_daily))
 	_show("results", parts[0])
 
 
 func show_practice() -> void:
 	var parts := Kit.page()
 	var column: VBoxContainer = parts[1]
-	column.add_child(Kit.title("Practice"))
+	column.add_child(Kit.title("Free play"))
 	var areas := Catalog.by_area()
 	for area in Profile.area_order(store.data.profile, DailyPlan.AREA_ORDER):
 		if not areas.has(area):
@@ -513,6 +572,7 @@ func show_first_launch(step: int = 0) -> void:
 	if step > 0:
 		var back := Kit.button("←", "StepBack", show_first_launch.bind(step - 1), "quiet")
 		back.custom_minimum_size = Vector2(88, 88)
+		back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		back.add_theme_font_size_override("font_size", 40)
 		back.tooltip_text = "Back"
 		top.add_child(back)

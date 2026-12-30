@@ -15,3 +15,7 @@
 | flag-alt.svg | The workout's results |
 | sun.svg | "Why Earth has seasons" lesson cards |
 | cloud.svg | "Why the sky is blue" lesson cards |
+| calendar.svg | Daily challenge (main menu) |
+| gamepad.svg | Free play (main menu) |
+| dashboard.svg | Progress (main menu) |
+| cog.svg | Settings (main menu) |

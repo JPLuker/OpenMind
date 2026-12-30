@@ -2,6 +2,8 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** Where games start, and an age question, left to the research: "Idk figure it out, just check out what the books say and estimate the path from that". Decided as RESEARCH.md B10: play measures it per item; no knowledge or age question for now (0.4.13)
+- **2026-12-30:** A main menu of modes: "I feel like daily challenge should be in a mode sub menu, it looks like you are treating it as the main menu?" (Daily challenge, Free play, Progress, Settings; 0.4.13)
 - **2026-12-30:** Public domain pictures: "Figure out some sort of public domain assets to fill in what's needed" (small-n-flat icons by paomedia, CC0, drawn by hand in 2014; built as 0.4.11)
 - **2026-12-30:** No path on the home screen: "You don't need the level selector", then "This" with a screenshot of the winding path of round steps. Replaced by a plain list of today's four games (0.4.12). 0.4.11 first misread the message and removed the "How much do you know?" question instead; that question stays out unless he asks for it back.
 - **2026-12-30:** More reference for the look: "Here is some more influence" (six Duolingo screenshots; the copies are not in the repo). Taken as layout and feel only: the path home screen, the slim top bar with ✕, the full-width answer bar, big answer grids and the onboarding rows. Built as 0.4.10. Prizes in the pictures (XP, gems, hearts, leagues, quests, chests) stay out, per PHILOSOPHY.md

@@ -80,6 +80,14 @@ func state() -> Dictionary:
 	return {"asked": asked, "score": score, "ids": ids}
 
 
+## Degrees across the first view, by how many spaced right answers you have.
+const SPANS := [25.0, 45.0, 80.0]
+
+
+static func view_step(review: Dictionary, id: String) -> int:
+	return int(review.get(id, {}).get("step", 0))
+
+
 func _ask() -> void:
 	_set_banner("")
 	map.marks.clear()
@@ -89,17 +97,19 @@ func _ask() -> void:
 		return
 	target = ids[asked]
 	prompt.text = Content.country(target).name
-	# Start near the country, so small places are big enough to tap, but off
-	# centre so the middle isn't always the answer. "Just starting" starts
-	# closest; "A lot" starts on the whole world. Pinch to zoom out.
-	var level := int(context.get("level", 1))
+	# How much help the map gives depends on how well you know this country,
+	# measured by play rather than asked (docs/RESEARCH.md B10): new or missed
+	# countries start close up, off centre so the middle isn't always the
+	# answer; each spaced right answer widens the view, and a learned country
+	# starts on the whole world. Pinch to zoom out.
+	var step := view_step(context.get("review", {}), target)
 	var c := Content.country(target)
 	var label: Array = c.get("label", [])
-	if level >= 2 or label.size() < 2:
+	if step >= SPANS.size() or label.size() < 2:
 		map.fit()
 	else:
 		var r := SeededRandom.new(StableHash.of("view:%s:%d" % [target, _day()]))
-		map.show_around(float(label[0]), float(label[1]), [25.0, 35.0][level], r)
+		map.show_around(float(label[0]), float(label[1]), SPANS[step], r)
 	map.queue_redraw()
 
 

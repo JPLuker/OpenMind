@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.13 (2026-12-30)
+- A real main menu (Joseph: "I feel like daily challenge should be in a mode sub menu"). The home screen now shows four big mode cards with pictures: Daily challenge, Free play (any game, as much as you like; this was Practice), Progress and Settings. "Welcome back" shows above them after a gap.
+- Daily challenge has its own screen: back, the streak tag, today's four games as cards, then Start, Carry on or Today's results, and the repair button when yesterday can be repaired. Stop and Back from a daily round or its results return here; from Free play they return to Free play.
+- Where games start is measured by play, not asked (docs/RESEARCH.md B10, from the four books): Find it's map now starts close up on a new or missed country and widens with each spaced right answer, to the whole world once the country is learned. No age question for now.
+- Four more small-n-flat pictures (calendar, game controller, gauge, cog) for the mode cards, CC0 like the others.
+
 ## 0.4.12 (2026-12-30)
 - Home: the winding path of round steps is gone (Joseph: "You don't need the level selector", meaning that path). Today's four games now sit in a full-width list: one big card each with its picture, name and where you are ("Up next", "2 of 4", or "✓ Played. Tap to play again").
 - 0.4.11 took out the "How much do you know?" question after misreading that message. It stays out for now; it can come back if Joseph wants it.

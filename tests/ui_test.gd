@@ -86,7 +86,7 @@ func _run() -> void:
 		var version_label := app.find_child("Version", true, false) as Label
 		check(version_label != null and version_label.text == "v" + Main.read_version(), "%s: version shows in the corner" % where)
 		lint(where + " menu")
-		for button in ["Workout", "Practice", "Progress", "Settings"]:
+		for button in ["Daily", "Practice", "Progress", "Settings"]:
 			await press(button)
 			check(app.screen_name != "menu", "%s: %s opens a screen" % [where, button])
 			lint("%s %s" % [where, button])
@@ -280,6 +280,8 @@ func _first_launch() -> void:
 	check(r.game == "find" and r.ids.size() == 10, "a long workout asks 10 places in a picked area (%d)" % r.ids.size())
 	var find_script: GDScript = load("res://scripts/rounds/find_round.gd")
 	check(find_script.pool_for({}, 2).size() > find_script.pool_for({}, 1).size(), "level 'A lot' starts with more countries")
+	check(find_script.view_step({}, "FRA") == 0, "a new country starts close up")
+	check(find_script.view_step({"FRA": {"step": 3}}, "FRA") >= find_script.SPANS.size(), "a learned country starts on the whole world")
 	app.show_menu()
 	await frames()
 	await press("Practice")
