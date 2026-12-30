@@ -265,16 +265,26 @@ func _daily_block(returning: bool, tall: bool) -> Button:
 	state.theme_type_variation = "OnColor"
 	state.add_theme_font_size_override("font_size", Kit.BODY - 2)
 	v.add_child(state)
+	# How far through today's four: one bar in four parts.
+	var steps := HBoxContainer.new()
+	steps.name = "DailySteps"
+	steps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	steps.add_theme_constant_override("separation", 10)
+	for i in range(plan.size()):
+		var seg := Panel.new()
+		seg.custom_minimum_size = Vector2(0, 16)
+		seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		seg.add_theme_stylebox_override("panel", Kit.box(Color(1, 1, 1, 1.0 if i < played else 0.3), Color.TRANSPARENT, 0, 0, 8))
+		steps.add_child(seg)
+	v.add_child(Kit.gap(6))
+	v.add_child(steps)
 	if tall:
-		# Today's four games, one line each, so the block says what's in it.
-		v.add_child(Kit.gap(12))
-		var list := VBoxContainer.new()
-		list.name = "TodayGames"
-		list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		list.add_theme_constant_override("separation", 14)
-		for i in range(plan.size()):
-			list.add_child(_game_line(str(plan[i].game), i < played, i == played and played < 4))
-		v.add_child(list)
+		# What's new today, since the four games are the same each day.
+		v.add_child(Kit.gap(14))
+		v.add_child(_today_preview(plan, played))
+		v.add_child(Kit.spacer())
+		v.add_child(_week_row(fill))
 	v.add_child(Kit.spacer())
 	var cta := PanelContainer.new()
 	cta.name = "DailyGo"
@@ -296,59 +306,108 @@ func _daily_block(returning: bool, tall: bool) -> Button:
 	return b
 
 
-## One of today's games on the daily block, as a line: its picture, its
-## name, and Played or Next.
-func _game_line(game: String, played: bool, next: bool) -> Control:
-	var h := HBoxContainer.new()
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", 18)
-	h.add_child(_game_dot(game, played, next))
-	var n := Kit.label(Names.game(game), "GameName")
-	n.theme_type_variation = "OnColor"
-	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	n.add_theme_font_size_override("font_size", Kit.BODY)
-	h.add_child(n)
-	if played or next:
-		var tag := Kit.label("Played" if played else "Next", "GameState")
-		tag.theme_type_variation = "OnColor"
-		tag.autowrap_mode = TextServer.AUTOWRAP_OFF
-		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		tag.size_flags_horizontal = Control.SIZE_SHRINK_END
-		tag.add_theme_font_size_override("font_size", Kit.SMALL)
-		h.add_child(tag)
-	return h
+## Today's word and today's lesson on white cards. The lesson shows only
+## before it's played, because the next one is picked once it's done.
+const LESSONS_ROUND := preload("res://scripts/rounds/lessons_round.gd")
 
 
-## One of today's games on the daily block: its picture on a white circle, a
-## yellow ring if it's next, a green tick if played.
-func _game_dot(game: String, played: bool, next: bool) -> Control:
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(92, 92)
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var c := PanelContainer.new()
-	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.add_theme_stylebox_override("panel", Kit.box(Color.WHITE, Kit.SUN, 6 if next else 0, 6 if next else 0, 48))
-	var centre := CenterContainer.new()
-	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	centre.add_child(Kit.icon(Kit.GAME_ART.get(game, "light-bulb"), 56))
-	c.add_child(centre)
-	holder.add_child(c)
-	if played:
-		var tick := PanelContainer.new()
-		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tick.add_theme_stylebox_override("panel", Kit.box(Kit.GOOD, Color.WHITE, 4, 4, 26))
-		tick.position = Vector2(-10, -10)
-		tick.custom_minimum_size = Vector2(42, 42)
-		var mark := Kit.label("✓", "Tick")
-		mark.theme_type_variation = "OnColor"
-		mark.autowrap_mode = TextServer.AUTOWRAP_OFF
+func _today_preview(plan: Array, played: int) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "Today"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 14)
+	var word := Content.word_for_day(today())
+	if not word.is_empty():
+		row.add_child(_preview_card("TodayWord", "Today's word", str(word.word)))
+	for i in range(plan.size()):
+		if plan[i].game == "lesson" and i >= played:
+			var reviews: Dictionary = store.data.review
+			var l: Dictionary = LESSONS_ROUND.next_lesson(reviews.get(plan[i].area, {}))
+			if not l.is_empty():
+				var title: String = l.title + ("" if l.get("approved", false) else " [Draft]")
+				row.add_child(_preview_card("TodayLesson", "Today's lesson", title))
+	return row
+
+
+func _preview_card(node_name: String, caption: String, text: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.name = node_name
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := Kit.box(Color.WHITE, Color.TRANSPARENT, 0, 0, 26)
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 14
+	style.content_margin_bottom = 16
+	p.add_theme_stylebox_override("panel", style)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 2)
+	p.add_child(v)
+	var c := Kit.small(caption, "Caption")
+	v.add_child(c)
+	var t := Kit.label(text, "Text")
+	t.theme_type_variation = "Strong"
+	t.add_theme_font_size_override("font_size", 34 if node_name == "TodayWord" else Kit.BODY)
+	v.add_child(t)
+	return p
+
+
+## This week, Sunday to Saturday, on the daily block: a tick on each day
+## trained, a circle on a repaired day, a yellow ring round today.
+func _week_row(fill: Color) -> Control:
+	var now := today()
+	var weekday := Day.weekday(now)
+	var done := {}
+	for x in store.data.done:
+		done[int(x)] = true
+	var repaired := {}
+	for x in store.data.repaired:
+		repaired[int(x)] = true
+	var box := VBoxContainer.new()
+	box.name = "Week"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 10)
+	var heading := Kit.label("This week", "WeekHeading")
+	heading.theme_type_variation = "OnColor"
+	heading.add_theme_font_size_override("font_size", Kit.SMALL)
+	box.add_child(heading)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
+	var letters := ["S", "M", "T", "W", "T", "F", "S"]
+	for i in range(7):
+		var day := now - weekday + i
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_theme_constant_override("separation", 6)
+		var letter := Kit.label(letters[i], "Weekday")
+		letter.theme_type_variation = "OnColor"
+		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		letter.autowrap_mode = TextServer.AUTOWRAP_OFF
+		letter.add_theme_font_size_override("font_size", Kit.SMALL)
+		col.add_child(letter)
+		var trained := done.has(day)
+		var mended := repaired.has(day)
+		var circle := PanelContainer.new()
+		circle.custom_minimum_size = Vector2(68, 68)
+		circle.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		circle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var face := Color.WHITE if trained or mended else Color(1, 1, 1, 0.22)
+		var ring := 5 if day == now else 0
+		circle.add_theme_stylebox_override("panel", Kit.box(face, Kit.SUN, ring, ring, 34))
+		var mark := Kit.label("✓" if trained else ("○" if mended else ""), "DayMark")
+		mark.theme_type_variation = "Strong"
+		mark.add_theme_color_override("font_color", fill.darkened(0.1))
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		tick.add_child(mark)
-		holder.add_child(tick)
-	return holder
+		mark.autowrap_mode = TextServer.AUTOWRAP_OFF
+		circle.add_child(mark)
+		col.add_child(circle)
+		row.add_child(col)
+	return box
 
 
 ## A colour tile for a mode: a picture on a white circle, the name, a line.

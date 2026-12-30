@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.17 (2026-12-30)
+- The Daily block no longer lists the four games (Joseph: "If it's the same every day they don't need listed"). It shows how far through today you are as a bar in four parts, today's word and today's lesson on white cards (the lesson until it's played), and this week Sunday to Saturday with a tick on each day trained and a ring on today.
+
 ## 0.4.16 (2026-12-30)
 - The Daily block's empty middle is filled: today's four games as a list, each with its picture, its name, and Played or Next. The title stays "Today's four games" part way through; the line under it says how many are played.
 
