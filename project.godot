@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="OpenMind"
-config/version="0.4.7"
+config/version="0.4.8"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/low_processor_mode=true

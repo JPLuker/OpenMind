@@ -1,6 +1,6 @@
 # OpenMind's design philosophy
 
-**Status: draft for Joseph's review (0.4.7).** Nothing here is final until he says so.
+**Status: settled.** Joseph approved it on 2026-12-30: "Looks right". Changing a principle needs his yes.
 
 This page says what OpenMind believes about learning and about people's time, and what that means for how the app is built. It comes from reading four books cover to cover (Make It Stick, How We Learn, Uncommon Sense Teaching and Moonwalking with Einstein) on top of the papers in [RESEARCH.md](RESEARCH.md). Everything is in my own words; the few quotes are a sentence or less. Chapter numbers are the books' own. The book files themselves are not in this repo.
 
@@ -98,7 +98,7 @@ The memory-improvement business has a long history of overselling: Renaissance m
 
 ## Does this change 0.4.4?
 
-No. Nothing in 0.4.4 goes against these principles, so it's ready to test as it is. The full read adds weight to changes already proposed in RESEARCH.md, and adds one new one. All of them wait for Joseph's yes and none blocks testing:
+No. Nothing in 0.4.4 goes against these principles, so it's the build to test. The full read adds weight to changes already proposed in RESEARCH.md, and adds one new one. All of them wait for Joseph's yes and none blocks testing:
 
 - **B3, look-alike wrong answers** (principle 5). Words currently picks its wrong answers at random.
 - **B1, guess before the word card** (principle 3). Words currently shows the card first.

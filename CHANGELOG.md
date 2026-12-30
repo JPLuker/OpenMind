@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.8 (2026-12-30)
+- Docs only: Joseph approved the design philosophy ("Looks right"), so docs/PHILOSOPHY.md is marked settled. 0.4.4 is the build to test.
+
 ## 0.4.7 (2026-12-30)
 - Docs only, no app changes; 0.4.4 stays the build to test. Read all four books cover to cover and wrote OpenMind's design philosophy (docs/PHILOSOPHY.md) for Joseph's review. RESEARCH.md gains the rest of the books' findings and one new proposal, B9 (a recap question at the end of each lesson).
 

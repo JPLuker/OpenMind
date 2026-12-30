@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** Design philosophy approved: "Looks right" (docs/PHILOSOPHY.md is settled; next is his fun test of 0.4.4)
 - **2026-12-30:** Philosophy before testing: "finish reading them since it doesn't make sense for me to test until we have a philosophy down" (all four books read cover to cover; docs/PHILOSOPHY.md drafted for his review)
 - **2026-12-30:** Books for research: "here are books for research" (full-text copies of Make It Stick, How We Learn, Uncommon Sense Teaching and Moonwalking with Einstein; findings in RESEARCH.md in my own words; the copies are not in the repo)
 - **2026-12-29:** An About button on each game: "Can we also have a little information button that talks about what each activity helps with with some actual cited sources?" (data/info.json; claims kept to what RESEARCH.md supports)
