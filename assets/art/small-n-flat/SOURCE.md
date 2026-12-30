@@ -19,3 +19,8 @@
 | gamepad.svg | Free play (main menu) |
 | dashboard.svg | Progress (main menu) |
 | cog.svg | Settings (main menu) |
+| flag.svg | Whose flag |
+| institution.svg | Capitals |
+| notepad.svg | Recall |
+| house.svg | Memory palace |
+| calculator.svg | Quick math |

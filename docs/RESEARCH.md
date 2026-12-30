@@ -150,7 +150,7 @@ Each rule names the finding it rests on. Rules marked **new** change the roadmap
 - **F1: honest framing.** These games train themselves. No text in the app or on any page says they improve memory, intelligence or protect against decline. *(Simons 2016; Sala 2019; FTC 2016)*
 - **F2: start small.** Sequence and Recall start near four items and grow with you. *(Cowan 2001)*
 - **F4 (new): the numbers describe the games, never you.** Progress shows "share right" on each game, never "your memory improved". Getting better at a repeated test is mostly practice at that test. *(Kable 2017; Melby-Lervåg 2016)*
-- **F3 (proposed, now stronger): a memory-palace game.** Teach the method of loci, a technique with evidence of lasting gains on word lists: place items along a route you know, then walk it back. A real skill you can use outside the app, and the one trained memory skill here with a lasting gain in a controlled trial; working-memory training in the same trial did nothing. Needs Joseph's yes and his art for any places shown. *(Dresler 2017, full text)*
+- **F3 (Joseph's yes 2026-12-30: "Do all five"; built in 0.4.20): a memory-palace game.** Teach the method of loci, a technique with evidence of lasting gains on word lists: place items along a route you know, then walk it back. A real skill you can use outside the app, and the one trained memory skill here with a lasting gain in a controlled trial; working-memory training in the same trial did nothing. Needs Joseph's yes and his art for any places shown. *(Dresler 2017, full text)*
 
 ### Word of the day
 - **V1:** the definition is shown once; from then on you meet the word by answering (pick the meaning, fill the blank). *(Testing effect)*

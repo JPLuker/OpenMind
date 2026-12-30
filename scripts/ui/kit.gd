@@ -46,13 +46,19 @@ const TEAL := Color("0b6e6d")
 const CORAL := Color("c23b22")
 
 
+## Each area has one colour, and its games share it.
+const AREA_COLOR := {"memory": PURPLE, "maps": TEAL, "words": CORAL, "lessons": AMBER}
+
+
 static func game_color(game: String) -> Color:
-	return GAME_COLOR.get(game, PRIMARY)
+	if GAME_COLOR.has(game):
+		return GAME_COLOR[game]
+	return AREA_COLOR.get(Catalog.area_of(game), PRIMARY)
 
 
 ## Text that sits on a game's colour.
 static func on_game(game: String) -> Color:
-	return INK if game == "lesson" else Color.WHITE
+	return INK if game_color(game) == AMBER else Color.WHITE
 
 
 const FONT_PATH := "res://assets/fonts/Fredoka.ttf"
@@ -416,7 +422,7 @@ static func gap(height: float) -> Control:
 ## Pictures: public domain (CC0) icons from small-n-flat by paomedia, made by
 ## hand in 2014 (assets/art/small-n-flat, CREDITS in data/credits.json).
 const ART_DIR := "res://assets/art/small-n-flat/"
-const GAME_ART := {"sequence": "puzzle", "find": "globe", "word": "book", "lesson": "light-bulb"}
+const GAME_ART := {"sequence": "puzzle", "find": "globe", "word": "book", "lesson": "light-bulb", "flag": "flag", "capital": "institution", "recall": "notepad", "palace": "house", "math": "calculator"}
 
 
 static func picture(file: String) -> Texture2D:

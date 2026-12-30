@@ -11,7 +11,7 @@ func _run() -> void:
 	_sources()
 	# Plain working names on screen (Joseph, 2026-12-30), still listed as his to write.
 	check(Names.game("find") == "Find it" and Names.area("maps") == "Maps", "names show plainly")
-	check(Names.unwritten().size() == 8, "names.json still lists the 8 names Joseph hasn't written")
+	check(Names.unwritten().size() == 13, "names.json still lists the 13 names Joseph hasn't written")
 	await _map_taps()
 	_words()
 	_trivia_and_lessons()

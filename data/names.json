@@ -9,6 +9,11 @@
   "games": {
     "sequence": {"label": "Sequence", "final": false},
     "find": {"label": "Find it", "final": false},
+    "flag": {"label": "Whose flag", "final": false},
+    "capital": {"label": "Capitals", "final": false},
+    "recall": {"label": "Recall", "final": false},
+    "palace": {"label": "Memory palace", "final": false},
+    "math": {"label": "Quick math", "final": false},
     "word": {"label": "Word of the day", "final": false},
     "lesson": {"label": "Lesson and trivia", "final": false}
   }

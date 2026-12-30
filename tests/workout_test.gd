@@ -68,6 +68,12 @@ func play_round(reach: int = 2, right: int = 99) -> void:
 				r.tap(r.sequence[i])
 			levels += 1
 			await frames(1)
+	elif r.has_method("auto_step"):
+		var guard := 0
+		while is_instance_valid(r) and not r.done and guard < 60:
+			guard += 1
+			r.auto_step(right > 0)
+			await frames(1)
 	else:
 		var n := 0
 		var guard := 0
@@ -80,8 +86,8 @@ func play_round(reach: int = 2, right: int = 99) -> void:
 
 ## Answers the question on screen (or reads past a card), then presses Next.
 func answer_one(r: Node, right: bool) -> void:
-	if r.game == "find":
-		r.answer(r.target if right else "")
+	if r.game in ["find", "flag", "capital"]:
+		r.answer(r.country_of(r.target) if right else "")
 		r.next_button.pressed.emit()
 		await frames(1)
 		return

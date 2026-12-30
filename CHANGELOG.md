@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.20 (2026-12-30)
+- Five more games (Joseph: "Do all five"). Memory now has four games and Maps three, so the daily workout changes from day to day: each day picks one game per area, and no game repeats until the others in its area have had a turn.
+- **Whose flag (Maps):** a flag shows; tap its country on the map. 194 flags from flag-icons (MIT).
+- **Capitals (Maps):** a capital shows; tap its country. Capitals named like their country (Monaco, Singapore and three more) are left out.
+- Whose flag and Capitals keep their own review items, and start on a wider view than Find it so the map doesn't give the answer away.
+- **Recall (Memory):** a list of words from Words shows; tap Ready, then tap them back in order from a mix. Starts at four; one more after a perfect list, one fewer after a miss.
+- **Memory palace (Memory):** places along a walk through your own home, with a thing to picture at each, then walk it back. Starts at four places; one more after a perfect walk. No art: the pictures are yours (RESEARCH.md F3, B8).
+- **Quick math (Memory):** sums from four answers, with no clock on screen. Gets a step harder for each round at 80% or more.
+- Color and word is dropped from the plan. Each area's games share its colour. Five more small-n-flat pictures (CC0) for the new games. Each new game has an About panel with its sources.
+
 ## 0.4.19 (2026-12-30)
 - Game and area names show plainly, with no [Placeholder] tag (Joseph: "Plain names for now"). They're still working names for Joseph to replace; `data/names.json` marks each with `"final": false` until he does. Draft lessons still show [Draft].
 

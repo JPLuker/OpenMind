@@ -56,6 +56,15 @@
       "source": "https://github.com/paomedia/small-n-flat",
       "license": "CC0 1.0 (public domain)",
       "name": "Pictures (small-n-flat icons)"
+    },
+    {
+      "path": "data/flags",
+      "covers": true,
+      "origin": "data",
+      "creator": "Panayiotis Lipiridis and the flag-icons contributors",
+      "source": "https://github.com/lipis/flag-icons (flags/4x3)",
+      "license": "MIT",
+      "name": "Flags (flag-icons)"
     }
   ]
 }

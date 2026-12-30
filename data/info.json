@@ -34,6 +34,44 @@
         "Dunlosky et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest.",
         "Metcalfe and Finn (2011). People's hypercorrection of high confidence errors: did they know it all along? Journal of Experimental Psychology: Learning, Memory, and Cognition."
       ]
+    },
+    "flag": {
+      "helps": "Seeing a flag and finding its country yourself is practice testing, and a quick choice with the answer right after is how people learn to tell look-alike things apart. Flags you miss come back the next day; flags you know come back after longer gaps.",
+      "sources": [
+        "Carey (2014). How We Learn, chapter 9 (perceptual learning). Random House.",
+        "Dunlosky et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest.",
+        "Roediger and Karpicke (2006). Test-enhanced learning. Psychological Science."
+      ]
+    },
+    "capital": {
+      "helps": "Recalling which country a capital belongs to, then seeing the answer right away, is practice testing: one of the best-supported ways to learn. Capitals you miss come back the next day, and ones you know come back after longer gaps.",
+      "sources": [
+        "Dunlosky et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest.",
+        "Roediger and Karpicke (2006). Test-enhanced learning. Psychological Science.",
+        "Cepeda et al. (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science."
+      ]
+    },
+    "recall": {
+      "helps": "Playing this makes you better at this game and games like it. Large reviews of memory training find little or no carry-over to everyday memory or intelligence, so it's here as a warm-up, not a treatment. Lists start near four words, about what short-term memory holds.",
+      "sources": [
+        "Melby-Lervåg, Redick and Hulme (2016). Working memory training does not improve performance on measures of intelligence or other measures of far transfer. Perspectives on Psychological Science.",
+        "Simons et al. (2016). Do \"brain-training\" programs work? Psychological Science in the Public Interest.",
+        "Cowan (2001). The magical number 4 in short-term memory. Behavioral and Brain Sciences."
+      ]
+    },
+    "palace": {
+      "helps": "This is the memory palace: you picture things at places along a walk through your own home, then walk it back. It's a method you can use away from the app. In a controlled trial, beginners who practised it for six weeks recalled far longer word lists, and still did four months later; working-memory training in the same trial did not.",
+      "sources": [
+        "Dresler et al. (2017). Mnemonic training reshapes brain networks to support superior memory. Neuron.",
+        "Foer (2011). Moonwalking with Einstein, chapter 5. Penguin."
+      ]
+    },
+    "math": {
+      "helps": "Playing this makes you quicker at sums like these. Large reviews of brain training find little or no carry-over to other skills, so it's here as a warm-up, not a treatment.",
+      "sources": [
+        "Simons et al. (2016). Do \"brain-training\" programs work? Psychological Science in the Public Interest.",
+        "Kable et al. (2017). No effect of commercial cognitive training on brain activity, choice behavior, or cognitive performance. Journal of Neuroscience."
+      ]
     }
   }
 }

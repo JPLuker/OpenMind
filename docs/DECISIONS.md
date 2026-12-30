@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** Five more games: "Do all five" (after the list Whose flag, Capitals, Recall, Memory palace, Quick math, which also dropped Color and word; includes his yes to the memory palace; 0.4.20)
 - **2026-12-30:** Plain working names on screen: "Plain names for now" (asked whether the [Placeholder] tag should stay on game and area names; the no list now says names show plainly and stay his to replace; 0.4.19)
 - **2026-12-30:** A text pass by his guideline standards: "Deslop run for the text please, see internal guideline standards" (DESIGN.md A2 and A12, VOICE.md; 0.4.18)
 - **2026-12-30:** No list of the four games on the Daily block: "If it's the same every day they don't need listed" (0.4.17 shows progress, today's word and lesson, and this week instead)

@@ -7,7 +7,7 @@ Every item in the app's data carries its source and license id. The credits scre
 | Area | Source | What it gives | License | What it asks |
 |---|---|---|---|---|
 | Maps | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | Country and state outlines, later rivers, mountains, oceans | Public domain | Nothing. Credit is optional ("Made with Natural Earth") |
-| Maps | [flag-icons](https://github.com/lipis/flag-icons) | SVG flags for every country | MIT | Keep the license notice |
+| Maps | [flag-icons](https://github.com/lipis/flag-icons) | SVG flags for Whose flag: the 194 UN countries' 4x3 flags, unchanged, in `data/flags/` (commit 800b69b, read 2026-12-30) | MIT | Keep the license notice (`data/flags/LICENSE.txt`) |
 | Maps, trivia | [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) | Capitals and other structured facts | CC0 | Nothing |
 | Words | [Open English WordNet](https://datahub.io/commons/open-english-wordnet/LICENSE) | Definitions, parts of speech, example sentences | CC BY 4.0 (built from Princeton WordNet, which has its own permissive license) | Credit |
 | Words (only where needed) | [Wiktionary](https://en.wiktionary.com/wiki/Wiktionary:COPY) | Better example sentences | CC BY-SA 4.0 and GFDL | Credit, a link back, and the same license on that data file |
@@ -16,7 +16,7 @@ Every item in the app's data carries its source and license id. The credits scre
 | Lessons | Wikipedia | Pages each lesson line is checked against | CC BY-SA 4.0 (not rechecked today) | Credit if text is reused. Lessons are new writing, so the page is a citation, not copied text |
 | Words | Plain-English definitions (`data/word_plain.json`) | Everyday wording and a fresh example for each word | Drafted by Claude for Joseph's approval, like the lessons; each follows the Open English WordNet sense in words.json | Joseph approves or rewrites them |
 | Look | [Fredoka font](https://github.com/google/fonts/tree/main/ofl/fredoka) | The app's typeface (from 0.4.15; Nunito before) | SIL Open Font License 1.1 (read at the source on 2026-12-30) | Keep the license with the font (`assets/fonts/OFL.txt`); don't sell the font alone |
-| Look | [small-n-flat](https://github.com/paomedia/small-n-flat) by paomedia | Twelve icons: the mode cards, today's games, and the pictures on the welcome, word, lesson and results screens | CC0 1.0, public domain (read at the source on 2026-12-30). Drawn by hand in May 2014 | Nothing; credited anyway (assets/art/small-n-flat/SOURCE.md) |
+| Look | [small-n-flat](https://github.com/paomedia/small-n-flat) by paomedia | Seventeen icons: the mode cards, every game's picture, and the pictures on the welcome, word, lesson and results screens | CC0 1.0, public domain (read at the source on 2026-12-30). Drawn by hand in May 2014 | Nothing; credited anyway (assets/art/small-n-flat/SOURCE.md) |
 
 ## How it's built
 

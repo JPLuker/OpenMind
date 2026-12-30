@@ -252,12 +252,13 @@ func _show_card() -> void:
 	choices.add_child(Kit.art([str(q.get("art", "light-bulb"))], "CardArt", 240))
 	var box := Kit.card("Card")
 	box[1].add_child(Kit.label(c.text, "CardText"))
-	box[1].add_child(Kit.small("Source: " + c.source, "CardSource"))
+	if str(c.get("source", "")) != "":
+		box[1].add_child(Kit.small("Source: " + c.source, "CardSource"))
 	choices.add_child(box[0])
 	var dots := Kit.small("%d of %d" % [card_index + 1, cards.size()], "CardCount")
 	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	choices.add_child(dots)
-	next_button.text = "Next" if card_index < cards.size() - 1 else "Questions"
+	next_button.text = "Next" if card_index < cards.size() - 1 else str(q.get("go", "Questions"))
 	next_button.visible = true
 	_set_banner("plain")
 	showing_card = true

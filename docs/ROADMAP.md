@@ -101,10 +101,10 @@ Joseph, 2026-12-29: "Yeah a full 'what do you want from OpenMind' would be great
 
 **Goal:** short, sharp games that train holding things in your head and paying attention, with nothing to read first.
 
-**In scope for 1.0: four games** (original mechanics and looks; nothing copied from any app)
+**In scope for 1.0: four games** (original mechanics and looks; nothing copied from any app). All four built in 0.4.20 (Joseph, 2026-12-30: "Do all five").
 - **Sequence:** tiles light up in order, you repeat it. Grows by one each time you get it right.
 - **Quick math:** simple sums against the clock. Difficulty sets the numbers and the operations.
-- **Color and word:** a color word shows in a different ink color; tap the ink. A version with direction words and arrows works without color.
+- **Memory palace:** places along a walk through your own home, a thing to picture at each, then walk it back (RESEARCH.md F3, B8). Replaces Color and word, which was dropped 2026-12-30 for the weakest research behind it.
 - **Recall:** a short list of numbers or words (from the Words area) shows, then hides, and you rebuild it.
 
 Each game teaches itself in its first round with one line, then never again.
@@ -220,7 +220,7 @@ Considered and not picked: Flutter (strong UI, but no reuse from DistroNet and w
 **In scope for 1.0**
 - Text size, high contrast, reduced motion, and no flashing.
 - **Relaxed mode:** turns off every timer, per game or for all.
-- Color is never the only signal: the map uses patterns as well as fills, and Color and word has its no-color version.
+- Color is never the only signal: the map uses patterns as well as fills.
 - Left-handed layout and full keyboard and controller play on desktop.
 - Screen reader labels on every control.
 - All of it in Settings from the first launch, never unlocked by progress.
@@ -245,7 +245,7 @@ Settled 2026-12-29 (his words are in [DECISIONS.md](DECISIONS.md)):
 
 Still his:
 5. **The streak options** in section 6: repair, rest days, an off switch. The research recommends repair and rest days.
-6. **The memory palace game** (RESEARCH.md F3): add it in M5 or not. Pass 2 read the trial in full: it's the one memory skill here with a lasting, controlled gain.
+6. **The memory palace game** (RESEARCH.md F3): **Answered 2026-12-30: "Do all five"; built in 0.4.20.** Add it in M5 or not. Pass 2 read the trial in full: it's the one memory skill here with a lasting, controlled gain.
 7. **The pitch and the feeling line** (Game Design Philosophy Part 1). `[Placeholder]` until then.
 8. **Names** for the app's four areas and each game. Working labels until then.
 9. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before. **Answered 2026-12-30: "Full visual pass" and "think Duolingo, no ai generated assets".** Built in 0.4.9: OpenMind's own bright, friendly look, made only of colour, shapes and the Nunito typeface. DESIGN.md Part A's accessibility floors still apply.

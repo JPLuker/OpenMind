@@ -6,6 +6,11 @@ extends RefCounted
 const GAMES := {
 	"sequence": {"area": "memory", "script": "res://scripts/rounds/sequence_round.gd"},
 	"find": {"area": "maps", "script": "res://scripts/rounds/find_round.gd"},
+	"flag": {"area": "maps", "script": "res://scripts/rounds/find_round.gd"},
+	"capital": {"area": "maps", "script": "res://scripts/rounds/find_round.gd"},
+	"recall": {"area": "memory", "script": "res://scripts/rounds/recall_round.gd"},
+	"palace": {"area": "memory", "script": "res://scripts/rounds/palace_round.gd"},
+	"math": {"area": "memory", "script": "res://scripts/rounds/math_round.gd"},
 	"word": {"area": "words", "script": "res://scripts/rounds/words_round.gd"},
 	"lesson": {"area": "lessons", "script": "res://scripts/rounds/lessons_round.gd"},
 }

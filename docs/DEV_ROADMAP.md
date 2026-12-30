@@ -162,8 +162,8 @@ Rules for this file:
 
 **Goal:** everything in ROADMAP.md section 2.
 
-- 0.5.0 Whose flag (flag-icons SVGs).
-- 0.5.1 Capitals.
+- 0.5.0 Whose flag (flag-icons SVGs). **Built early, in 0.4.20.**
+- 0.5.1 Capitals. **Built early, in 0.4.20.**
 - 0.5.2 US states: Find it, flags, capitals.
 - 0.5.3 Tap assist for tiny places; the map fills in places you've got right three times.
 - **Done when:** every country and state can be tapped at phone size (test), every flag and capital matches its place (data test), and difficulty bands are checked by a scripted player.
@@ -172,11 +172,11 @@ Rules for this file:
 
 **Goal:** everything in ROADMAP.md section 3.
 
-- 0.6.0 Quick math.
-- 0.6.1 Color and word, with its no-color version.
-- 0.6.2 Recall (numbers, then words from the Words area).
+- 0.6.0 Quick math. **Built early, in 0.4.20,** with no clock on screen (PHILOSOPHY.md: calm, no pressure).
+- ~~0.6.1 Color and word~~ Dropped 2026-12-30 (Joseph: "Do all five", on a list that dropped it for the weakest research).
+- 0.6.2 Recall (words from the Words area). **Built early, in 0.4.20.**
 - 0.6.3 Difficulty that moves with your results, and can be pinned in Settings.
-- 0.6.4 Memory palace game (RESEARCH.md F3), only if Joseph says yes. Needs his art for any places shown.
+- 0.6.4 Memory palace game (RESEARCH.md F3). **Joseph's yes 2026-12-30; built early, in 0.4.20.** No art needed: you picture your own home (B8).
 - **Done when:** each game has a scripted easy-to-hard run, and the no-color version passes with color turned off.
 
 ## M6 Word of the day, full (0.7.x)
