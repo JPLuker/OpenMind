@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.6 (2026-12-30)
+- Docs only: ROADMAP.md decision 10 now shows the first-launch questions as answered.
+
 ## 0.4.5 (2026-12-30)
 - Docs only, no app changes; no new build, so 0.4.4 stays the one to test. Research pass 3: what Make It Stick, How We Learn, Uncommon Sense Teaching and Moonwalking with Einstein add (RESEARCH.md), with eight proposals (B1 to B8) for Joseph in ROADMAP.md decision 11.
 

@@ -251,7 +251,7 @@ Still his:
 8. **Names** for the app's four areas and each game. Working labels until then.
 9. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before.
 10. **New from research pass 2** (RESEARCH.md section 3). Answered 2026-12-29: H5 no, S7 no, S8 yes, H1 widened into the first-launch questions (section 1b); H6 still open.
-    - **H1:** one optional "When will you do your workout?" question at first launch, used only as the reminder's default time.
+     - **H1 (yes, widened):** a full "What do you want from OpenMind?" at first launch (section 1b), built in 0.4.4.
     - **H5 (no):** no done-for-today ending; play as much as you like.
     - **S7 (no):** no "New week. Day 1." line.
     - **S8 (yes):** the return after a missed day gets no lost-streak message, only today's workout and the repair offer.
