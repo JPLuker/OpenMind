@@ -134,6 +134,18 @@ func show_region(region: String) -> void:
 	show_rect(Rect2(top_left, project(b[2], b[3]) - top_left))
 
 
+## Shows a box about `span` degrees wide (as tall as the map box allows)
+## around a point, shifted up to a quarter of the box so the point is rarely
+## right in the middle.
+func show_around(lon: float, lat: float, span: float, r: SeededRandom) -> void:
+	var aspect := size.y / size.x if size.x > 0 else 1.4
+	var w := span / 360.0 * WIDTH
+	var h := w * clampf(aspect, 0.6, 1.8)
+	var centre := project(lon, lat)
+	centre += Vector2((r.below(1000) / 1000.0 - 0.5) * 0.5 * w, (r.below(1000) / 1000.0 - 0.5) * 0.5 * h)
+	show_rect(Rect2(centre - Vector2(w, h) / 2.0, Vector2(w, h)))
+
+
 func _remember_view() -> void:
 	if size.x > 0 and size.y > 0:
 		_view = Rect2(to_map(Vector2.ZERO), size / scale_now())

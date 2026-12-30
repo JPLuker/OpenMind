@@ -37,6 +37,10 @@ const SUN := Color("ffc94a")
 const SUN_EDGE := Color("d99f12")
 const SUN_SOFT := Color("fff1cc")
 
+const NODE_EDGE := Color("c9c1b2")
+## Size of a step on today's path.
+const NODE := 140
+
 const FONT_PATH := "res://assets/fonts/Nunito.ttf"
 
 static var _fonts: Dictionary = {}
@@ -132,6 +136,17 @@ static func theme(scale: float = 1.0) -> Theme:
 	_button_type(t, "TileWrong", BAD_SOFT, BAD, BAD_TEXT, 3)
 	for tile in ["Tile", "TileLit", "TileWrong"]:
 		t.set_font_size("font_size", tile, 72)
+	# Today's path: big round steps, done in green, next in blue, later ones grey.
+	for kind in [["NodeNow", PRIMARY, PRIMARY_EDGE, Color.WHITE], ["NodeDone", GOOD, GOOD_EDGE, Color.WHITE], ["NodeLater", LINE, NODE_EDGE, MUTED]]:
+		_button_type(t, kind[0], kind[1], kind[2], kind[3], 0)
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			var sb: StyleBoxFlat = t.get_stylebox(state, kind[0]).duplicate()
+			sb.set_corner_radius_all(NODE / 2 + 6)
+			if state != "focus" and state != "pressed" and state != "hover_pressed":
+				sb.border_width_bottom = 12
+			t.set_stylebox(state, kind[0], sb)
+		t.set_font_size("font_size", kind[0], 52)
+		t.set_font("font", kind[0], font(900))
 	# Quiet text buttons (Stop, About) for the round's top bar.
 	t.set_type_variation("QuietButton", "Button")
 	var quiet := box(Color.TRANSPARENT)
@@ -174,6 +189,18 @@ static func theme(scale: float = 1.0) -> Theme:
 	frame.content_margin_top = 6
 	frame.content_margin_bottom = 10
 	t.set_stylebox("panel", "MapFrame", frame)
+	# The coloured header on the home screen, like a chapter heading.
+	t.set_type_variation("Hero", "PanelContainer")
+	var hero := box(PRIMARY, PRIMARY_EDGE, EDGE, 0, 26)
+	hero.content_margin_left = 28
+	hero.content_margin_right = 28
+	hero.content_margin_top = 20
+	hero.content_margin_bottom = 20
+	t.set_stylebox("panel", "Hero", hero)
+	# Where Joseph's art will go: an empty frame with a label, never a drawing.
+	t.set_type_variation("ArtSlot", "PanelContainer")
+	var slot := box(PRIMARY_SOFT, PRIMARY, 3, 3, 26)
+	t.set_stylebox("panel", "ArtSlot", slot)
 	t.set_type_variation("Sheet", "PanelContainer")
 	t.set_stylebox("panel", "Sheet", box(BG, Color.TRANSPARENT, 0, 0, 0))
 	# Labels.
@@ -190,6 +217,13 @@ static func theme(scale: float = 1.0) -> Theme:
 	t.set_type_variation("GoodText", "Label")
 	t.set_font("font", "GoodText", font(800))
 	t.set_color("font_color", "GoodText", GOOD_TEXT)
+	t.set_type_variation("OnColor", "Label")
+	t.set_font("font", "OnColor", font(800))
+	t.set_color("font_color", "OnColor", Color.WHITE)
+	t.set_type_variation("Tag", "Label")
+	t.set_font("font", "Tag", font(900))
+	t.set_font_size("font_size", "Tag", roundi(SMALL * scale))
+	t.set_color("font_color", "Tag", PRIMARY_EDGE)
 	t.set_type_variation("BadText", "Label")
 	t.set_font("font", "BadText", font(800))
 	t.set_color("font_color", "BadText", BAD_TEXT)
@@ -214,13 +248,18 @@ static func theme(scale: float = 1.0) -> Theme:
 	return t
 
 
+## The answer bar: square, and drawn out past the column to both edges and
+## the bottom of the screen, so it reads as one full-width bar.
 static func _banner(fill: Color, edge: Color) -> StyleBoxFlat:
-	var s := box(fill, edge, 0, 0, 26)
+	var s := box(fill, edge, 0, 0, 0)
 	s.border_width_top = 4
-	s.content_margin_left = 28
-	s.content_margin_right = 28
-	s.content_margin_top = 20
-	s.content_margin_bottom = 20
+	s.content_margin_left = 4
+	s.content_margin_right = 4
+	s.content_margin_top = 24
+	s.content_margin_bottom = 8
+	s.expand_margin_left = 2000
+	s.expand_margin_right = 2000
+	s.expand_margin_bottom = 400
 	return s
 
 
@@ -353,3 +392,24 @@ static func gap(height: float) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(0, height)
 	return c
+
+
+## A labelled empty frame where Joseph's own art goes later.
+static func art_slot(what: String, node_name: String, height: int = 200) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.theme_type_variation = "ArtSlot"
+	p.name = node_name
+	p.custom_minimum_size.y = height
+	var l := label("[Art placeholder]\n" + what, node_name + "Label")
+	l.theme_type_variation = "Tag"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	return p
+
+
+## A small coloured tag above a question, naming the game.
+static func tag(text: String, node_name: String = "") -> Label:
+	var l := label(text.to_upper(), node_name)
+	l.theme_type_variation = "Tag"
+	return l

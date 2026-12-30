@@ -41,9 +41,9 @@ func _question_for(id: String) -> Dictionary:
 		if same.size() < 3:
 			same = others
 		var options := [w.word] + QuizRound.distractors(w.word, same.map(func(x): return x.word), 3, r)
-		return {"id": id, "prompt": "Which word fits?\n\"%s\"" % blank, "answer": w.word, "options": r.shuffle(options), "note": w.definition, "review_id": wid}
+		return {"id": id, "prompt": "Which word fits?\n\"%s\"" % blank, "answer": w.word, "options": r.shuffle(options), "note": w.definition, "review_id": wid, "tag": "New word" if wid == Content.word_for_day(_day()).get("id", "") else "Review"}
 	var defs := QuizRound.distractors(w.definition, others.map(func(x): return x.definition), 3, r)
-	return {"id": id, "prompt": "What does \"%s\" mean?" % w.word, "answer": w.definition, "options": r.shuffle([w.definition] + defs), "note": "\"%s\"" % w.example, "review_id": wid}
+	return {"id": id, "prompt": "What does \"%s\" mean?" % w.word, "answer": w.definition, "options": r.shuffle([w.definition] + defs), "note": "\"%s\"" % w.example, "review_id": wid, "tag": "New word" if wid == Content.word_for_day(_day()).get("id", "") else "Review"}
 
 
 static func _blank(example: String, word_text: String) -> String:
@@ -62,6 +62,7 @@ func _before_questions() -> void:
 	add_child(card)
 	var box := Kit.card("WordBox")
 	card.add_child(Kit.gap(8))
+	card.add_child(Kit.art_slot("A picture for today's word", "WordArt", 220))
 	card.add_child(box[0])
 	var inner: VBoxContainer = box[1]
 	var heading := Kit.small("Today's word", "CardHeading")
@@ -77,6 +78,8 @@ func _before_questions() -> void:
 	var example := Kit.label("\"%s\"" % word.example, "Example")
 	example.theme_type_variation = "Muted"
 	inner.add_child(example)
+	if word.get("plain", false):
+		inner.add_child(Kit.small("Plain wording: a draft for approval. Meaning from Open English WordNet.", "DraftNote"))
 	card.add_child(Kit.spacer())
 	if _voice() != "":
 		card.add_child(Kit.button("Hear it", "HearIt", func(): DisplayServer.tts_speak(word.word, _voice())))

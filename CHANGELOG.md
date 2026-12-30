@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.10 (2026-12-30)
+- A second visual pass from Joseph's reference screenshots ("Here is some more influence"). The layout and feel only: no mascot, no Duolingo colours or logo, no XP, gems, hearts, leagues, quests or chests.
+- Home: a blue header ("Today's workout", or "Welcome back" after a gap), the streak tag at the top, and today's four games as a winding path of big round steps. Played steps turn green with ✓ and replay as practice; the next one is blue.
+- Questions: a ✕ and a thicker progress bar at the top, a small tag naming the kind of question (New word, Review, Lesson, Trivia), and the right-or-wrong bar now runs the full width of the screen at the bottom.
+- Four short answers sit in a big two-by-two grid.
+- First launch: a progress bar with back and Skip at the top, big left-aligned answer rows, and one Continue button. Picking a length or level no longer jumps ahead; Continue does.
+- Labelled empty frames mark where Joseph's art goes: the welcome screen, today's word, each lesson card and the workout's results. Nothing is drawn in them.
+- Find it starts closer to the country (about 25 degrees across for "Just starting", 35 for "Some"), placed off centre so the middle isn't always the answer.
+- Word definitions: plain-English drafts for all 30 words (data/word_plain.json), waiting for Joseph's approval. The word card says they're drafts. The dictionary meaning stays in words.json as the source.
+
 ## 0.4.9 (2026-12-30)
 - A full visual pass, asked for by Joseph: "Full visual pass" and "think Duolingo, no ai generated assets". Bright, friendly and calm, made only of colour, shapes and type. No mascot, no gems or prizes, and no art drawn by AI or by code.
 - New look: the Nunito typeface (SIL Open Font License), a warm off-white background, white cards, and chunky rounded buttons with a darker bottom edge that press down when tapped. Every text colour pair is 4.5:1 or better (tools/check_contrast.py runs in the tests).

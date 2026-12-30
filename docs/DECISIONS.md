@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** More reference for the look: "Here is some more influence" (six Duolingo screenshots; the copies are not in the repo). Taken as layout and feel only: the path home screen, the slim top bar with ✕, the full-width answer bar, big answer grids and the onboarding rows. Built as 0.4.10. Prizes in the pictures (XP, gems, hearts, leagues, quests, chests) stay out, per PHILOSOPHY.md
 - **2026-12-30:** The look: "think Duolingo, no ai generated assets" (the feel only: bright friendly colours, chunky rounded buttons, clear green and red feedback, playful clean type. No mascot, none of Duolingo's colours or branding, no gems, XP or leagues. Shapes, colour and type only, with labelled placeholders for his art)
 - **2026-12-30:** "Full visual pass" (after the 0.4.4 screenshots; theme, full-screen layouts, Sequence tiles, map zoom, right and wrong feedback, welcome back; built as 0.4.9)
 - **2026-12-30:** Screenshots before testing: "show me screenshots, we need to make sure visuals are good"

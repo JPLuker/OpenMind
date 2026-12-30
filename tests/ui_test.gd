@@ -250,8 +250,11 @@ func _first_launch() -> void:
 	await press("Next")
 	lint("phone first launch minutes")
 	await press("Minutes10")
+	check((node("Minutes10") as Button).button_pressed, "a picked length shows as picked")
+	await press("Next")
 	lint("phone first launch level")
 	await press("Level2")
+	await press("Next")
 	check(app.screen_name == "menu", "the last answer lands on the menu")
 	p = app.store.data.profile
 	check(p.areas == ["maps"] and int(p.minutes) == 10 and int(p.level) == 2, "answers are saved (%s)" % str(p))

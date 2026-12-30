@@ -164,23 +164,29 @@ func show_menu() -> void:
 	var column: VBoxContainer = parts[1]
 	var d: Dictionary = store.data
 	var now := today()
-	column.add_child(Kit.spacer())
-	column.add_child(Kit.huge("OpenMind", "AppTitle"))
 	var streak := Streak.current(d.done, d.repaired, now)
 	var last := -1
 	for x in d.done:
 		last = maxi(last, int(x))
+	# Top row: the name, and the streak as a yellow tag.
+	var top := HBoxContainer.new()
+	top.name = "TopRow"
+	var app := Kit.title("OpenMind", "AppTitle")
+	app.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	app.autowrap_mode = TextServer.AUTOWRAP_OFF
+	top.add_child(app)
 	if streak > 0:
-		column.add_child(chip("%d-day streak" % streak, "StreakLine"))
-	elif last >= 0 and last < now - 1:
-		# Coming back after a gap gets a welcome, never a lost-streak message
-		# (RESEARCH.md S8).
-		column.add_child(Kit.title("Welcome back", "WelcomeBack"))
-	column.add_child(Kit.spacer())
-	# Only on a tall screen: on a short window it would push the buttons off.
+		top.add_child(chip("%d-day streak" % streak, "StreakLine"))
+	column.add_child(top)
+	# Coming back after a gap gets a welcome, never a lost-streak message
+	# (RESEARCH.md S8).
+	var returning := streak == 0 and last >= 0 and last < now - 1
+	column.add_child(_hero(returning))
+	# Only on a tall screen: on a short window the path would push the buttons off.
 	if get_viewport().get_visible_rect().size.y >= 1100:
-		column.add_child(_today_card())
 		column.add_child(Kit.spacer())
+		column.add_child(_today_path())
+	column.add_child(Kit.spacer())
 	var label := "Start today's workout"
 	if d.done.has(now):
 		label = "Today's results"
@@ -199,20 +205,89 @@ func show_menu() -> void:
 	_show("menu", parts[0])
 
 
-## What today's workout holds, one line per game, checked off as you go.
-func _today_card() -> PanelContainer:
-	var c := Kit.card("TodayCard")
-	var inner: VBoxContainer = c[1]
-	inner.add_child(Kit.strong("Today", "TodayHeading"))
-	var session_now := WorkoutSession.daily(store, today())
-	var finished: bool = store.data.done.has(today())
-	for i in range(session_now.plan.size()):
-		var step: Dictionary = session_now.plan[i]
-		var played: bool = finished or i < session_now.index
-		var line := Kit.label(("✓  " if played else "○  ") + Names.game(step.game), "Today%d" % (i + 1))
-		line.theme_type_variation = "GoodText" if played else "Muted"
-		inner.add_child(line)
-	return c[0]
+## The blue header: today's workout, or a welcome after a gap.
+func _hero(returning: bool) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.theme_type_variation = "Hero"
+	p.name = "Hero"
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 4)
+	p.add_child(inner)
+	var played := _played_today()
+	var heading := Kit.label("Welcome back" if returning else "Today's workout", "WelcomeBack" if returning else "HeroTitle")
+	heading.theme_type_variation = "OnColor"
+	heading.add_theme_font_size_override("font_size", 38)
+	inner.add_child(heading)
+	var line := "Today's four games are ready" if returning else "Four short games, one after another"
+	if played >= 4:
+		line = "All four played. Practice is open any time."
+	elif played > 0:
+		line = "%d of 4 played" % played
+	var sub := Kit.label(line, "HeroLine")
+	sub.theme_type_variation = "OnColor"
+	sub.add_theme_font_size_override("font_size", Kit.SMALL + 2)
+	inner.add_child(sub)
+	return p
+
+
+func _played_today() -> int:
+	if store.data.done.has(today()):
+		return 4
+	return WorkoutSession.daily(store, today()).index
+
+
+## Today's games as a winding path of big round steps: played in green (tap to
+## practise it again), the next one in blue, the rest grey.
+func _today_path() -> VBoxContainer:
+	var path := VBoxContainer.new()
+	path.name = "TodayPath"
+	path.add_theme_constant_override("separation", 18)
+	var plan := WorkoutSession.daily(store, today()).plan
+	var played := _played_today()
+	var shifts := [-70, 40, 100, -10]
+	for i in range(plan.size()):
+		var step: Dictionary = plan[i]
+		var row := HBoxContainer.new()
+		row.name = "StepRow%d" % (i + 1)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 0)
+		var shift: int = shifts[i % shifts.size()]
+		var group := VBoxContainer.new()
+		group.add_theme_constant_override("separation", 6)
+		var node := Button.new()
+		node.name = "Step%d" % (i + 1)
+		node.custom_minimum_size = Vector2(Kit.NODE, Kit.NODE)
+		node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var name_label := Kit.label(Names.game(step.game), "StepName%d" % (i + 1))
+		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.add_theme_font_size_override("font_size", Kit.SMALL + 2)
+		if i < played:
+			node.text = "✓"
+			node.theme_type_variation = "NodeDone"
+			node.pressed.connect(start_practice.bind(step.game))
+			name_label.theme_type_variation = "GoodText"
+		elif i == played:
+			node.text = str(i + 1)
+			node.theme_type_variation = "NodeNow"
+			node.pressed.connect(show_workout)
+			name_label.theme_type_variation = "Strong"
+		else:
+			node.text = str(i + 1)
+			node.theme_type_variation = "NodeLater"
+			node.pressed.connect(show_workout)
+			name_label.theme_type_variation = "Muted"
+		group.add_child(node)
+		group.add_child(name_label)
+		var before := Control.new()
+		before.custom_minimum_size.x = maxi(0, shift) * 2
+		var after := Control.new()
+		after.custom_minimum_size.x = maxi(0, -shift) * 2
+		row.add_child(before)
+		row.add_child(group)
+		row.add_child(after)
+		path.add_child(row)
+	return path
 
 
 ## A rounded yellow tag, centered: the streak, a step count.
@@ -270,9 +345,13 @@ func play() -> void:
 	var top := HBoxContainer.new()
 	top.name = "TopBar"
 	top.add_theme_constant_override("separation", 8)
-	var stop := Kit.button("Stop", "Stop", show_menu, "quiet")
+	var stop := Kit.button("✕", "Stop", show_menu, "quiet")
 	stop.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	stop.custom_minimum_size.x = 110
+	stop.custom_minimum_size = Vector2(88, 88)
+	stop.add_theme_font_size_override("font_size", 44)
+	stop.tooltip_text = "Stop"
+	if "accessibility_name" in stop:
+		stop.set("accessibility_name", "Stop")
 	top.add_child(stop)
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -286,7 +365,7 @@ func play() -> void:
 		bar.max_value = session.plan.size()
 		bar.value = session.index + 0.25
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 18)
+		bar.custom_minimum_size = Vector2(0, 26)
 		middle.add_child(bar)
 	var header := Kit.small(where, "RoundHeader")
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -297,6 +376,8 @@ func play() -> void:
 	info.custom_minimum_size.x = 110
 	top.add_child(info)
 	column.add_child(top)
+	# The answer bar runs edge to edge, past the page's margins.
+	parts[0].clip_contents = false
 	var round_node := Catalog.make_round(step.game)
 	column.add_child(round_node)
 	round_node.progressed.connect(func(state: Dictionary): session.save_partial(state))
@@ -320,7 +401,9 @@ func _results_for(day: int, kind: String) -> Array:
 func _show_results(heading: String, results: Array, kind: String) -> void:
 	var parts := Kit.page()
 	var column: VBoxContainer = parts[1]
-	column.add_child(Kit.gap(24))
+	column.add_child(Kit.gap(8))
+	if kind != "practice":
+		column.add_child(Kit.art_slot("A picture for finishing the workout", "ResultsArt", 200))
 	column.add_child(Kit.title(heading, "ResultsTitle"))
 	if kind != "practice":
 		var streak := Streak.current(store.data.done, store.data.repaired, today())
@@ -408,21 +491,47 @@ func show_first_launch(step: int = 0) -> void:
 		_answers = store.data.profile.duplicate(true)
 	var parts := Kit.page()
 	var column: VBoxContainer = parts[1]
-	var steps := Kit.small("%d of 3" % (step + 1), "StepCount")
-	steps.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(steps)
-	column.add_child(Kit.spacer())
+	# Top bar: back, how far through, and skip.
+	var top := HBoxContainer.new()
+	top.name = "StepBar"
+	top.add_theme_constant_override("separation", 12)
+	if step > 0:
+		var back := Kit.button("←", "StepBack", show_first_launch.bind(step - 1), "quiet")
+		back.custom_minimum_size = Vector2(88, 88)
+		back.add_theme_font_size_override("font_size", 40)
+		back.tooltip_text = "Back"
+		top.add_child(back)
+	var bar := ProgressBar.new()
+	bar.name = "StepProgress"
+	bar.max_value = 3
+	bar.value = step + 1
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 26)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(bar)
+	var skip_text := "Skip all" if step == 0 else "Skip"
+	var skip_name := "SkipAll" if step == 0 else "Skip"
+	var skip_to: Callable = _finish_first_launch.bind(true) if step == 0 else (show_first_launch.bind(2) if step == 1 else _finish_first_launch.bind(false))
+	var skip := Kit.button(skip_text, skip_name, skip_to, "quiet")
+	skip.custom_minimum_size = Vector2(120, 88)
+	top.add_child(skip)
+	column.add_child(top)
+	if step == 0:
+		column.add_child(Kit.art_slot("A welcome picture", "WelcomeArt", 220))
+	var questions := ["What do you want from OpenMind?", "How long a workout?", "How much do you know already?"]
+	var ask := Kit.title(questions[step], "StepQuestion")
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	column.add_child(ask)
 	match step:
 		0:
-			column.add_child(Kit.title("What do you want from OpenMind?"))
-			column.add_child(Kit.gap(12))
+			column.add_child(Kit.small("Pick any. Every workout still has all four.", "StepHint"))
 			for area in DailyPlan.AREA_ORDER:
-				var b := Kit.button(WANT_LABELS[area], "Want_" + area, func(): pass)
-				b.toggle_mode = true
+				var b := _option_row(WANT_LABELS[area], "Want_" + area)
 				var mark := func():
 					var on: bool = _answers.areas.has(area)
 					b.set_pressed_no_signal(on)
-					b.text = ("✓ " if on else "") + WANT_LABELS[area]
+					b.text = ("✓  " if on else "") + WANT_LABELS[area]
 				mark.call()
 				b.pressed.connect(func():
 					if _answers.areas.has(area):
@@ -431,34 +540,49 @@ func show_first_launch(step: int = 0) -> void:
 						_answers.areas.append(area)
 					mark.call())
 				column.add_child(b)
-			column.add_child(Kit.spacer())
-			column.add_child(Kit.primary("Next", "Next", show_first_launch.bind(1)))
-			column.add_child(Kit.button("Skip all", "SkipAll", _finish_first_launch.bind(true), "quiet"))
 		1:
-			column.add_child(Kit.title("How long a workout?"))
-			column.add_child(Kit.gap(12))
+			var rows: Array[Button] = []
 			for m in Profile.MINUTES:
-				var b := Kit.button("About %d minutes" % m, "Minutes%d" % m, func():
+				var b := _option_row("About %d minutes" % m, "Minutes%d" % m)
+				rows.append(b)
+				b.set_meta("value", m)
+				b.pressed.connect(func():
 					_answers.minutes = m
-					show_first_launch(2))
-				b.toggle_mode = true
-				b.set_pressed_no_signal(int(_answers.minutes) == m)
+					_mark_rows(rows, m))
 				column.add_child(b)
-			column.add_child(Kit.spacer())
-			column.add_child(Kit.button("Skip", "Skip", show_first_launch.bind(2), "quiet"))
+			_mark_rows(rows, int(_answers.minutes))
 		2:
-			column.add_child(Kit.title("How much do you know already?"))
-			column.add_child(Kit.gap(12))
+			var rows: Array[Button] = []
 			for i in range(Profile.LEVELS.size()):
-				var b := Kit.button(Profile.LEVELS[i], "Level%d" % i, func():
+				var b := _option_row(Profile.LEVELS[i], "Level%d" % i)
+				rows.append(b)
+				b.set_meta("value", i)
+				b.pressed.connect(func():
 					_answers.level = i
-					_finish_first_launch(false))
-				b.toggle_mode = true
-				b.set_pressed_no_signal(int(_answers.level) == i)
+					_mark_rows(rows, i))
 				column.add_child(b)
-			column.add_child(Kit.spacer())
-			column.add_child(Kit.button("Skip", "Skip", _finish_first_launch.bind(false), "quiet"))
+			_mark_rows(rows, int(_answers.level))
+	column.add_child(Kit.spacer())
+	var go: Callable = show_first_launch.bind(step + 1) if step < 2 else _finish_first_launch.bind(false)
+	column.add_child(Kit.primary("Continue" if step < 2 else "Start", "Next", go))
 	_show("first launch", parts[0])
+
+
+## A big answer row for the first-launch questions: text on the left.
+func _option_row(text: String, node_name: String) -> Button:
+	var b := Kit.button(text, node_name, func(): pass)
+	b.toggle_mode = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size.y = 104
+	return b
+
+
+## One pick out of a list: the picked row shows a check and turns blue.
+func _mark_rows(rows: Array[Button], value: int) -> void:
+	for b in rows:
+		var on: bool = int(b.get_meta("value")) == value
+		b.set_pressed_no_signal(on)
+		b.text = ("✓  " if on else "") + b.text.trim_prefix("✓  ")
 
 
 func _finish_first_launch(skip_all: bool) -> void:

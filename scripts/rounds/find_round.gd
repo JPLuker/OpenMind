@@ -89,12 +89,17 @@ func _ask() -> void:
 		return
 	target = ids[asked]
 	prompt.text = Content.country(target).name
-	# Start on the country's part of the world, so small places are big
-	# enough to tap; "A lot" starts on the whole world. Pinch to zoom out.
-	if int(context.get("level", 1)) >= 2:
+	# Start near the country, so small places are big enough to tap, but off
+	# centre so the middle isn't always the answer. "Just starting" starts
+	# closest; "A lot" starts on the whole world. Pinch to zoom out.
+	var level := int(context.get("level", 1))
+	var c := Content.country(target)
+	var label: Array = c.get("label", [])
+	if level >= 2 or label.size() < 2:
 		map.fit()
 	else:
-		map.show_region(str(Content.country(target).get("region", "")))
+		var r := SeededRandom.new(StableHash.of("view:%s:%d" % [target, _day()]))
+		map.show_around(float(label[0]), float(label[1]), [25.0, 35.0][level], r)
 	map.queue_redraw()
 
 

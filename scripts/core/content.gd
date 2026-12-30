@@ -16,8 +16,22 @@ static func world() -> Dictionary:
 	return load_json("world.json")
 
 
+## Words with the plain-English wording (data/word_plain.json) laid over the
+## dictionary's. The dictionary's own definition stays as source_definition.
 static func words() -> Array:
-	return load_json("words.json").get("words", [])
+	if not _cache.has("words_plain"):
+		var plain: Dictionary = load_json("word_plain.json").get("words", {})
+		var out: Array = []
+		for w in load_json("words.json").get("words", []):
+			var merged: Dictionary = w.duplicate()
+			if plain.has(w.id):
+				merged.source_definition = w.definition
+				merged.definition = plain[w.id].plain
+				merged.example = plain[w.id].example
+				merged.plain = true
+			out.append(merged)
+		_cache["words_plain"] = out
+	return _cache["words_plain"]
 
 
 static func trivia() -> Array:

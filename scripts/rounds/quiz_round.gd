@@ -22,6 +22,7 @@ var banner: PanelContainer
 var heading: Label
 var ask_row: HBoxContainer
 var picked_answer := ""
+var tag_label: Label
 var card_index := 0
 var showing_card := false
 
@@ -64,9 +65,10 @@ func begin_questions() -> void:
 ## The question on top, the choices under it, and a banner at the bottom that
 ## says right or not quite, with the button that moves on.
 func _build() -> void:
+	tag_label = Kit.tag("", "QuestionTag")
+	add_child(tag_label)
 	prompt = Kit.strong("", "Prompt")
-	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt.add_theme_font_size_override("font_size", 36)
+	prompt.add_theme_font_size_override("font_size", 38)
 	add_child(prompt)
 	choices = VBoxContainer.new()
 	choices.name = "Choices"
@@ -134,16 +136,44 @@ func _show_question() -> void:
 		return
 	var q := current()
 	prompt.text = q.prompt
+	tag_label.text = str(q.get("tag", "")).to_upper()
+	tag_label.visible = tag_label.text != ""
 	if q.has("cards"):
 		_show_card()
 		return
+	# Four short answers sit in a chunky two-by-two grid; longer ones in a list.
+	var short: bool = q.options.size() == 4 and q.options.all(func(o): return str(o).length() <= 16)
+	var holder: Container = choices
+	if short:
+		var grid := GridContainer.new()
+		grid.name = "ChoiceGrid"
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 16)
+		grid.add_theme_constant_override("v_separation", 16)
+		choices.add_child(grid)
+		holder = grid
 	var number := 0
 	for option in q.options:
 		number += 1
 		var b := Kit.button(option, "Option%d" % number, choose.bind(option))
 		b.toggle_mode = true
 		b.set_meta("option", option)
-		choices.add_child(b)
+		if short:
+			b.custom_minimum_size.y = 170
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.add_theme_font_size_override("font_size", 36)
+		holder.add_child(b)
+
+
+## Every answer button, in a list or in the grid.
+func _option_buttons() -> Array:
+	var out: Array = []
+	for c in choices.get_children():
+		if c is GridContainer:
+			out.append_array(c.get_children())
+		elif c is Button:
+			out.append(c)
+	return out
 
 
 func scored_count() -> int:
@@ -155,6 +185,7 @@ func _show_card() -> void:
 	var q := current()
 	var cards: Array = q.cards
 	var c: Dictionary = cards[card_index]
+	choices.add_child(Kit.art_slot("A picture for this card", "CardArt", 260))
 	var box := Kit.card("Card")
 	box[1].add_child(Kit.label(c.text, "CardText"))
 	box[1].add_child(Kit.small("Source: " + c.source, "CardSource"))
@@ -173,9 +204,8 @@ func asks_confidence() -> bool:
 
 
 func _lock_choices() -> void:
-	for b in choices.get_children():
-		if b is Button:
-			(b as Button).disabled = true
+	for b in _option_buttons():
+		(b as Button).disabled = true
 
 
 func choose(option: String) -> void:
@@ -183,9 +213,8 @@ func choose(option: String) -> void:
 		return
 	picked_answer = option
 	if asks_confidence():
-		for b in choices.get_children():
-			if b is Button:
-				(b as Button).set_pressed_no_signal(b.get_meta("option", "") == option)
+		for b in _option_buttons():
+			(b as Button).set_pressed_no_signal(b.get_meta("option", "") == option)
 		_lock_choices()
 		heading.text = "Sure, or a guess?"
 		_set_banner("ask")
@@ -206,9 +235,7 @@ func _answer(sure: bool) -> void:
 	asked += 1
 	# The choices stay on screen: the right one turns green with a check, a
 	# wrong pick red with a cross, so color is never the only sign.
-	for b in choices.get_children():
-		if not b is Button:
-			continue
+	for b in _option_buttons():
 		var option: String = b.get_meta("option", "")
 		(b as Button).set_pressed_no_signal(false)
 		if option == q.answer:
