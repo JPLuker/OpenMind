@@ -14,6 +14,7 @@ Every item in the app's data carries its source and license id. The credits scre
 | Lessons, trivia | Montessori fun-fact library ([JPLuker/Montessori](https://github.com/JPLuker/Montessori), `docs/FACT_SOURCES.md`) | 1,477 facts, each checked against a source | Joseph's own work; the underlying data is credited per row (mledoze/countries ODbL 1.0, Periodic-Table-JSON CC BY-SA 3.0, python-us BSD 3-Clause, NASA, World Bank CC BY 4.0, and hand-written facts checked against NASA Science and Wikipedia) | Keep each row's credit |
 | Lessons | [NASA Space Place](https://spaceplace.nasa.gov/) and [NASA Science](https://science.nasa.gov/) | Pages the first three draft lessons are checked against | NASA content, free to use with credit (not rechecked today) | Credit; each card names its page |
 | Lessons | Wikipedia | Pages each lesson line is checked against | CC BY-SA 4.0 (not rechecked today) | Credit if text is reused. Lessons are new writing, so the page is a citation, not copied text |
+| Look | [Nunito font](https://github.com/googlefonts/nunito) | The app's typeface | SIL Open Font License 1.1 (read at the source on 2026-12-30) | Keep the license with the font (`assets/fonts/OFL.txt`); don't sell the font alone |
 
 ## How it's built
 

@@ -2,6 +2,9 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** The look: "think Duolingo, no ai generated assets" (the feel only: bright friendly colours, chunky rounded buttons, clear green and red feedback, playful clean type. No mascot, none of Duolingo's colours or branding, no gems, XP or leagues. Shapes, colour and type only, with labelled placeholders for his art)
+- **2026-12-30:** "Full visual pass" (after the 0.4.4 screenshots; theme, full-screen layouts, Sequence tiles, map zoom, right and wrong feedback, welcome back; built as 0.4.9)
+- **2026-12-30:** Screenshots before testing: "show me screenshots, we need to make sure visuals are good"
 - **2026-12-30:** Design philosophy approved: "Looks right" (docs/PHILOSOPHY.md is settled; next is his fun test of 0.4.4)
 - **2026-12-30:** Philosophy before testing: "finish reading them since it doesn't make sense for me to test until we have a philosophy down" (all four books read cover to cover; docs/PHILOSOPHY.md drafted for his review)
 - **2026-12-30:** Books for research: "here are books for research" (full-text copies of Make It Stick, How We Learn, Uncommon Sense Teaching and Moonwalking with Einstein; findings in RESEARCH.md in my own words; the copies are not in the repo)

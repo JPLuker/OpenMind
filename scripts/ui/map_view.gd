@@ -17,12 +17,22 @@ const TINY_PX := 26.0
 const ASSIST_PX := 24.0
 const DOT_PX := 7.0
 
-const SEA := Color(0.16, 0.19, 0.23)
-const LAND := Color(0.55, 0.56, 0.58)
-const KNOWN := Color(0.70, 0.71, 0.73)
-const BORDER := Color(0.12, 0.12, 0.14)
-const TARGET := Color(0.98, 0.83, 0.25)
-const WRONG := Color(0.55, 0.30, 0.85)
+const SEA := Color("a8d2ef")
+const LAND := Color("f6efdc")
+const KNOWN := Color("dbe9c6")
+const BORDER := Color("8d97a3")
+const TARGET := Color("15814d")
+const WRONG := Color("c63d31")
+
+## Parts of the world a round can start on, as longitude and latitude boxes
+## (west, north, east, south). Region names are the ones in data/world.json.
+const REGIONS := {
+	"Americas": [-170.0, 72.0, -30.0, -56.0],
+	"Europe": [-25.0, 71.0, 45.0, 34.0],
+	"Africa": [-20.0, 38.0, 55.0, -36.0],
+	"Asia": [25.0, 56.0, 150.0, -11.0],
+	"Oceania": [110.0, 2.0, 180.0, -48.0],
+}
 
 static var _shapes: Array = []
 
@@ -35,6 +45,8 @@ var _press_pos := Vector2.ZERO
 var _dragged := false
 var _pinch_start := 0.0
 var _zoom_start := 1.0
+## The part of the map that should stay in view when the box changes size.
+var _view := Rect2()
 
 
 static func project(lon: float, lat: float) -> Vector2:
@@ -82,7 +94,7 @@ func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	resized.connect(fit)
+	resized.connect(_keep_view)
 	fit()
 
 
@@ -92,10 +104,39 @@ func scale_now() -> float:
 
 ## Whole world, centered.
 func fit() -> void:
-	zoom = 1.0
-	var s := scale_now()
-	offset = Vector2(0, (size.y - HEIGHT * s) / 2.0)
+	show_rect(Rect2(0, 0, WIDTH, HEIGHT))
+
+
+## Fits a part of the world (in map units) into the box, centered.
+func show_rect(rect: Rect2) -> void:
+	_view = rect
+	_keep_view()
+
+
+func _keep_view() -> void:
+	if size.x <= 0 or size.y <= 0 or _view.size.x <= 0:
+		return
+	var base := size.x / WIDTH
+	var want := minf(size.x / _view.size.x, size.y / _view.size.y)
+	zoom = clampf(want / base, 1.0, MAX_ZOOM)
+	offset = size / 2.0 - _view.get_center() * scale_now()
+	_clamp_offset()
 	queue_redraw()
+
+
+## Starts on one part of the world, so small countries are big enough to tap.
+func show_region(region: String) -> void:
+	var b: Array = REGIONS.get(region, [])
+	if b.is_empty():
+		fit()
+		return
+	var top_left := project(b[0], b[1])
+	show_rect(Rect2(top_left, project(b[2], b[3]) - top_left))
+
+
+func _remember_view() -> void:
+	if size.x > 0 and size.y > 0:
+		_view = Rect2(to_map(Vector2.ZERO), size / scale_now())
 
 
 func to_map(screen: Vector2) -> Vector2:
@@ -115,6 +156,8 @@ func focus(id: String, min_px: float = 80.0) -> void:
 	var base := size.x / WIDTH
 	zoom = clampf(min_px / maxf(extent * base, 0.001), 1.0, MAX_ZOOM)
 	offset = size / 2.0 - s.label * scale_now()
+	_clamp_offset()
+	_remember_view()
 	queue_redraw()
 
 
@@ -160,6 +203,7 @@ func _zoom_at(screen_point: Vector2, factor: float) -> void:
 	zoom = clampf(zoom * factor, 1.0, MAX_ZOOM)
 	offset = screen_point - before * scale_now()
 	_clamp_offset()
+	_remember_view()
 	queue_redraw()
 
 
@@ -174,6 +218,7 @@ func _clamp_offset() -> void:
 func _pan(delta: Vector2) -> void:
 	offset += delta
 	_clamp_offset()
+	_remember_view()
 	queue_redraw()
 
 
@@ -284,5 +329,6 @@ func _draw() -> void:
 		if marks[id] == "target" or marks[id] == "wrong":
 			var s := shape(id)
 			if not s.is_empty():
-				draw_arc(s.label, 14.0 / k, 0.0, TAU, 32, Color.WHITE, 3.0 / k)
+				draw_arc(s.label, 16.0 / k, 0.0, TAU, 32, Color.WHITE, 5.0 / k)
+				draw_arc(s.label, 16.0 / k, 0.0, TAU, 32, TARGET if marks[id] == "target" else WRONG, 2.5 / k)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

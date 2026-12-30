@@ -249,7 +249,7 @@ Still his:
 6. **The memory palace game** (RESEARCH.md F3): add it in M5 or not. Pass 2 read the trial in full: it's the one memory skill here with a lasting, controlled gain.
 7. **The pitch and the feeling line** (Game Design Philosophy Part 1). `[Placeholder]` until then.
 8. **Names** for the app's four areas and each game. Working labels until then.
-9. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before.
+9. **Look:** grey boxes until the fun gate. Visual style (his own, or Quiet Precision from DESIGN.md Part B) is asked after M3, not before. **Answered 2026-12-30: "Full visual pass" and "think Duolingo, no ai generated assets".** Built in 0.4.9: OpenMind's own bright, friendly look, made only of colour, shapes and the Nunito typeface. DESIGN.md Part A's accessibility floors still apply.
 10. **New from research pass 2** (RESEARCH.md section 3). Answered 2026-12-29: H5 no, S7 no, S8 yes, H1 widened into the first-launch questions (section 1b); H6 still open.
      - **H1 (yes, widened):** a full "What do you want from OpenMind?" at first launch (section 1b), built in 0.4.4.
     - **H5 (no):** no done-for-today ending; play as much as you like.

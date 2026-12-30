@@ -18,6 +18,9 @@ var prompt: Label
 var choices: VBoxContainer
 var feedback: Label
 var next_button: Button
+var banner: PanelContainer
+var heading: Label
+var ask_row: HBoxContainer
 var picked_answer := ""
 var card_index := 0
 var showing_card := false
@@ -58,18 +61,52 @@ func begin_questions() -> void:
 	_show_question()
 
 
+## The question on top, the choices under it, and a banner at the bottom that
+## says right or not quite, with the button that moves on.
 func _build() -> void:
-	prompt = Kit.label("", "Prompt")
+	prompt = Kit.strong("", "Prompt")
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.add_theme_font_size_override("font_size", 36)
 	add_child(prompt)
 	choices = VBoxContainer.new()
 	choices.name = "Choices"
+	choices.add_theme_constant_override("separation", 14)
 	add_child(choices)
+	add_child(Kit.spacer())
+	banner = PanelContainer.new()
+	banner.name = "Banner"
+	add_child(banner)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 12)
+	banner.add_child(inside)
+	heading = Kit.label("", "FeedbackHeading")
+	heading.add_theme_font_size_override("font_size", 36)
+	inside.add_child(heading)
 	feedback = Kit.label("", "Feedback")
-	add_child(feedback)
-	next_button = Kit.button("Next", "Next", _advance)
-	next_button.visible = false
-	add_child(next_button)
+	inside.add_child(feedback)
+	ask_row = HBoxContainer.new()
+	ask_row.name = "AskRow"
+	inside.add_child(ask_row)
+	next_button = Kit.primary("Next", "Next", _advance)
+	inside.add_child(next_button)
+	_set_banner("")
+
+
+## kind: "" hides the banner; "plain" shows only the button; "good", "bad"
+## and "ask" color it.
+func _set_banner(kind: String) -> void:
+	banner.visible = kind != ""
+	banner.theme_type_variation = {"good": "GoodBanner", "bad": "BadBanner", "ask": "AskBanner"}.get(kind, "Plain")
+	heading.visible = kind in ["good", "bad", "ask"]
+	heading.theme_type_variation = {"good": "GoodText", "bad": "BadText"}.get(kind, "Strong")
+	feedback.visible = kind in ["good", "bad"] and feedback.text != ""
+	feedback.add_theme_color_override("font_color", {"good": Kit.GOOD_TEXT, "bad": Kit.BAD_TEXT}.get(kind, Kit.INK))
+	next_button.theme_type_variation = {"good": "GoodButton", "bad": "BadButton"}.get(kind, "PrimaryButton")
+	ask_row.visible = kind == "ask"
+	if kind != "ask":
+		for c in ask_row.get_children():
+			ask_row.remove_child(c)
+			c.queue_free()
 
 
 func state() -> Dictionary:
@@ -90,6 +127,7 @@ func _show_question() -> void:
 	showing_card = false
 	feedback.text = ""
 	next_button.visible = false
+	_set_banner("")
 	_clear_choices()
 	if asked >= questions.size():
 		end(score, scored_count())
@@ -102,7 +140,10 @@ func _show_question() -> void:
 	var number := 0
 	for option in q.options:
 		number += 1
-		choices.add_child(Kit.button(option, "Option%d" % number, choose.bind(option)))
+		var b := Kit.button(option, "Option%d" % number, choose.bind(option))
+		b.toggle_mode = true
+		b.set_meta("option", option)
+		choices.add_child(b)
 
 
 func scored_count() -> int:
@@ -114,11 +155,16 @@ func _show_card() -> void:
 	var q := current()
 	var cards: Array = q.cards
 	var c: Dictionary = cards[card_index]
-	var text := Kit.label(c.text, "CardText")
-	choices.add_child(text)
-	choices.add_child(Kit.small("Source: " + c.source, "CardSource"))
+	var box := Kit.card("Card")
+	box[1].add_child(Kit.label(c.text, "CardText"))
+	box[1].add_child(Kit.small("Source: " + c.source, "CardSource"))
+	choices.add_child(box[0])
+	var dots := Kit.small("%d of %d" % [card_index + 1, cards.size()], "CardCount")
+	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	choices.add_child(dots)
 	next_button.text = "Next" if card_index < cards.size() - 1 else "Questions"
 	next_button.visible = true
+	_set_banner("plain")
 	showing_card = true
 
 
@@ -126,15 +172,25 @@ func asks_confidence() -> bool:
 	return asked % 3 == 2 and current().get("scored", true)
 
 
+func _lock_choices() -> void:
+	for b in choices.get_children():
+		if b is Button:
+			(b as Button).disabled = true
+
+
 func choose(option: String) -> void:
-	if done or next_button.visible:
+	if done or next_button.visible or ask_row.visible:
 		return
 	picked_answer = option
 	if asks_confidence():
-		_clear_choices()
-		feedback.text = "You picked: " + option
-		choices.add_child(Kit.button("I'm sure", "Sure", _answer.bind(true)))
-		choices.add_child(Kit.button("I'm guessing", "Guessing", _answer.bind(false)))
+		for b in choices.get_children():
+			if b is Button:
+				(b as Button).set_pressed_no_signal(b.get_meta("option", "") == option)
+		_lock_choices()
+		heading.text = "Sure, or a guess?"
+		_set_banner("ask")
+		ask_row.add_child(Kit.button("I'm sure", "Sure", _answer.bind(true)))
+		ask_row.add_child(Kit.button("I'm guessing", "Guessing", _answer.bind(false)))
 	else:
 		_answer(false)
 
@@ -148,25 +204,40 @@ func _answer(sure: bool) -> void:
 	if review_id != "" and context.has("review"):
 		ReviewEngine.record(context.review, review_id, right, int(context.get("day", 0)), sure and not right)
 	asked += 1
-	_clear_choices()
+	# The choices stay on screen: the right one turns green with a check, a
+	# wrong pick red with a cross, so color is never the only sign.
+	for b in choices.get_children():
+		if not b is Button:
+			continue
+		var option: String = b.get_meta("option", "")
+		(b as Button).set_pressed_no_signal(false)
+		if option == q.answer:
+			b.theme_type_variation = "ChoiceRight"
+			b.text = "✓ " + option
+		elif option == picked_answer:
+			b.theme_type_variation = "ChoiceWrong"
+			b.text = "✗ " + option
+	_lock_choices()
 	var lines: Array[String] = []
-	if right:
-		lines.append("Right: " + q.answer)
-	else:
+	if not right:
 		lines.append("The answer: " + q.answer)
 		if sure:
 			lines.append("You were sure, so this one comes back tomorrow.")
 	if str(q.get("note", "")) != "":
 		lines.append(q.note)
 	feedback.text = "\n".join(lines)
-	note_answer(q.id, right, sure)
+	heading.text = "✓ Right" if right else "✗ Not quite"
+	next_button.text = "Next"
 	next_button.visible = true
+	_set_banner("good" if right else "bad")
+	note_answer(q.id, right, sure)
 	if not is_mobile_test():
 		next_button.grab_focus.call_deferred()
 
 
+## No keyboard focus ring on a touch screen, or in tests.
 func is_mobile_test() -> bool:
-	return context.get("instant", false)
+	return context.get("instant", false) or context.get("touch", false)
 
 
 func _advance() -> void:

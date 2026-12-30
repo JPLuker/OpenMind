@@ -188,8 +188,9 @@ func _missed_day_and_repair() -> void:
 	var words := _screen_text().to_lower()
 	check(not words.contains("streak") and not words.contains("lost") and not words.contains("broke") and not words.contains("missed"), "coming back after a break: no streak-loss wording (S8)")
 	await press("Progress")
-	var totals := find("Totals") as Label
-	check(totals != null and totals.text.begins_with("Streak: 0. Best: 4."), "best streak survives the break")
+	var streak_now := find("Stat_Streak").find_child("Value", true, false) as Label
+	var best := find("Stat_Best").find_child("Value", true, false) as Label
+	check(streak_now.text == "0" and best.text == "4", "best streak survives the break")
 
 
 func _practice() -> void:

@@ -1,31 +1,239 @@
 class_name Kit
 extends RefCounted
-## Builds the plain grey-box controls every screen uses. One place for sizes, so
-## the accessibility floors (DESIGN.md A8) hold everywhere: body text 28 units
-## (16dp or more on a phone), buttons at least 88 tall (48dp touch targets).
-## No visual style is applied: the look is Joseph's call after the fun gate.
+## The look of OpenMind, in one place: colors, type, shapes and the controls
+## every screen is built from. Joseph's direction (2026-12-30): "think
+## Duolingo, no ai generated assets". So: bright, friendly colors, chunky
+## rounded buttons with a pressable edge, clear green and red feedback.
+## Shapes, color and type only; no pictures. Sizes keep the accessibility
+## floors (DESIGN.md A8): body text 28 units or more, touch targets 88 or more
+## (48dp on a phone), text contrast 4.5:1 or better (tools/check_contrast.py).
 
-const BODY := 28
+const BODY := 30
 const SMALL := 24
-const TITLE := 44
-const BUTTON_HEIGHT := 88
+const TITLE := 46
+const HUGE := 68
+const BUTTON_HEIGHT := 96
 const GAP := 20
+const RADIUS := 22
+const EDGE := 6
+
+const BG := Color("f6f3ee")
+const SURFACE := Color("ffffff")
+const LINE := Color("e2ddd3")
+const INK := Color("1f2433")
+const MUTED := Color("596075")
+const PRIMARY := Color("2f5bd8")
+const PRIMARY_EDGE := Color("1f3f9e")
+const PRIMARY_SOFT := Color("e8eefc")
+const GOOD := Color("15814d")
+const GOOD_EDGE := Color("0e5c37")
+const GOOD_SOFT := Color("e3f5ec")
+const GOOD_TEXT := Color("135e3a")
+const BAD := Color("c63d31")
+const BAD_EDGE := Color("8f2a22")
+const BAD_SOFT := Color("fce8e5")
+const BAD_TEXT := Color("9a2b22")
+const SUN := Color("ffc94a")
+const SUN_EDGE := Color("d99f12")
+const SUN_SOFT := Color("fff1cc")
+
+const FONT_PATH := "res://assets/fonts/Nunito.ttf"
+
+static var _fonts: Dictionary = {}
+
+
+## Nunito (SIL OFL 1.1) at a given weight, with Godot's own font behind it for
+## the few symbols Nunito lacks (the check and ring marks).
+static func font(weight: int) -> Font:
+	if _fonts.has(weight):
+		return _fonts[weight]
+	var base := load(FONT_PATH) as FontFile
+	if base == null:
+		return ThemeDB.fallback_font
+	if base.fallbacks.is_empty() and ThemeDB.fallback_font != null:
+		base.fallbacks = [ThemeDB.fallback_font]
+	var v := FontVariation.new()
+	v.base_font = base
+	v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+	_fonts[weight] = v
+	return v
+
+
+static func box(fill: Color, edge: Color = Color.TRANSPARENT, bottom: int = 0, side: int = 0, radius: int = RADIUS) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fill
+	s.set_corner_radius_all(radius)
+	if edge.a > 0.0:
+		s.border_color = edge
+		s.border_width_left = side
+		s.border_width_right = side
+		s.border_width_top = side
+		s.border_width_bottom = bottom
+	s.content_margin_left = 24
+	s.content_margin_right = 24
+	s.content_margin_top = 14
+	s.content_margin_bottom = 14
+	s.anti_aliasing = true
+	return s
+
+
+## A button style family: resting on its thick bottom edge, pressed pushed
+## down onto it, and a focus ring for keyboard and controller.
+static func _button_type(t: Theme, type: String, fill: Color, edge: Color, text: Color, side: int) -> void:
+	if type != "Button":
+		t.set_type_variation(type, "Button")
+	var pressed := box(fill, edge, 2, side)
+	pressed.content_margin_top = 18
+	pressed.content_margin_bottom = 10
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.set_corner_radius_all(RADIUS + 4)
+	focus.set_border_width_all(4)
+	focus.border_color = INK
+	focus.set_expand_margin_all(5)
+	t.set_stylebox("normal", type, box(fill, edge, EDGE, side))
+	t.set_stylebox("hover", type, box(fill.lerp(Color.WHITE, 0.06), edge, EDGE, side))
+	t.set_stylebox("pressed", type, pressed)
+	t.set_stylebox("hover_pressed", type, pressed)
+	t.set_stylebox("disabled", type, box(fill, edge, EDGE, side))
+	t.set_stylebox("focus", type, focus)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color", "font_disabled_color"]:
+		t.set_color(state, type, text)
 
 
 static func theme(scale: float = 1.0) -> Theme:
 	var t := Theme.new()
+	t.default_font = font(600)
 	t.default_font_size = roundi(BODY * scale)
 	t.set_font_size("font_size", "Button", roundi(BODY * scale))
-	t.set_font_size("font_size", "CheckButton", roundi(BODY * scale))
 	t.set_font_size("font_size", "Label", roundi(BODY * scale))
+	t.set_font("font", "Button", font(800))
+	t.set_color("font_color", "Label", INK)
 	t.set_constant("separation", "VBoxContainer", GAP)
 	t.set_constant("separation", "HBoxContainer", GAP)
+	t.set_constant("line_spacing", "Label", 4)
+	# Buttons: white cards by default, one blue primary per screen. A toggled
+	# button (a picked answer, a picked area) turns light blue.
+	_button_type(t, "Button", SURFACE, LINE, INK, 2)
+	t.set_stylebox("pressed", "Button", box(PRIMARY_SOFT, PRIMARY, EDGE, 3))
+	t.set_stylebox("hover_pressed", "Button", box(PRIMARY_SOFT, PRIMARY, EDGE, 3))
+	t.set_color("font_pressed_color", "Button", PRIMARY_EDGE)
+	t.set_color("font_hover_pressed_color", "Button", PRIMARY_EDGE)
+	_button_type(t, "PrimaryButton", PRIMARY, PRIMARY_EDGE, Color.WHITE, 0)
+	_button_type(t, "GoodButton", GOOD, GOOD_EDGE, Color.WHITE, 0)
+	_button_type(t, "BadButton", BAD, BAD_EDGE, Color.WHITE, 0)
+	_button_type(t, "SunButton", SUN_SOFT, SUN_EDGE, INK, 2)
+	# Answer choices once you've answered: right in green, your wrong pick in red.
+	_button_type(t, "ChoiceRight", GOOD_SOFT, GOOD, GOOD_TEXT, 3)
+	_button_type(t, "ChoiceWrong", BAD_SOFT, BAD, BAD_TEXT, 3)
+	# Memory tiles: plain, lit (yellow with a dot) and the one tapped wrong.
+	_button_type(t, "Tile", SURFACE, LINE, INK, 2)
+	_button_type(t, "TileLit", SUN, SUN_EDGE, INK, 2)
+	_button_type(t, "TileWrong", BAD_SOFT, BAD, BAD_TEXT, 3)
+	for tile in ["Tile", "TileLit", "TileWrong"]:
+		t.set_font_size("font_size", tile, 72)
+	# Quiet text buttons (Stop, About) for the round's top bar.
+	t.set_type_variation("QuietButton", "Button")
+	var quiet := box(Color.TRANSPARENT)
+	quiet.content_margin_left = 12
+	quiet.content_margin_right = 12
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		t.set_stylebox(state, "QuietButton", quiet)
+	t.set_stylebox("focus", "QuietButton", t.get_stylebox("focus", "Button"))
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		t.set_color(state, "QuietButton", MUTED)
+	t.set_font_size("font_size", "QuietButton", roundi((SMALL + 2) * scale))
+	# Panels: cards, the answer banners and the streak chip.
+	var card := box(SURFACE, LINE, EDGE, 2, 26)
+	card.content_margin_left = 28
+	card.content_margin_right = 28
+	card.content_margin_top = 22
+	card.content_margin_bottom = 22
+	t.set_stylebox("panel", "PanelContainer", card)
+	t.set_type_variation("Card", "PanelContainer")
+	t.set_stylebox("panel", "Card", card)
+	t.set_type_variation("GoodBanner", "PanelContainer")
+	t.set_stylebox("panel", "GoodBanner", _banner(GOOD_SOFT, GOOD))
+	t.set_type_variation("BadBanner", "PanelContainer")
+	t.set_stylebox("panel", "BadBanner", _banner(BAD_SOFT, BAD))
+	t.set_type_variation("AskBanner", "PanelContainer")
+	t.set_stylebox("panel", "AskBanner", _banner(PRIMARY_SOFT, PRIMARY))
+	t.set_type_variation("Chip", "PanelContainer")
+	var chip := box(SUN_SOFT, SUN_EDGE, 4, 2, 40)
+	chip.content_margin_left = 28
+	chip.content_margin_right = 28
+	chip.content_margin_top = 8
+	chip.content_margin_bottom = 8
+	t.set_stylebox("panel", "Chip", chip)
+	t.set_type_variation("Plain", "PanelContainer")
+	t.set_stylebox("panel", "Plain", StyleBoxEmpty.new())
+	t.set_type_variation("MapFrame", "PanelContainer")
+	var frame := box(Color("a8d2ef"), LINE, EDGE, 2, 26)
+	frame.content_margin_left = 6
+	frame.content_margin_right = 6
+	frame.content_margin_top = 6
+	frame.content_margin_bottom = 10
+	t.set_stylebox("panel", "MapFrame", frame)
+	t.set_type_variation("Sheet", "PanelContainer")
+	t.set_stylebox("panel", "Sheet", box(BG, Color.TRANSPARENT, 0, 0, 0))
+	# Labels.
+	t.set_type_variation("Muted", "Label")
+	t.set_color("font_color", "Muted", MUTED)
+	t.set_type_variation("Title", "Label")
+	t.set_font("font", "Title", font(800))
+	t.set_font_size("font_size", "Title", roundi(TITLE * scale))
+	t.set_type_variation("Huge", "Label")
+	t.set_font("font", "Huge", font(900))
+	t.set_font_size("font_size", "Huge", roundi(HUGE * scale))
+	t.set_type_variation("Strong", "Label")
+	t.set_font("font", "Strong", font(800))
+	t.set_type_variation("GoodText", "Label")
+	t.set_font("font", "GoodText", font(800))
+	t.set_color("font_color", "GoodText", GOOD_TEXT)
+	t.set_type_variation("BadText", "Label")
+	t.set_font("font", "BadText", font(800))
+	t.set_color("font_color", "BadText", BAD_TEXT)
+	# Progress bars: a chunky rounded track.
+	var track := box(LINE, Color.TRANSPARENT, 0, 0, 12)
+	track.content_margin_top = 0
+	track.content_margin_bottom = 0
+	var fill := box(PRIMARY, Color.TRANSPARENT, 0, 0, 12)
+	fill.content_margin_top = 0
+	fill.content_margin_bottom = 0
+	t.set_stylebox("background", "ProgressBar", track)
+	t.set_stylebox("fill", "ProgressBar", fill)
+	# Scrolling: a thin grabber, no track.
+	var grab := box(LINE, Color.TRANSPARENT, 0, 0, 6)
+	grab.content_margin_left = 3
+	grab.content_margin_right = 3
+	grab.content_margin_top = 0
+	grab.content_margin_bottom = 0
+	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		t.set_stylebox(state, "VScrollBar", grab)
+	t.set_stylebox("scroll", "VScrollBar", StyleBoxEmpty.new())
 	return t
 
 
-static func title(text: String) -> Label:
-	var l := label(text)
-	l.add_theme_font_size_override("font_size", TITLE)
+static func _banner(fill: Color, edge: Color) -> StyleBoxFlat:
+	var s := box(fill, edge, 0, 0, 26)
+	s.border_width_top = 4
+	s.content_margin_left = 28
+	s.content_margin_right = 28
+	s.content_margin_top = 20
+	s.content_margin_bottom = 20
+	return s
+
+
+static func title(text: String, node_name: String = "") -> Label:
+	var l := label(text, node_name)
+	l.theme_type_variation = "Title"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+static func huge(text: String, node_name: String = "") -> Label:
+	var l := label(text, node_name)
+	l.theme_type_variation = "Huge"
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
 
@@ -40,32 +248,81 @@ static func label(text: String, node_name: String = "") -> Label:
 	return l
 
 
+static func strong(text: String, node_name: String = "") -> Label:
+	var l := label(text, node_name)
+	l.theme_type_variation = "Strong"
+	return l
+
+
 static func small(text: String, node_name: String = "") -> Label:
 	var l := label(text, node_name)
+	l.theme_type_variation = "Muted"
 	l.add_theme_font_size_override("font_size", SMALL)
 	return l
 
 
-static func button(text: String, node_name: String, action: Callable) -> Button:
+## A chunky button. kind: "" (white), "primary" (the one blue action on a
+## screen), "good", "bad", "sun" or "quiet".
+static func button(text: String, node_name: String, action: Callable, kind: String = "") -> Button:
 	var b := Button.new()
 	b.text = text
 	b.name = node_name
 	b.custom_minimum_size = Vector2(0, BUTTON_HEIGHT)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.theme_type_variation = {"primary": "PrimaryButton", "good": "GoodButton", "bad": "BadButton", "sun": "SunButton", "quiet": "QuietButton"}.get(kind, "")
 	b.pressed.connect(action)
 	return b
 
 
-static func toggle(text: String, node_name: String, on: bool, action: Callable) -> CheckButton:
-	var c := CheckButton.new()
-	c.text = text
-	c.name = node_name
-	c.button_pressed = on
-	c.custom_minimum_size = Vector2(0, BUTTON_HEIGHT)
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.toggled.connect(action)
-	return c
+static func primary(text: String, node_name: String, action: Callable) -> Button:
+	return button(text, node_name, action, "primary")
+
+
+## A setting row: its name on the left, On or Off on the right, so the state
+## is a word as well as a color.
+static func toggle(text: String, node_name: String, on: bool, action: Callable) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.text = text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, BUTTON_HEIGHT)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var state := Label.new()
+	state.name = "State"
+	state.autowrap_mode = TextServer.AUTOWRAP_OFF
+	state.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	state.offset_left = -140
+	state.offset_right = -28
+	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	state.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	state.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	state.add_theme_font_override("font", font(800))
+	b.add_child(state)
+	var show := func(now: bool):
+		state.text = "On" if now else "Off"
+		state.add_theme_color_override("font_color", PRIMARY_EDGE if now else MUTED)
+	show.call(on)
+	b.set_meta("on", on)
+	b.pressed.connect(func():
+		var now: bool = not b.get_meta("on")
+		b.set_meta("on", now)
+		show.call(now)
+		action.call(now))
+	return b
+
+
+## A white card with a column inside. Returns [card, column].
+static func card(node_name: String = "") -> Array:
+	var p := PanelContainer.new()
+	p.theme_type_variation = "Card"
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if node_name != "":
+		p.name = node_name
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 10)
+	p.add_child(inner)
+	return [p, inner]
 
 
 ## A full-screen column that scrolls when it doesn't fit.
@@ -89,4 +346,10 @@ static func page() -> Array:
 static func spacer() -> Control:
 	var c := Control.new()
 	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return c
+
+
+static func gap(height: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, height)
 	return c

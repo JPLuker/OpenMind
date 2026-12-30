@@ -14,6 +14,8 @@ var map: MapView
 var prompt: Label
 var feedback: Label
 var next_button: Button
+var banner: PanelContainer
+var heading: Label
 
 
 func _day() -> int:
@@ -40,21 +42,37 @@ func _start() -> void:
 	if ids.is_empty():
 		var count := maxi(2, roundi(QUESTIONS * float(context.get("scale", 1.0))))
 		ids = ReviewEngine.pick_round(review, pool_for(review, int(context.get("level", 1))), _day(), count, rng())
-	prompt = Kit.label("", "Prompt")
-	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt = Kit.title("", "Prompt")
 	add_child(prompt)
+	var frame := PanelContainer.new()
+	frame.name = "MapFrame"
+	frame.theme_type_variation = "MapFrame"
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(frame)
 	map = MapView.new()
 	map.name = "Map"
 	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	map.custom_minimum_size = Vector2(0, 560)
+	map.custom_minimum_size = Vector2(0, 520)
 	map.tapped.connect(answer)
-	add_child(map)
+	frame.add_child(map)
+	# The banner sits in a fixed slot under the map, so the map doesn't jump
+	# when the answer shows.
+	banner = PanelContainer.new()
+	banner.name = "Banner"
+	banner.theme_type_variation = "Plain"
+	add_child(banner)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 12)
+	banner.add_child(inside)
+	heading = Kit.label("", "FeedbackHeading")
+	heading.add_theme_font_size_override("font_size", 36)
+	inside.add_child(heading)
 	feedback = Kit.label("", "Feedback")
-	add_child(feedback)
-	next_button = Kit.button("Next", "Next", _ask)
-	next_button.visible = false
-	add_child(next_button)
+	inside.add_child(feedback)
+	next_button = Kit.primary("Next", "Next", _ask)
+	inside.add_child(next_button)
 	_ask()
 
 
@@ -63,16 +81,39 @@ func state() -> Dictionary:
 
 
 func _ask() -> void:
-	next_button.visible = false
-	feedback.text = ""
+	_set_banner("")
 	map.marks.clear()
 	map.accepting = true
 	if asked >= ids.size():
 		end(score, ids.size())
 		return
 	target = ids[asked]
-	prompt.text = "Tap: " + Content.country(target).name
+	prompt.text = Content.country(target).name
+	# Start on the country's part of the world, so small places are big
+	# enough to tap; "A lot" starts on the whole world. Pinch to zoom out.
+	if int(context.get("level", 1)) >= 2:
+		map.fit()
+	else:
+		map.show_region(str(Content.country(target).get("region", "")))
 	map.queue_redraw()
+
+
+## "" shows a hint where the banner goes; "good" and "bad" color the answer.
+func _set_banner(kind: String) -> void:
+	banner.theme_type_variation = {"good": "GoodBanner", "bad": "BadBanner"}.get(kind, "Plain")
+	heading.theme_type_variation = {"good": "GoodText", "bad": "BadText"}.get(kind, "Muted")
+	feedback.visible = kind != "" and feedback.text != ""
+	feedback.add_theme_color_override("font_color", {"good": Kit.GOOD_TEXT, "bad": Kit.BAD_TEXT}.get(kind, Kit.INK))
+	next_button.visible = kind != ""
+	next_button.theme_type_variation = {"good": "GoodButton", "bad": "BadButton"}.get(kind, "PrimaryButton")
+	if kind == "":
+		heading.text = "Tap it on the map. Pinch to zoom."
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		heading.add_theme_font_size_override("font_size", Kit.SMALL)
+		feedback.text = ""
+	else:
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		heading.add_theme_font_size_override("font_size", 36)
 
 
 func answer(hit: String) -> void:
@@ -88,14 +129,17 @@ func answer(hit: String) -> void:
 	var name: String = Content.country(target).name
 	map.marks[target] = "target"
 	if right:
-		feedback.text = "Right: " + name
+		heading.text = "✓ Right"
+		feedback.text = ""
 	elif hit == "":
-		feedback.text = "That's the sea. %s is marked." % name
+		heading.text = "✗ Not quite"
+		feedback.text = "That's the sea. %s is the green one." % name
 	else:
 		map.marks[hit] = "wrong"
-		feedback.text = "That's %s. %s is marked." % [Content.country(hit).name, name]
+		heading.text = "✗ Not quite"
+		feedback.text = "That's %s. %s is the green one." % [Content.country(hit).name, name]
 	if not right and maxf(MapView.shape(target).box.size.x, MapView.shape(target).box.size.y) * map.scale_now() < 40.0:
 		map.focus(target)
 	map.queue_redraw()
+	_set_banner("good" if right else "bad")
 	note_answer(target, right)
-	next_button.visible = true

@@ -14,6 +14,7 @@ var accepting := false
 var tries_left := 0
 var tiles: Array[Button] = []
 var status: Label
+var hint: Label
 
 
 func _start() -> void:
@@ -27,25 +28,29 @@ func _start() -> void:
 		best = int(resume.get("best", 0))
 		tries_left = int(resume.get("tries_left", tries_left))
 	sequence = _make_sequence()
-	status = Kit.label("Watch the order, then tap it back.", "Status")
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status = Kit.title("Watch", "Status")
 	add_child(status)
+	hint = Kit.small("Watch the order, then tap it back", "Hint")
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(hint)
+	add_child(Kit.spacer())
 	var grid := GridContainer.new()
 	grid.name = "Grid"
 	grid.columns = 3
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 16)
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 18)
 	add_child(grid)
 	for i in range(TILES):
 		var b := Button.new()
 		b.name = "Tile%d" % i
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(150, 150)
+		b.custom_minimum_size = Vector2(188, 188)
 		b.focus_mode = Control.FOCUS_ALL
+		b.theme_type_variation = "Tile"
 		b.pressed.connect(tap.bind(i))
 		grid.add_child(b)
 		tiles.append(b)
+	add_child(Kit.spacer())
 	_play_level()
 
 
@@ -66,17 +71,36 @@ func state() -> Dictionary:
 	return {"length": length, "best": best, "tries_left": tries_left}
 
 
+## A lit tile turns yellow and shows a dot, so it never relies on color alone.
 func _set_lit(i: int, lit: bool) -> void:
-	tiles[i].set_pressed_no_signal(lit)
+	tiles[i].theme_type_variation = "TileLit" if lit else "Tile"
 	tiles[i].text = "●" if lit else ""
+
+
+func _set_wrong(i: int) -> void:
+	tiles[i].theme_type_variation = "TileWrong"
+	tiles[i].text = "✗"
+
+
+## A quick flash on a right tap, without holding up the round.
+func _flash(i: int) -> void:
+	_set_lit(i, true)
+	if context.get("instant", false) or not is_inside_tree():
+		_set_lit(i, false)
+		return
+	get_tree().create_timer(0.18).timeout.connect(func():
+		if is_instance_valid(self) and accepting:
+			_set_lit(i, false))
 
 
 func _play_level() -> void:
 	accepting = false
 	typed = 0
-	for t in tiles:
-		t.disabled = true
-	status.text = "Watch: %d" % length
+	for i in range(TILES):
+		tiles[i].disabled = true
+		_set_lit(i, false)
+	status.text = "Watch"
+	hint.text = "%d tiles" % length
 	await pause(0.6)
 	for i in range(length):
 		_set_lit(sequence[i], true)
@@ -89,13 +113,14 @@ func _play_level() -> void:
 		t.disabled = false
 	accepting = true
 	status.text = "Your turn"
+	hint.text = "Tap them in the same order"
 
 
 func tap(i: int) -> void:
-	_set_lit(i, false)
 	if not accepting or done:
 		return
 	if i == sequence[typed]:
+		_flash(i)
 		typed += 1
 		if typed < length:
 			return
@@ -105,19 +130,22 @@ func tap(i: int) -> void:
 			end(best, LONGEST)
 			return
 		length += 1
-		status.text = "Right"
+		accepting = false
+		status.text = "✓ Right"
+		hint.text = "Next: %d tiles" % length
 		await pause(0.4)
 		_play_level()
 	else:
 		accepting = false
 		note_answer("length%d" % length, false)
+		_set_wrong(i)
 		_set_lit(sequence[typed], true)
-		status.text = "It was the lit tile"
+		status.text = "✗ Not quite"
+		hint.text = "It was the yellow tile with the dot"
 		await pause(1.0)
 		if tries_left > 0:
 			tries_left -= 1
 			progressed.emit(state())
-			_set_lit(sequence[typed], false)
 			_play_level()
 			return
 		end(best, LONGEST)

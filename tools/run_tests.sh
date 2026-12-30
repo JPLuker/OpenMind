@@ -20,6 +20,7 @@ for test in core_test content_test ui_test workout_test; do
   fi
 done
 python3 tools/check_art.py || status=1
+python3 tools/check_contrast.py || status=1
 python3 tools/check_docs.py || status=1
 python3 tools/build_content.py --check || status=1
 exit $status

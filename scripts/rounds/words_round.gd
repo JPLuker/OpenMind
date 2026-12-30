@@ -58,17 +58,29 @@ func _before_questions() -> void:
 		return
 	var card := VBoxContainer.new()
 	card.name = "WordCard"
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(card)
-	card.add_child(Kit.small("Today's word", "CardHeading"))
-	var title := Kit.title(word.word)
-	title.name = "Word"
-	card.add_child(title)
-	card.add_child(Kit.small(word.pos, "Pos"))
-	card.add_child(Kit.label(word.definition, "Definition"))
-	card.add_child(Kit.label("\"%s\"" % word.example, "Example"))
+	var box := Kit.card("WordBox")
+	card.add_child(Kit.gap(8))
+	card.add_child(box[0])
+	var inner: VBoxContainer = box[1]
+	var heading := Kit.small("Today's word", "CardHeading")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	inner.add_child(heading)
+	var title := Kit.huge(word.word, "Word")
+	inner.add_child(title)
+	var pos := Kit.small(word.pos, "Pos")
+	pos.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	inner.add_child(pos)
+	inner.add_child(Kit.gap(6))
+	inner.add_child(Kit.label(word.definition, "Definition"))
+	var example := Kit.label("\"%s\"" % word.example, "Example")
+	example.theme_type_variation = "Muted"
+	inner.add_child(example)
+	card.add_child(Kit.spacer())
 	if _voice() != "":
 		card.add_child(Kit.button("Hear it", "HearIt", func(): DisplayServer.tts_speak(word.word, _voice())))
-	card.add_child(Kit.button("Got it", "GotIt", func():
+	card.add_child(Kit.primary("Got it", "GotIt", func():
 		card.queue_free()
 		begin_questions()))
 

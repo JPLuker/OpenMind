@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.9 (2026-12-30)
+- A full visual pass, asked for by Joseph: "Full visual pass" and "think Duolingo, no ai generated assets". Bright, friendly and calm, made only of colour, shapes and type. No mascot, no gems or prizes, and no art drawn by AI or by code.
+- New look: the Nunito typeface (SIL Open Font License), a warm off-white background, white cards, and chunky rounded buttons with a darker bottom edge that press down when tapped. Every text colour pair is 4.5:1 or better (tools/check_contrast.py runs in the tests).
+- Right and wrong are clear: the answer turns green with ✓ or red with ✗, and a green or red panel at the bottom says "Right" or "Not quite" with the Next button.
+- Sequence: big tiles; a lit tile is yellow with a dot, a wrong tap is red with ✗, and the screen says when to watch and when it's your turn.
+- Find it: the map fills the screen inside a rounded frame and starts zoomed on the country's region ("Just starting" and "Some"); "A lot" starts on the whole world. The marked country gets a ring so small ones show up.
+- Home: a "Today" card lists the four games and ticks them off; the streak is a yellow tag; after a missed day it says "Welcome back". Workouts have a progress bar at the top with Stop and About.
+- Results and Progress use cards: one per game with its score, and three number cards for streak, best and days.
+- No focus ring on buttons on a phone after answering.
+
 ## 0.4.8 (2026-12-30)
 - Docs only: Joseph approved the design philosophy ("Looks right"), so docs/PHILOSOPHY.md is marked settled. 0.4.4 is the build to test.
 

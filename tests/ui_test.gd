@@ -16,6 +16,12 @@ func frames(count: int = 3) -> void:
 		await process_frame
 
 
+func stat(which: String) -> String:
+	var card := node("Stat_" + which)
+	var value := card.find_child("Value", true, false) as Label if card != null else null
+	return value.text if value != null else "missing"
+
+
 func node(node_name: String) -> Node:
 	return app.screen.find_child(node_name, true, false)
 
@@ -158,8 +164,8 @@ func _progress() -> void:
 			memory_rounds += 1
 	check(memory_rounds == 29, "progress fixture: 29 memory rounds in the last 30 days")
 	await press("Progress")
-	var totals := node("Totals") as Label
-	check(totals != null and totals.text == "Streak: 34. Best: 34. Days trained: 57.", "progress: totals read right (%s)" % (totals.text if totals else "missing"))
+	var totals := "%s %s %s" % [stat("Streak"), stat("Best"), stat("Days")]
+	check(totals == "34 34 57", "progress: streak, best and days read 34, 34, 57 (%s)" % totals)
 	var trend := (node("Trend_memory") as Node).find_child("TrendText", true, false) as Label
 	var want := "%s: %d%% over 29 rounds" % [Names.area("memory"), roundi(memory_total / memory_rounds * 100.0)]
 	check(trend.text == want, "progress: memory trend '%s' is '%s'" % [trend.text, want])
