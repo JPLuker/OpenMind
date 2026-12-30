@@ -107,8 +107,6 @@ func _run() -> void:
 	press("Minutes5")
 	press("Next")
 	await shot("home_first_day")
-	app.show_daily()
-	await shot("daily_first_day")
 	# Sequence, inside the daily workout.
 	app.show_workout()
 	await wait(0.7)
@@ -127,8 +125,6 @@ func _run() -> void:
 	# Home part way through: Sequence played, Find it next.
 	app.show_menu()
 	await shot("home_mid_workout")
-	app.show_daily()
-	await shot("daily_mid_workout")
 	# Practice, About, and each game.
 	app.show_practice()
 	await shot("practice")
@@ -185,16 +181,12 @@ func _run() -> void:
 	await shot("progress")
 	app.show_menu()
 	await shot("home_with_streak")
-	app.show_daily()
-	await shot("daily_all_played")
 	# Coming back after missing yesterday: welcome and the repair offer.
 	app.store.data.done = [t - 9, t - 8, t - 7, t - 6, t - 5, t - 4, t - 3, t - 2]
 	app.store.data.repaired = []
 	app.store.data.results = app.store.data.results.filter(func(x): return int(x.day) != t)
 	app.show_menu()
 	await shot("return_after_missing_yesterday")
-	app.show_daily()
-	await shot("daily_with_repair")
 	# Coming back after a long gap.
 	app.store.data.done = [t - 20, t - 19, t - 18]
 	app.show_menu()

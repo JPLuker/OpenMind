@@ -97,7 +97,7 @@ func _leave_round() -> void:
 	if session != null and session.kind == "practice":
 		show_practice()
 	else:
-		show_daily()
+		show_menu()
 
 
 ## Portrait lays out on a 720 x 1280 canvas, landscape on 1280 x 720, so text
@@ -188,52 +188,23 @@ func show_menu() -> void:
 	var played := _played_today()
 	var daily_line := "Four short games, one after another"
 	if played >= 4:
-		daily_line = "All four played today"
-	elif played > 0:
-		daily_line = "%d of 4 played today" % played
-	if Streak.repairable_day(d.done, d.repaired, now) >= 0:
-		daily_line += ". Yesterday can still be repaired"
+		daily_line = "All four played. Tap to see today's results"
+	elif played > 0 or (d.progress.get("kind", "") == "daily" and int(d.progress.get("day", -1)) == now):
+		daily_line = "Carry on: %d of 4 played" % played
 	var modes := VBoxContainer.new()
 	modes.name = "Modes"
 	modes.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	modes.add_theme_constant_override("separation", 16)
-	modes.add_child(_big_card("Daily", "calendar", "Daily challenge", daily_line, "RowNow", show_daily))
+	# Tapping it goes straight into today's games (Joseph, 2026-12-30: "shouldn't
+	# it just throw into the daily challenge").
+	modes.add_child(_big_card("Daily", "calendar", "Daily challenge", daily_line, "RowDone" if played >= 4 else "RowNow", show_workout))
 	modes.add_child(_big_card("Practice", "gamepad", "Free play", "Any game, as much as you like", "RowLater", show_practice))
 	modes.add_child(_big_card("Progress", "dashboard", "Progress", "Your calendar and personal bests", "RowLater", show_progress))
 	modes.add_child(_big_card("Settings", "cog", "Settings", "Sound, your answers and your save", "RowLater", show_settings))
 	column.add_child(modes)
-	_show("menu", parts[0])
-
-
-## The daily challenge: today's four games, then Start, Carry on or Results.
-func show_daily() -> void:
-	var parts := Kit.page()
-	var column: VBoxContainer = parts[1]
-	var d: Dictionary = store.data
-	var now := today()
-	var streak := Streak.current(d.done, d.repaired, now)
-	column.add_child(_top_row("Daily challenge", streak, true))
-	var played := _played_today()
-	var line := "Four short games, one after another"
-	if played >= 4:
-		line = "All four played. Free play is open any time."
-	elif played > 0:
-		line = "%d of 4 played" % played
-	column.add_child(Kit.small(line, "HeroLine"))
-	# Only on a tall screen: on a short window the list would push the buttons off.
-	if get_viewport().get_visible_rect().size.y >= 1100:
-		column.add_child(_today_list())
-	else:
-		column.add_child(Kit.spacer())
-	var label := "Start today's workout"
-	if d.done.has(now):
-		label = "Today's results"
-	elif d.progress.get("kind", "") == "daily" and int(d.progress.get("day", -1)) == now:
-		label = "Carry on with today's workout"
-	column.add_child(Kit.primary(label, "Workout", show_workout))
 	if Streak.repairable_day(d.done, d.repaired, now) >= 0:
 		column.add_child(Kit.button("Repair yesterday's streak", "Repair", start_repair, "sun"))
-	_show("daily", parts[0])
+	_show("menu", parts[0])
 
 
 ## A screen's top row: back (on inner screens), the title, and the streak tag.
@@ -331,33 +302,6 @@ func _played_today() -> int:
 	if store.data.done.has(today()):
 		return 4
 	return WorkoutSession.daily(store, today()).index
-
-
-## Today's four games as big rows: picture, name, and where you are. A played
-## game shows ✓ and plays again as practice; the next one is blue.
-func _today_list() -> VBoxContainer:
-	var list := VBoxContainer.new()
-	list.name = "TodayList"
-	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 16)
-	var plan := WorkoutSession.daily(store, today()).plan
-	var played := _played_today()
-	for i in range(plan.size()):
-		var step: Dictionary = plan[i]
-		var picture: String = Kit.GAME_ART.get(step.game, "light-bulb")
-		var row: Button
-		if i < played:
-			row = _big_card("Today%d" % (i + 1), picture, Names.game(step.game), "✓ Played. Tap to play again", "RowDone", start_practice.bind(step.game))
-			var state := row.find_child("State", true, false) as Label
-			state.theme_type_variation = "GoodText"
-			(row.find_child("Name", true, false) as Label).add_theme_color_override("font_color", Kit.GOOD_TEXT)
-		elif i == played:
-			row = _big_card("Today%d" % (i + 1), picture, Names.game(step.game), "Up next", "RowNow", show_workout)
-			(row.find_child("State", true, false) as Label).theme_type_variation = "Tag"
-		else:
-			row = _big_card("Today%d" % (i + 1), picture, Names.game(step.game), "%d of %d" % [i + 1, plan.size()], "RowLater", show_workout)
-		list.add_child(row)
-	return list
 
 
 ## A rounded yellow tag, centered: the streak, a step count.
@@ -514,7 +458,7 @@ func _show_results(heading: String, results: Array, kind: String) -> void:
 		# Play as much as you like (Joseph, 2026-12-29; RESEARCH.md H2), but the
 		# calm way out is the main button.
 		column.add_child(Kit.button("Free play", "Practice", show_practice))
-		column.add_child(Kit.primary("Back", "Back", show_daily))
+		column.add_child(Kit.primary("Back to menu", "Back", show_menu))
 	_show("results", parts[0])
 
 

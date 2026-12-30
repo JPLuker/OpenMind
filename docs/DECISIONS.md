@@ -2,6 +2,7 @@
 
 Joseph's decisions, in his words, newest first.
 
+- **2026-12-30:** No Daily challenge sub menu: "Don't really like the daily challenge sub menu, like shouldn't it just throw into the daily challenge" (the card starts, resumes or shows results; repair sits on the main menu; 0.4.14)
 - **2026-12-30:** Where games start, and an age question, left to the research: "Idk figure it out, just check out what the books say and estimate the path from that". Decided as RESEARCH.md B10: play measures it per item; no knowledge or age question for now (0.4.13)
 - **2026-12-30:** A main menu of modes: "I feel like daily challenge should be in a mode sub menu, it looks like you are treating it as the main menu?" (Daily challenge, Free play, Progress, Settings; 0.4.13)
 - **2026-12-30:** Public domain pictures: "Figure out some sort of public domain assets to fill in what's needed" (small-n-flat icons by paomedia, CC0, drawn by hand in 2014; built as 0.4.11)

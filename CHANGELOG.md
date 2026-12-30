@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.14 (2026-12-30)
+- Daily challenge starts straight away (Joseph: "Don't really like the daily challenge sub menu, like shouldn't it just throw into the daily challenge"). Its own screen is gone: tapping the card starts today's games, carries on where you stopped, or opens today's results once all four are played. The card says which, and turns green when all four are played.
+- The repair button moved to the main menu, under the mode cards, when yesterday can be repaired. Stop and Back from a daily round or its results return to the main menu.
+
 ## 0.4.13 (2026-12-30)
 - A real main menu (Joseph: "I feel like daily challenge should be in a mode sub menu"). The home screen now shows four big mode cards with pictures: Daily challenge, Free play (any game, as much as you like; this was Practice), Progress and Settings. "Welcome back" shows above them after a gap.
 - Daily challenge has its own screen: back, the streak tag, today's four games as cards, then Start, Carry on or Today's results, and the repair button when yesterday can be repaired. Stop and Back from a daily round or its results return here; from Free play they return to Free play.
